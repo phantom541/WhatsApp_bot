@@ -83,7 +83,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - If the pouch has less than 10,000 coins, spawning is rejected and no coins are deducted.
 
 ## Global guild system
-Guilds are shared across COCO, not tied to a single WhatsApp group. Each rider can belong to one guild.
+Guilds are shared across COCO, not tied to a single WhatsApp group. Each rider can belong to one guild. Only Mods, Owners and the Creator can create guilds.
 - `_guild create <name>` creates a guild. The creator becomes Leader.
 - `_guild list` and `_guild info [name]` browse guilds and rosters.
 - `_guild join <name>` joins an open guild or accepts an invitation.
@@ -96,4 +96,4 @@ Guilds are shared across COCO, not tied to a single WhatsApp group. Each rider c
 - `_guild war challenge <name>`, `_guild war accept`, `_guild war reject`, `_guild war status`, and `_guild war end` manage guild wars. PvP wins between members of the two guilds count toward the war score.
 - `_guild leaderboard` ranks guilds by war wins and Guild XP.
 
-Guild creation is currently free. Guild levels increase member capacity, up to 50 members at level 9 and above. Guild upgrades cost 1,000 coins multiplied by the current guild level.
+Guild creation is currently free. Guild levels increase member capacity, up to 50 members at level 9 and above. Guild Bank funds are separate from members' personal wealth. Guild info displays combined member wealth as a separate total; it does not add that amount to the Guild Bank. Guild upgrades cost 1,000 coins multiplied by the current guild level.
