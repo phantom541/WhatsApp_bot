@@ -226,7 +226,7 @@ export default {
         }
         if(sub==='status'){
           const war=Object.values(db.guildWars||{}).find(w=>[w.challenger,w.defender].includes(own.id)&&['pending','active'].includes(w.status));
-          return war?{war,own:own.id}:{error:'Your guild has no active or pending war.'};
+          return war?{war,own:own.id,enemyName:db.guilds[own.id===war.challenger?war.defender:war.challenger]?.name||'Unknown Guild'}:{error:'Your guild has no active or pending war.'};
         }
         if(sub==='end'){
           const war=Object.values(db.guildWars||{}).find(w=>[w.challenger,w.defender].includes(own.id)&&w.status==='active');
@@ -239,7 +239,7 @@ export default {
         return {error:'Use '+prefix+'guild war challenge <guild>, accept, reject, status or end.'};
       });
       if(result.error)return reply(result.error);
-      if(sub==='status'&&result.war){const w=result.war;return reply('⚔️ *GUILD WAR*\n'+dbName(result.own===w.challenger?w.defender:w.challenger)+'\nScore: '+(w.scores[w.challenger]||0)+' - '+(w.scores[w.defender]||0)+'\nStatus: '+w.status);}
+      if(sub==='status'&&result.war){const w=result.war;return reply('⚔️ *GUILD WAR*\n'+clean(result.enemyName)+'\nScore: '+(w.scores[w.challenger]||0)+' - '+(w.scores[w.defender]||0)+'\nStatus: '+w.status);}
       if(sub==='challenge')return reply('⚔️ War invitation sent to *'+result.enemy+'*. Its Leader can use '+prefix+'guild war accept or reject.');
       if(sub==='accept')return reply('⚔️ Guild war against *'+result.enemy+'* is now active.');
       if(sub==='reject')return reply('Guild war invitation rejected.');
