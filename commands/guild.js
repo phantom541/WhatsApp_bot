@@ -17,7 +17,15 @@ function rosterText(db, guild) {
   return members.map((jid, i) => (i + 1) + '. ' + memberName(db, jid) + ' • ' + role(guild, jid)).join('\n') || 'No members.';
 }
 
-function combinedMemberWealth(db, guild) {\n  return (guild.members || []).reduce((total, jid) => {\n    const player = db.players?.[jid];\n    if (!player) return total;\n    return total + Math.max(0, Number(player.coins) || 0) + Math.max(0, Number(player.bank) || 0);\n  }, 0);\n}\n\nfunction infoText(db, guild) {
+function combinedMemberWealth(db, guild) {
+  return (guild.members || []).reduce((total, jid) => {
+    const player = db.players?.[jid];
+    if (!player) return total;
+    return total + Math.max(0, Number(player.coins) || 0) + Math.max(0, Number(player.bank) || 0);
+  }, 0);
+}
+
+function infoText(db, guild) {
   return [
     '🏰 *' + clean(guild.name) + '*',
     '━━━━━━━━━━━━━━━━',
@@ -44,8 +52,10 @@ export default {
 
     if (action === 'create') {
       const name = clean(rest);
+      if (roleRank(roleOf(await readDatabase(), phone)) < roleRank('mod')) return reply('Only Mods, Owners and the Creator can create guilds.');
       if (name.length < 3) return reply('Usage: ' + prefix + 'guild create <name> (3-32 characters).');
       const result = await updateDatabase(db => {
+        if (roleRank(roleOf(db, phone)) < roleRank('mod')) return {error: 'Only Mods, Owners and the Creator can create guilds.'};
         const p = db.players?.[sender];
         if (!p) return {error: 'Register first with ' + prefix + 'register.'};
         if (playerGuild(db, p)) return {error: 'You already belong to a guild. Leave it before creating another.'};
