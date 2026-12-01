@@ -1,5 +1,4 @@
 import {readDatabase, updateDatabase} from '../lib/database.js';
-import {phoneDigits} from '../lib/identity.js';
 
 const clean = value => String(value ?? '').replace(/[\r\n*_~`]/g, '').trim().slice(0, 32);
 const guildsOf = db => db.guilds ||= {};
@@ -265,9 +264,7 @@ export default {
     return reply('🏰 *COCO GUILD COMMANDS*\n'+
       prefix+'guild create <name>\n'+prefix+'guild list\n'+prefix+'guild info [name]\n'+prefix+'guild join <name>\n'+prefix+'guild invite (reply/mention)\n'+prefix+'guild leave\n'+
       prefix+'guild promote|demote|kick (reply/mention)\n'+prefix+'guild transfer (reply/mention)\n'+prefix+'guild open|private\n'+
-      prefix+'guild deposit <amount>\n'+prefix+'guild withdraw <amount>\n'+prefix+'guild upgrade\n'+prefix+'guild missions\n'+
+      prefix+'guild deposit <amount>\n'+prefix+'guild withdraw <amount>\n'+prefix+'guild upgrade\n'+prefix+'guild missions\n'+prefix+'guild claim\n'+
       prefix+'guild war challenge <name>|accept|reject|status|end\n'+prefix+'guild leaderboard');
   }
 };
-
-function dbName(id) { return clean(id); }
