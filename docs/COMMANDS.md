@@ -81,3 +81,19 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - `_spawn` and named staff spawns (`_staffspawn` / `_spawn <dragon-name>`) cost 10,000 coins per spawn.
 - The fee is deducted from the spawning player's pouch (`coins`) only. The bank is never accessed.
 - If the pouch has less than 10,000 coins, spawning is rejected and no coins are deducted.
+
+## Global guild system
+Guilds are shared across COCO, not tied to a single WhatsApp group. Each rider can belong to one guild.
+- `_guild create <name>` creates a guild. The creator becomes Leader.
+- `_guild list` and `_guild info [name]` browse guilds and rosters.
+- `_guild join <name>` joins an open guild or accepts an invitation.
+- Reply to or mention a player with `_guild invite` to invite them.
+- `_guild open` / `_guild private` controls recruitment.
+- `_guild promote`, `_guild demote`, `_guild kick`, and `_guild transfer` manage ranks and membership. Use these while replying to or mentioning the target.
+- `_guild deposit <amount>` adds pouch coins to the shared guild bank. `_guild withdraw <amount>` is restricted to Leaders and Co-Leaders.
+- `_guild upgrade` spends guild-bank coins to increase guild level and member capacity.
+- `_guild missions` displays daily guild objectives. `_guild claim` awards 5,000 guild-bank coins and 500 Guild XP after 10 hunts, 5 captures and 3 PvP victories.
+- `_guild war challenge <name>`, `_guild war accept`, `_guild war reject`, `_guild war status`, and `_guild war end` manage guild wars. PvP wins between members of the two guilds count toward the war score.
+- `_guild leaderboard` ranks guilds by war wins and Guild XP.
+
+Guild creation is currently free. Guild levels increase member capacity, up to 50 members at level 9 and above. Guild upgrades cost 1,000 coins multiplied by the current guild level.
