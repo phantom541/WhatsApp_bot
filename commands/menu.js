@@ -89,7 +89,7 @@ export default {
         [c('bag'), 'Your inventory'],
         [c('use'), 'Use an item']
       ]],
-      ['🛡️ *STAFF & MANAGEMENT*', [
+      ['🏰 *GUILD HALL*', [\n        [c('guild'), 'Guild command guide'],\n        [c('guild list'), 'Browse global guilds'],\n        [c('guild leaderboard'), 'Top guilds']\n      ]],\n      ['🛡️ *STAFF & MANAGEMENT*', [
         [c('staff'), 'Staff tools'],
         [c('stafflog'), 'Staff audit log'],
         [c('group'), 'Group settings'],
