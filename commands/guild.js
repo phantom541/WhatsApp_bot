@@ -194,11 +194,27 @@ export default {
       return reply(result.error || '⬆️ Guild upgraded to level '+result.level+'! Member capacity is now '+memberCap(result.level)+'.');
     }
 
+    if (action === 'claim') {
+      const result=await updateDatabase(db=>{
+        const g=playerGuild(db,db.players?.[sender]);
+        if(!g)return {error:'You are not in a guild.'};
+        const date=new Date().toISOString().slice(0,10);
+        if(!g.missions||g.missions.date!==date)return {error:'No guild mission progress today.'};
+        const m=g.missions;
+        if((m.hunts||0)<10||(m.catches||0)<5||(m.wins||0)<3)return {error:'Guild missions are not all complete yet. Use '+prefix+'guild missions to check progress.'};
+        if(m.claimed)return {error:'Today’s guild mission reward has already been claimed.'};
+        m.claimed=true;g.bank=(g.bank||0)+5000;g.xp=(g.xp||0)+500;
+        while(g.level<10&&g.xp>=g.level*1000){g.xp-=g.level*1000;g.level++;}
+        return {ok:true,level:g.level};
+      });
+      return reply(result.error||'🏆 Guild missions completed! +5,000 coins to the guild bank and +500 Guild XP. Guild level: '+result.level+'.');
+    }
+
     if (action === 'missions') {
       const db=await readDatabase(),g=playerGuild(db,db.players?.[sender]);
       if(!g)return reply('Join a guild to view guild missions.');
       const date=new Date().toISOString().slice(0,10),m=g.missions?.date===date?g.missions:{};
-      return reply('📜 *GUILD MISSIONS*\n━━━━━━━━━━━━━━━━\n1. Guild hunts: '+(m.hunts||0)+'/10\n2. Dragon captures: '+(m.catches||0)+'/5\n3. PvP victories: '+(m.wins||0)+'/3\n\nMission rewards and contribution tracking are being connected to battle and hunt events.');
+      return reply('📜 *GUILD MISSIONS*\n━━━━━━━━━━━━━━━━\n1. Guild hunts: '+(m.hunts||0)+'/10\n2. Dragon captures: '+(m.catches||0)+'/5\n3. PvP victories: '+(m.wins||0)+'/3\n\nComplete all three objectives, then claim with '+prefix+'guild claim'.');
     }
 
     if (action === 'war') {
