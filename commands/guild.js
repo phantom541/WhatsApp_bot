@@ -1,4 +1,5 @@
 import {readDatabase, updateDatabase} from '../lib/database.js';
+import {roleOf, roleRank} from '../lib/roles.js';
 
 const clean = value => String(value ?? '').replace(/[\r\n*_~`]/g, '').trim().slice(0, 32);
 const guildsOf = db => db.guilds ||= {};
@@ -16,14 +17,14 @@ function rosterText(db, guild) {
   return members.map((jid, i) => (i + 1) + '. ' + memberName(db, jid) + ' • ' + role(guild, jid)).join('\n') || 'No members.';
 }
 
-function infoText(db, guild) {
+function combinedMemberWealth(db, guild) {\n  return (guild.members || []).reduce((total, jid) => {\n    const player = db.players?.[jid];\n    if (!player) return total;\n    return total + Math.max(0, Number(player.coins) || 0) + Math.max(0, Number(player.bank) || 0);\n  }, 0);\n}\n\nfunction infoText(db, guild) {
   return [
     '🏰 *' + clean(guild.name) + '*',
     '━━━━━━━━━━━━━━━━',
     '*Level:* ' + (guild.level || 1) + ' | *Guild XP:* ' + (guild.xp || 0),
     '*Leader:* ' + memberName(db, guild.leader),
     '*Members:* ' + (guild.members?.length || 0) + '/' + memberCap(guild.level || 1),
-    '*Guild Bank:* ' + (guild.bank || 0).toLocaleString('en-US') + ' coins',
+    '*Guild Bank:* ' + (guild.bank || 0).toLocaleString('en-US') + ' coins',\n    '*Combined Member Wealth:* ' + combinedMemberWealth(db, guild).toLocaleString('en-US') + ' coins',
     '*Guild Power:* ' + (guild.warWins || 0) + ' war wins',
     '━━━━━━━━━━━━━━━━',
     '*Members*',
@@ -34,7 +35,7 @@ function infoText(db, guild) {
 export default {
   name: 'guild',
   description: 'Create and manage global guilds',
-  async execute({sender, reply, args = [], prefix, message}) {
+  async execute({sender, phone, reply, args = [], prefix, message}) {
     const action = String(args[0] || 'info').toLowerCase();
     const rest = args.slice(1).join(' ').trim();
     const mentioned = message?.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
