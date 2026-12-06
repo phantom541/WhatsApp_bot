@@ -27,13 +27,12 @@ function rankCard(player) {
   const currentXp = Math.max(0, Number(ascended ? player.ascensionXp : player.riderXp) || 0);
   const requiredXp = ascended ? currentXp : riderXpNeeded(level, phase);
   const progress = ascended ? 1 : Math.max(0, Math.min(1, currentXp / Math.max(1, requiredXp)));
-  const name = safeText(player.whatsappName || 'Dragon Rider');
+  const name = safeText(player.whatsappName || 'Dragon Rider').slice(0, 28);
   const tag = safeText(player.playerId || playerTag(player.whatsappName, player.phoneNumber));
   const rank = safeText(riderRank(player));
   const xpLabel = ascended
     ? currentXp.toLocaleString('en-US') + ' ASCENSION XP'
     : currentXp.toLocaleString('en-US') + ' / ' + requiredXp.toLocaleString('en-US');
-  const barWidth = Math.round(530 * progress);
 
   const svg = `<svg width="960" height="300" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
     <defs>
