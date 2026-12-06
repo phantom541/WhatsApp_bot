@@ -11,6 +11,7 @@ Default prefix: `_` (change using `BOT_PREFIX`).
 - `_menu` shows commands.
 - `_register` creates a profile with 100 starter coins.
 - `_profile` shows player progress.
+- `_rank` generates a visual rider rank card using COCO's 12-rank, 42-phase progression and current rider XP.
 - `_classes` lists all seven dragon classes.
 - `_classes strike` displays known species in a class.
 - `_starthunt` starts selection and lists seven classes with their species.
