@@ -79,7 +79,8 @@ export default {
         [c('claimquest'), 'Claim a completed quest'],
         [c('achievements'), 'Milestones and rewards'],
         [c('titles'), 'Unlockable titles'],
-        [c('leaderboard'), 'Top riders']
+        [c('leaderboard'), 'Top riders'],
+        [c('rank'), 'View your rider rank card']
       ]],
       ['🛒 *TRADER’S OUTPOST*', [
         [c('mart'), 'Supplies and evolution stones'],
