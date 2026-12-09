@@ -103,14 +103,16 @@ async function start() {
     }
   }
 
+  // Request a phone-number pairing code shortly after socket creation.
+  // This does not wait for or depend on a QR event.
+  if (phone && !state.creds.registered) {
+    setTimeout(() => {
+      void requestPhonePairingCode();
+    }, 1500);
+  }
+
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (closed || currentSocket !== sock) return;
-
-    // Request a pairing code as soon as the socket starts connecting. Do not
-    // depend on a QR event, because this setup is intended for phone-number linking.
-    if (connection === 'connecting') {
-      await requestPhonePairingCode();
-    }
 
     if (connection === 'open') {
       console.log('🤖 COCO connected using saved WhatsApp linked-device credentials.');
