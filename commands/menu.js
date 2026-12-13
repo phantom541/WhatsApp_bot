@@ -68,7 +68,8 @@ export default {
       ]],
       ['🎮 *PHANTOM ARCADE*', [
         [c('trivia'), 'Dragon trivia'],
-        [c('pvp'), 'Player versus player']
+        [c('pvp'), 'Player versus player'],
+        [c('slot'), 'Virtual coin slot machine']
       ]],
       ['🌊 *THE SEVEN EYES*', [
         [c('eyes'), 'Seven Eyes collection and Colossal progress']
@@ -92,6 +93,7 @@ export default {
       ]],
       ['🛡️ *STAFF & MANAGEMENT*', [
         [c('staff'), 'Staff tools'],
+        [c('help'), 'Command and menu-section help'],
         [c('stafflog'), 'Staff audit log'],
         [c('group'), 'Group settings'],
         [c('ping'), 'Check bot response']
