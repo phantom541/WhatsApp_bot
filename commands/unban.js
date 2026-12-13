@@ -8,11 +8,11 @@ export default {name:'unban',description:'Lift a bot ban early',async execute({p
  if(!raw)return reply('Usage: '+prefix+'unban 267XXXXXXXX or '+prefix+'unban PlayerID');
  const result=await updateDatabase(db=>{
   staffState(db);
-  if(roleRank(roleOf(db,phone))<2)return 'Mod, Officer, Owner or Creator permissions required.';
+  const actorRole=roleOf(db,phone);if(!['officer','mod','owner','creator'].includes(actorRole))return 'Bot staff permissions required.';
   const found=targetPlayer(db,raw),number=target.length>=8?target:(found?phoneDigits(found.player.phoneNumber):'');
   if(!number||!db.botBans[number])return 'That player is not currently banned.';
   const issuer=db.botBans[number].by;
-  if(roleOf(db,phone)!=='creator'&&roleRank(roleOf(db,phone))<roleRank(roleOf(db,issuer)))return 'Higher-ranked staff must lift this ban.';
+  if(!['creator','officer'].includes(actorRole)&&roleRank(actorRole)<roleRank(roleOf(db,issuer)))return 'Higher-ranked staff must lift this ban.';
   delete db.botBans[number];logStaff(db,phone,'unban',number);return '✅ Ban lifted.';
  });
  return reply(result);
