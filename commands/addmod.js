@@ -10,7 +10,7 @@ export default {name:'addmod',aliases:['mod'],description:'Assign mod staff role
  const result=await updateDatabase(db=>{
   staffState(db);
   const actor=roleOf(db,phone);
-  if(!['officer','creator'].includes(actor))return 'Officer or Creator permissions required.';
+  if(!['officer','owner','creator'].includes(actor))return 'Owner, Officer or Creator permissions required.';
   if(override||withheld){
    if(actor!=='creator'||!override||!withheld)return 'Only the Creator can use both banwitheld and override together.';
    const discipline=db.staffDiscipline[target]||{banCount:0};
