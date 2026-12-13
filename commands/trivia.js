@@ -1,6 +1,6 @@
 import {randomInt} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
-import {roleRank,roleOf} from '../lib/roles.js';
+import {roleOf} from '../lib/roles.js';
 const QUESTIONS=[
  {q:'Which class is known for speed and accuracy?',options:['Strike','Boulder','Tidal'],answer:1},
  {q:'Which class specializes in aquatic defense?',options:['Sharp','Mystery','Tidal'],answer:3},
@@ -24,7 +24,7 @@ export default {name:'trivia',description:'Play a dragon knowledge mini-game',as
   }
   if(args.length)return {error:'Use '+prefix+'trivia or '+prefix+'trivia 1/2/3.'};
   if(game&&now-game.startedAt<=120000){const q=QUESTIONS[game.index];return {question:q};}
-  if(roleRank(roleOf(db,phone))<2){const wait=COOLDOWN-(now-(p.lastTriviaAt||0));if(wait>0)return {error:'Next trivia round in '+Math.ceil(wait/1000)+' seconds.'};}
+  if(!['mod','owner','creator'].includes(roleOf(db,phone))){const wait=COOLDOWN-(now-(p.lastTriviaAt||0));if(wait>0)return {error:'Next trivia round in '+Math.ceil(wait/1000)+' seconds.'};}
   const index=randomInt(QUESTIONS.length);p.lastTriviaAt=now;p.triviaGame={index,startedAt:now};
   return {question:QUESTIONS[index]};
  });
