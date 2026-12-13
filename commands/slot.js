@@ -13,7 +13,7 @@ export default {name:'slot',aliases:['bet'],description:'Bet virtual coins in a 
   const reels=Array.from({length:3},()=>SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
   p.coins-=bet;p.lastSlotAt=now;
   const triple=reels.every(x=>x===reels[0]),pair=!triple&&new Set(reels).size===2;
-  const winnings=triple?bet*8:pair?bet*2:0;
+  const winnings=triple?bet*8:pair?Math.floor(bet*1.5):0;
   p.coins+=winnings;
   return {reels,winnings,balance:p.coins,bet};
  });
