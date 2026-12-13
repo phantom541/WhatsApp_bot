@@ -1,8 +1,8 @@
 import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
 import {roleOf} from '../lib/roles.js';
-const COOLDOWN_MS=300_000;
-export default {name:'heal',requiresStarter:true,description:'Heal every dragon in your party (300-second cooldown)',async execute({sender,phone,reply}){
+const COOLDOWN_MS=160_000;
+export default {name:'heal',requiresStarter:true,description:'Heal every dragon in your party (160-second cooldown)',async execute({sender,phone,reply}){
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   if(p.activeEncounter)return {error:'⚔️ You cannot heal during a battle. Flee or finish first.'};
@@ -12,5 +12,5 @@ export default {name:'heal',requiresStarter:true,description:'Heal every dragon 
   if(!healed)return {error:'No party dragons available to heal.'};
   p.lastPartyHealAt=now;return {healed};
  });
- return reply(result.error||'💚 *DRAGON SANCTUARY*\n━━━━━━━━━━━━\n🐉 Restored '+result.healed+' party dragon(s) to full HP.\n⏳ Next heal: 300 seconds.');
+ return reply(result.error||'💚 *DRAGON SANCTUARY*\n━━━━━━━━━━━━\n🐉 Restored '+result.healed+' party dragon(s) to full HP.\n⏳ Next heal: 160 seconds.');
 }};
