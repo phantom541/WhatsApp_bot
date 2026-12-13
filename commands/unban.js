@@ -1,5 +1,5 @@
 import {updateDatabase} from '../lib/database.js';
-import {roleOf,roleRank} from '../lib/roles.js';
+import {roleOf,canManage} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff} from '../lib/admin.js';
 import {targetPlayer} from '../lib/admin.js';
@@ -12,7 +12,7 @@ export default {name:'unban',description:'Lift a bot ban early',async execute({p
   const found=targetPlayer(db,raw),number=target.length>=8?target:(found?phoneDigits(found.player.phoneNumber):'');
   if(!number||!db.botBans[number])return 'That player is not currently banned.';
   const issuer=db.botBans[number].by;
-  if(!['creator','officer'].includes(actorRole)&&roleRank(actorRole)<roleRank(roleOf(db,issuer)))return 'Higher-ranked staff must lift this ban.';
+  if(actorRole!=='creator'&&!canManage(actorRole,roleOf(db,issuer)))return 'Higher-ranked staff must lift this ban.';
   delete db.botBans[number];logStaff(db,phone,'unban',number);return '✅ Ban lifted.';
  });
  return reply(result);
