@@ -4,7 +4,7 @@ export default {name:'daily',requiresStarter:true,description:'Claim daily coins
  const r=await updateDatabase(db=>{
  const p=db.players[sender],today=new Date().toISOString().slice(0,10);
  if(p.lastDaily===today)return {error:'Already claimed today.'};
- const coins={player:50,mod:65,owner:80,creator:100}[roleOf(db,phone)];
+ const coins={player:50,officer:55,mod:65,owner:80,creator:100}[roleOf(db,phone)];
  p.coins=(p.coins||0)+coins;p.lastDaily=today;return {coins};
  });
  return reply(r.error||'🎁 Daily coins: +'+r.coins);
