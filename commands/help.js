@@ -13,14 +13,15 @@ const CATEGORIES={
 const META={
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'25s',description:'Bets virtual coins in the slot machine.'},
  rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
- heal:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
+ heal:{category:'Dragon Sanctuary',cooldown:'160s for Players and Officers; Mods and above bypass'},
  trivia:{category:'Phantom Arcade',usage:'[1|2|3]',cooldown:'2m for Players and Officers; Mods and above bypass'},
  spawn:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Spawn a wild dragon.'},
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
  addmod:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
  addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'},
- staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'}
+ staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'},
+ resetcooldown:{category:'Staff & Management',usage:'<number>',cooldown:'None',description:'Clear a rider’s command cooldowns. Owner or Creator access required.'}
 };
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}
