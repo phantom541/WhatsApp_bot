@@ -12,6 +12,9 @@ const CATEGORIES={
 };
 const META={
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'25s',description:'Bets virtual coins in the slot machine.'},
+ rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
+ heal:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
+ trivia:{category:'Phantom Arcade',usage:'[1|2|3]',cooldown:'2m for Players and Officers; Mods and above bypass'},
  spawn:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Spawn a wild dragon.'},
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
