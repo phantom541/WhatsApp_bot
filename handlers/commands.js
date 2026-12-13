@@ -72,47 +72,48 @@ import forgedragon from '../commands/forgedragon.js';
 import setdragonlevel from '../commands/setdragonlevel.js';
 import eyes from '../commands/eyes.js';
 import grantEye from '../commands/grant-eye.js';
-import { requireStarter } from '../lib/eligibility.js';
-import { config } from '../config.js';
-const commands = new Map([group, join, leave, achievements, titles, trivia, pvp, colossus, species, types, leaderboard, rank, ping, bot, menu, register, profile, starter, dragons, dragon, classes, dungeons, dungeon, starthunt, starterdrgon, hunt, battle, flee, rest, heal, catchDragon, battlefight, recruit, swap, bag, moves, replacemove, mart, shop, buy, equipcharm, use, prepare, regions, travel, evolve, party, den, transfer, spawn, daily, staff, quests, claimquest, ban, unban, botmode, grant, staffspawn, staffperks, stafflog, grantitem, staffheal, resetcooldown, setcoins, staffdragon, inspectrider, forgedragon, setdragonlevel, eyes, grantEye].map(c => [c.name, c]));
-export async function handleMessage(sock, message) {
-  const content = message.message?.ephemeralMessage?.message || message.message;
-  const text = content?.conversation || content?.extendedTextMessage?.text || '';
-  const botAlias = /^\/bot(?:\s|$)/i.test(text);
-  if (!text.startsWith(config.prefix) && !botAlias) return;
-  const commandText = botAlias ? text.slice(1) : text.slice(config.prefix.length);
-  const [name, ...args] = commandText.trim().split(/\s+/);
-  const command = commands.get(name?.toLowerCase());
-  if (!command && !['hunt', 'spawn', 'battle'].includes(name?.toLowerCase())) return;
-  const jid = message.key.remoteJid;
-  const phone=phoneFromMessage(message);
-  let sender = message.key.participant || jid;
-  // WhatsApp may identify the same person with a LID in groups and a phone JID in DMs.
-  // Reuse an existing profile by its stored phone number instead of creating a second rider.
-  if (phone) {
-    const identityDb = await readDatabase();
-    if (!identityDb.players?.[sender]) {
-      const existing = Object.entries(identityDb.players || {}).find(([, player]) =>
-        String(player.phoneNumber || '').replace(/\D/g, '') === phone
-      );
-      if (existing) sender = existing[0];
-    }
+import addmod from '../commands/addmod.js';
+import addowner from '../commands/addowner.js';
+import help from '../commands/help.js';
+import slot from '../commands/slot.js';
+import {requireStarter} from '../lib/eligibility.js';
+import {config} from '../config.js';
+import {expireBans} from '../lib/admin.js';
+
+const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot];
+const commands=new Map();
+for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
+export async function handleMessage(sock,message){
+ const content=message.message?.ephemeralMessage?.message||message.message;
+ const text=content?.conversation||content?.extendedTextMessage?.text||'';
+ const botAlias=/^\/bot(?:\s|$)/i.test(text);
+ if(!text.startsWith(config.prefix)&&!botAlias)return;
+ const commandText=botAlias?text.slice(1):text.slice(config.prefix.length);
+ const [name,...args]=commandText.trim().split(/\s+/);
+ const command=commands.get(name?.toLowerCase());
+ if(!command&&!['hunt','spawn','battle'].includes(name?.toLowerCase()))return;
+ const jid=message.key.remoteJid,phone=phoneFromMessage(message);
+ let sender=message.key.participant||jid;
+ if(phone){
+  const identityDb=await readDatabase();
+  if(!identityDb.players?.[sender]){
+   const existing=Object.entries(identityDb.players||{}).find(([,player])=>String(player.phoneNumber||'').replace(/\D/g,'')===phone);
+   if(existing)sender=existing[0];
   }
-  const reply = text => sock.sendMessage(jid, { text }, { quoted: message });
-  try {
-    if(jid?.endsWith('@g.us'))await updateDatabase(data=>{data.worldEvents ||= {spawns:{},battles:{},lastColossusAt:0};data.worldEvents.knownGroups ||= {};data.worldEvents.knownGroups[jid]=true});
-    const db=await readDatabase();
-    const resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null;
-    const role=roleOf(db,resolvedPhone);
-    if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are banned from Dragon Bot.');
-    const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave'];
-    if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 Dragon Bot game commands are paused by staff.');
-    if (['hunt', 'spawn', 'battle'].includes(name?.toLowerCase()) || command?.requiresStarter) {
-      if (!await requireStarter(sender, reply, config.prefix)) return;
-    }
-    if (!command) return reply('That feature is not available yet.');
-    await command.execute({ sender, reply, prefix: config.prefix, commands, args, sock, message, phone:resolvedPhone });
-    if (name?.toLowerCase() !== 'leaderboard') await updateDatabase(data => { const p=data.players?.[sender]; if(p){p.engagement ||= {};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();} });
+ }
+ const reply=text=>sock.sendMessage(jid,{text},{quoted:message});
+ try{
+  if(jid?.endsWith('@g.us'))await updateDatabase(data=>{data.worldEvents||={spawns:{},battles:{},lastColossusAt:0};data.worldEvents.knownGroups||={};data.worldEvents.knownGroups[jid]=true;});
+  await updateDatabase(data=>expireBans(data));
+  const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
+  if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
+  const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner'];
+  if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
+  if(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter){
+   if(!await requireStarter(sender,reply,config.prefix))return;
   }
-  catch (error) { console.error('Command ' + name + ' failed:', error); await reply('That command failed. Please try again.'); }
+  if(!command)return reply('That feature is not available yet.');
+  await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
+  if(name?.toLowerCase()!=='leaderboard')await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.engagement||={};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();}});
+ }catch(error){console.error('Command '+name+' failed:',error);await reply('That command failed. Please try again.');}
 }
