@@ -26,6 +26,7 @@ export default {name:'addmod',aliases:['mod'],description:'Assign mod staff role
    return '⛔ Promotion restricted until '+db.staffDiscipline[target].promotionLockedUntil+'. Creator override required.';
   const currentRole=roleOf(db,target);
   if(currentRole==='creator'||currentRole==='officer')return 'Cannot change that role.';
+  if(actor==='owner'&&currentRole==='owner')return 'Owners can manage Mods only.';
   if(currentRole==='mod'&&ROLE==='owner')db.botMods=db.botMods.filter(x=>x!==target);
   else if(currentRole==='owner'&&ROLE==='mod')db.botOwners=db.botOwners.filter(x=>x!==target);
   else if(currentRole!=='player')return 'User already has a staff role.';
