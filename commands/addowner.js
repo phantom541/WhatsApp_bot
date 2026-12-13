@@ -4,7 +4,7 @@ import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff} from '../lib/admin.js';
 const ROLE='owner';
 export default {name:'addowner',aliases:['owner'],description:'Assign owner staff role',async execute({phone,reply,args,prefix}){
- const target=phoneDigits(args[0]),flags=args.slice(1).map(x=>x.toLowerCase());
+ const cleanArgs=args.filter(x=>x!=='|');const target=phoneDigits(cleanArgs[0]),flags=cleanArgs.slice(1).map(x=>x.toLowerCase());
  if(target.length<8||target.length>15)return reply('Usage: '+prefix+'addowner 267XXXXXXXX [banwitheld override]');
  const override=flags.includes('override'),withheld=flags.includes('banwitheld');
  const result=await updateDatabase(db=>{
