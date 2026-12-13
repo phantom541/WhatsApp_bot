@@ -12,15 +12,21 @@ export default {name:'staffspawn',description:'Create a named wild encounter',as
  const group=groupId(message?.key?.remoteJid);
  const r=await updateDatabase(db=>{
   staffState(db);
-  if(roleRank(roleOf(db,phone))<1)return {error:'Bot staff only.'};
-  const p=db.players[sender];if(!p)return {error:'Register first.'};\n  const role=roleOf(db,phone),now=Date.now();if(role==='officer'){const wait=60000-(now-(p.lastSpawnAt||0));if(wait>0)return {error:'Wait '+Math.ceil(wait/1000)+' seconds before spawning again.'};}
+  const role=roleOf(db,phone);
+  if(roleRank(role)<1)return {error:'Bot staff only.'};
+  const p=db.players[sender];if(!p)return {error:'Register first.'};
+  const now=Date.now();
+  if(role==='officer'){
+   const wait=60000-(now-(p.lastSpawnAt||0));
+   if(wait>0)return {error:'Wait '+Math.ceil(wait/1000)+' seconds before spawning again.'};
+  }
   if(group&&(world(db).spawns[group]||world(db).battles[group]))return {error:'Another spawn or battle is already active in this group.'};
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish the current encounter.'};
   const funds=checkDragonSpawnFunds(p);if(funds.error)return funds;
   const level=Math.max(1,Math.min(30,p.dragons?.[0]?.level||1)),hp=24+level*9;
-  const encounter={id:randomUUID(),species:found.species,dragonClass:found.dragonClass.label,emoji:found.dragonClass.emoji,level,hp,maxHp:hp,attack:4+level*2,rarity:'Rare',region:p.region&&REGIONS[p.region]?p.region:'berk',createdAt:Date.now()};
+  const encounter={id:randomUUID(),species:found.species,dragonClass:found.dragonClass.label,emoji:found.dragonClass.emoji,level,hp,maxHp:hp,attack:4+level*2,rarity:'Rare',region:p.region&&REGIONS[p.region]?p.region:'berk',createdAt:now};
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group busy.'};}else p.activeEncounter=encounter;
-  const fee=chargeDragonSpawn(p);
+  const fee=chargeDragonSpawn(p);p.lastSpawnAt=now;
   logStaff(db,phone,'staffspawn',found.species);
   return {species:found.species,level,balance:fee.balance};
  });
