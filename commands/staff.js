@@ -15,8 +15,8 @@ export default {name:'staff',description:'Manage bot staff roles',async execute(
   if(other==='creator'||other==='officer'&&!creator)return 'That staff member is protected from your role.';
   if(action==='add'){
    const discipline=db.staffDiscipline?.[target];
-   if(discipline?.promotionLockedUntil&&Date.parse(discipline.promotionLockedUntil)>Date.now()&&!creator)
-    return '⛔ This person is promotion-restricted until '+discipline.promotionLockedUntil+'. Only the Creator can override it.';
+   if(discipline?.promotionLockedUntil&&Date.parse(discipline.promotionLockedUntil)>Date.now()&&kind!=='officer')
+    return creator?'Use '+prefix+'addmod or '+prefix+'addowner with banwitheld override to restore this person.':'⛔ This person is promotion-restricted until '+discipline.promotionLockedUntil+'. Only the Creator can override it.';
    if(other==='mod'&&kind==='owner'){db.botMods=db.botMods.filter(x=>x!==target);}
    else if(other==='owner'&&kind==='mod'){if(!creator&&!officer)return 'Insufficient permissions.';db.botOwners=db.botOwners.filter(x=>x!==target);}
    else if(other!=='player')return 'User already has a staff role.';
