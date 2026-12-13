@@ -8,7 +8,7 @@ const redact = value => String(value ?? '')
   .replace(/\b[^\s@]+@(?:s\.whatsapp\.net|lid|g\.us)\b/gi, '[redacted]');
 export default {
   name: 'stafflog',
-  description: 'Creator-only, privacy-safe audit history',
+  description: 'Officer and Creator privacy-safe audit history',
   async execute({ phone, reply }) {
     const db = await readDatabase();
     if (!['creator','officer'].includes(roleOf(db, phone))) return reply('⛔ Officer or Creator access required.');
@@ -17,7 +17,7 @@ export default {
       const time = Number.isNaN(Date.parse(entry.when)) ? 'Unknown time' : new Date(entry.when).toISOString().slice(0, 16);
       return '▫️ ' + time + ' | ' + redact(entry.action);
     });
-    return reply('📜 *DRAGON BOT | CREATOR AUDIT*\n━━━━━━━━━━━━━━━━\n' +
+    return reply('📜 *COCO | STAFF AUDIT*\n━━━━━━━━━━━━━━━━\n' +
       (lines.join('\n') || 'No recorded actions.') +
       '\n━━━━━━━━━━━━━━━━\n🔒 Personal identifiers hidden');
   }
