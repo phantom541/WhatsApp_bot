@@ -8,7 +8,7 @@ const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group']
+ 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group']
 };
 const META={
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'25s',description:'Bets virtual coins in the slot machine.'},
@@ -19,7 +19,8 @@ const META={
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
  addmod:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
- addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'}
+ addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'},
+ staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'}
 };
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}
