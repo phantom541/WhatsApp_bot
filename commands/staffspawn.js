@@ -13,7 +13,7 @@ export default {name:'staffspawn',description:'Create a named wild encounter',as
  const r=await updateDatabase(db=>{
   staffState(db);
   if(roleRank(roleOf(db,phone))<1)return {error:'Bot staff only.'};
-  const p=db.players[sender];if(!p)return {error:'Register first.'};
+  const p=db.players[sender];if(!p)return {error:'Register first.'};\n  const role=roleOf(db,phone),now=Date.now();if(role==='officer'){const wait=60000-(now-(p.lastSpawnAt||0));if(wait>0)return {error:'Wait '+Math.ceil(wait/1000)+' seconds before spawning again.'};}
   if(group&&(world(db).spawns[group]||world(db).battles[group]))return {error:'Another spawn or battle is already active in this group.'};
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish the current encounter.'};
   const funds=checkDragonSpawnFunds(p);if(funds.error)return funds;
