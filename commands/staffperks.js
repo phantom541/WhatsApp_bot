@@ -3,10 +3,11 @@ import {roleOf} from '../lib/roles.js';
 export default {name:'staffperks',description:'Show bot-wide role privileges',async execute({phone,reply,prefix}){
  const role=roleOf(await readDatabase(),phone);
  const lines=[
- 'PLAYER: random hunting, daily quests, Mart and Shop.',
- 'BOT MOD: ban/unban, toggle bot, named dragon spawns, coins/items grants, collection healing, inspect rider, staff audit, choose region, faster hunt/spawn.',
- 'BOT OWNER: all mod perks, appoint/remove mods, grant named dragons, reset player cooldowns.',
- 'CREATOR: all owner perks, assign/demote owners and mods, set coins, forge rarity/level dragons, set existing dragon levels.'
+ 'PLAYER: game commands, daily rewards, Mart and Shop.',
+ 'OFFICER: Mod-level staff tools; appoint, promote, demote, remove and ban Mods and Owners; cannot manage Officers or the Creator.',
+ 'BOT MOD: ban/unban, toggle bot, named dragon spawns, coins/items grants, collection healing, inspect rider and faster hunting/spawning.',
+ 'BOT OWNER: all Mod perks, appoint/remove Mods, grant named dragons and reset player cooldowns.',
+ 'CREATOR: unrestricted access; appoint/remove Officers, assign/demote Owners and Mods, and override disciplinary restrictions.'
  ];
- return reply('🛡️ Your bot role: '+role.toUpperCase()+'\n'+lines.join('\n')+'\nMore: '+prefix+'stafflog');
+ return reply('🛡️ Your bot role: '+role.toUpperCase()+'\n'+lines.join('\n')+'\nMore: '+prefix+'h staff');
 }};
