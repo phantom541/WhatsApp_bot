@@ -14,19 +14,17 @@ export default {name:'staff',description:'Manage bot staff roles',async execute(
   if(kind==='officer'&&!creator)return 'Only the Creator can appoint or remove Officers.';
   if(!creator&&!officer)return 'Officer or Creator permissions required.';
   if(other==='creator'||other==='officer'&&!creator)return 'That staff member is protected from your role.';
-  if(officer&&!['mod','owner','player'].includes(other))return 'You cannot manage that role.';
-  const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;
-  const discipline=db.staffDiscipline?.[target];
   if(action==='add'){
+   const discipline=db.staffDiscipline?.[target];
    if(discipline?.promotionLockedUntil&&Date.parse(discipline.promotionLockedUntil)>Date.now()&&!creator)
     return '⛔ This person is promotion-restricted until '+discipline.promotionLockedUntil+'. Only the Creator can override it.';
-   if(other!=='player'){
-    if(creator&&other==='mod'&&kind==='owner')db.botMods=db.botMods.filter(x=>x!==target);
-    else if(creator&&other==='owner'&&kind==='mod')db.botOwners=db.botOwners.filter(x=>x!==target);
-    else return 'User already has a staff role.';
-   }
+   if(other==='mod'&&kind==='owner'){db.botMods=db.botMods.filter(x=>x!==target);}
+   else if(other==='owner'&&kind==='mod'){if(!creator&&!officer)return 'Insufficient permissions.';db.botOwners=db.botOwners.filter(x=>x!==target);}
+   else if(other!=='player')return 'User already has a staff role.';
+   const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;
    if(!list.includes(target))list.push(target);
   }else{
+   const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;
    const index=list.indexOf(target);if(index<0)return 'That role was not found.';
    list.splice(index,1);
   }
