@@ -1,0 +1,40 @@
+const CATEGORIES={
+ 'rider legacy':['profile','register','rank','achievements','titles'],
+ 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','transfer','rest','heal','recruit','swap','prepare'],
+ 'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
+ 'realms & travel':['regions','travel'],
+ 'the six forbidden gates':['dungeons','dungeon'],
+ 'phantom arcade':['trivia','pvp','slot'],
+ 'the seven eyes':['eyes'],
+ 'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank'],
+ 'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
+ 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group']
+};
+const META={
+ slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'25s',description:'Bets virtual coins in the slot machine.'},
+ spawn:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Spawn a wild dragon.'},
+ hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
+ ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
+ addmod:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
+ addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'}
+};
+const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}
+export default {name:'help',aliases:['h'],description:'Show help for a command or menu category',async execute({reply,args,prefix,commands}){
+ const query=args.join(' ').trim();
+ if(!query)return reply('📘 *COCO HELP*\nUse '+prefix+'h <command> for command details, or '+prefix+'h <menu category> for a menu section.\nExample: '+prefix+'h slot\n'+Object.keys(CATEGORIES).map(x=>'• '+x).join('\n'));
+ const key=normalize(query),entry=[...commands.values()].find(c=>normalize(c.name)===key||(c.aliases||[]).some(a=>normalize(a)===key));
+ if(entry){
+  const meta=META[entry.name]||{},aliases=meta.aliases||entry.aliases||[];
+  const usage=meta.usage??(entry.name==='battlefight'?'<slot>':entry.name==='buy'?'<item> [quantity]':entry.name==='ban'?'<player> <reason> <duration>':'');
+  const cooldown=meta.cooldown||'No fixed cooldown listed';
+  const description=meta.description||entry.description||'No description available.';
+  return reply('🎐 *Command:* '+entry.name+'\n🎴 *Aliases:* '+(aliases.join(', ')||'None')+'\n🔗 *Category:* '+(meta.category||categoryFor(entry.name))+'\n⏰ *Cooldown:* '+cooldown+'\n🎗 *Usage:* '+prefix+entry.name+(usage?' '+usage:'')+'\n🧧 *Description:* '+description);
+ }
+ const category=Object.keys(CATEGORIES).find(x=>normalize(x)===key||normalize(x).includes(key)||key.includes(normalize(x)));
+ if(category){
+  const lines=CATEGORIES[category].map(name=>{const c=commands.get(name);return c?'• '+prefix+name+' | '+(c.description||'No description'):'• '+prefix+name;});
+  return reply('📚 *'+category.toUpperCase()+'*\n'+lines.join('\n')+'\n\nUse '+prefix+'h <command> for full details.');
+ }
+ return reply('No command or menu section found for "'+query+'". Try '+prefix+'menu or '+prefix+'h slot.');
+}};
