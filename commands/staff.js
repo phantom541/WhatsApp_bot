@@ -1,32 +1,37 @@
 import {updateDatabase} from '../lib/database.js';
-import {roleOf,roleRank,ensureRoles} from '../lib/roles.js';
-import {logStaff} from '../lib/admin.js';
+import {roleOf,ensureRoles} from '../lib/roles.js';
+import {logStaff,staffState} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
-export default {name:'staff',description:'Manage bot staff',async execute({phone,reply,args,prefix}){
- const action=args[0],kind=args[1],target=phoneDigits(args[2]);
- if(!['add','remove'].includes(action)||!['mod','owner'].includes(kind)||target.length<8||target.length>15)return reply('Usage: '+prefix+'staff add mod 267XXXXXXXX');
+
+export default {name:'staff',description:'Manage bot staff roles',async execute({phone,reply,args,prefix}){
+ const action=(args[0]||'').toLowerCase(),kind=(args[1]||'').toLowerCase(),target=phoneDigits(args[2]);
+ if(!['add','remove'].includes(action)||!['officer','mod','owner'].includes(kind)||target.length<8||target.length>15)
+  return reply('Usage: '+prefix+'staff add|remove officer|mod|owner 267XXXXXXXX');
  const result=await updateDatabase(db=>{
- ensureRoles(db);
- const actor=roleOf(db,phone),other=roleOf(db,target);
- if(roleRank(actor)<2)return 'Bot owner permissions required.';
- if(kind==='owner'&&actor!=='creator')return 'Creator permissions required.';
- if(other==='creator')return 'Creator is protected.';
- if(other==='owner'&&actor!=='creator')return 'Cannot modify an owner.';
- const list=kind==='mod'?db.botMods:db.botOwners;
- const index=list.indexOf(target);
- if(action==='add'){
- if(other!=='player'){
-  if(actor==='creator'&&other==='mod'&&kind==='owner')db.botMods=db.botMods.filter(x=>x!==target);
-  else if(actor==='creator'&&other==='owner'&&kind==='mod')db.botOwners=db.botOwners.filter(x=>x!==target);
-  else return 'User already has a staff role.';
- }
- list.push(target);
- }else{
- if(index<0)return 'Role not found.';
- list.splice(index,1);
- }
- logStaff(db,phone,'staff '+action,kind+' '+target);
- return 'Staff role updated.';
+  staffState(db);ensureRoles(db);
+  const actor=roleOf(db,phone),other=roleOf(db,target);
+  const creator=actor==='creator',officer=actor==='officer';
+  if(kind==='officer'&&!creator)return 'Only the Creator can appoint or remove Officers.';
+  if(!creator&&!officer)return 'Officer or Creator permissions required.';
+  if(other==='creator'||other==='officer'&&!creator)return 'That staff member is protected from your role.';
+  if(officer&&!['mod','owner','player'].includes(other))return 'You cannot manage that role.';
+  const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;
+  const discipline=db.staffDiscipline?.[target];
+  if(action==='add'){
+   if(discipline?.promotionLockedUntil&&Date.parse(discipline.promotionLockedUntil)>Date.now()&&!creator)
+    return '⛔ This person is promotion-restricted until '+discipline.promotionLockedUntil+'. Only the Creator can override it.';
+   if(other!=='player'){
+    if(creator&&other==='mod'&&kind==='owner')db.botMods=db.botMods.filter(x=>x!==target);
+    else if(creator&&other==='owner'&&kind==='mod')db.botOwners=db.botOwners.filter(x=>x!==target);
+    else return 'User already has a staff role.';
+   }
+   if(!list.includes(target))list.push(target);
+  }else{
+   const index=list.indexOf(target);if(index<0)return 'That role was not found.';
+   list.splice(index,1);
+  }
+  logStaff(db,phone,'staff '+action,kind+' '+target);
+  return '✅ '+kind.toUpperCase()+' role '+(action==='add'?'assigned':'removed')+'.';
  });
  return reply(result);
 }};
