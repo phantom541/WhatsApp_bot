@@ -18,6 +18,7 @@ export default {name:'profile',description:'View decorated rider identity, title
  '⭐ Stage: '+level+'/'+RIDER_LEVEL_CAP+' | Phase '+riderPhase(p)+'/'+riderPhaseCount(level)+'\n' +
  (level===RIDER_LEVEL_CAP&&riderPhase(p)===5?'✨ Ascension unlocked • XP: '+(p.ascensionXp||0):'📈 Rider XP: '+(p.riderXp||0)+'/'+riderXpNeeded(level,riderPhase(p)))+'\n' +
  '🐲 Dragon level: '+(p.level||1)+' | XP: '+(p.xp||0)+'\n' +
- '🪙 Pouch: '+(p.coins||0)+'\n' +\n '🏦 Bank: '+(p.bank||0)+'\n' +
+ '🪙 Pouch: '+(p.coins||0)+'\n' +
+ '🏦 Bank: '+(p.bank||0)+'\n' +
  '🐉 Dragons: '+(p.dragons?.length||0)+'\n━━━━━━━━━━━━━━━━');
 }};
