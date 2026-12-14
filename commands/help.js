@@ -11,10 +11,12 @@ const CATEGORIES={
  'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group']
 };
 const META={
- slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'25s',description:'Bets virtual coins in the slot machine.'},
+ slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with five paylines. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
+ mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven reduced-price pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
+ shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms, now priced at one-tenth of their previous cost.'},
  rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
  heal:{category:'Dragon Sanctuary',cooldown:'160s for Players and Officers; Mods and above bypass'},
- trivia:{category:'Phantom Arcade',usage:'[1|2|3]',cooldown:'2m for Players and Officers; Mods and above bypass'},
+ trivia:{category:'Phantom Arcade',usage:'[1|2|3]',cooldown:'2m for Players and Officers; Mods and above bypass',description:'Answer dragon trivia. Correct answers award 500 gold.'},
  spawn:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Spawn a wild dragon.'},
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
