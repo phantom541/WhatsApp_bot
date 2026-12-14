@@ -31,7 +31,9 @@ export default {
     const sections = [
       ['👑 *RIDER LEGACY*', [
         [c('profile'), 'Rider identity & progression'],
-        [c('bank'), 'View pouch and bank balances'],\n        [c('deposit 100'), 'Deposit pouch gold into bank'],\n        [c('withdraw 100'), 'Withdraw bank gold into pouch'],
+        [c('bank'), 'View pouch and bank balances'],
+        [c('deposit 100'), 'Deposit pouch gold into bank'],
+        [c('withdraw 100'), 'Withdraw bank gold into pouch'],
         [c('register'), 'Register as a rider']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
