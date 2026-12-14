@@ -75,12 +75,12 @@ import grantEye from '../commands/grant-eye.js';
 import addmod from '../commands/addmod.js';
 import addowner from '../commands/addowner.js';
 import help from '../commands/help.js';
-import slot from '../commands/slot.js';
+import slot from '../commands/slot.js';\nimport bank from '../commands/bank.js';\nimport deposit from '../commands/deposit.js';\nimport withdraw from '../commands/withdraw.js';
 import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot];
+const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw];
 const commands=new Map();
 for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
 export async function handleMessage(sock,message){
