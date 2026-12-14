@@ -18,7 +18,7 @@ export default {name:'register',description:'Register WhatsApp player profile',a
  const result=await updateDatabase(db=>{
   const p=db.players[sender];
   if(p){p.whatsappName=name;if(phone)p.phoneNumber=phone;p.playerId=playerTag(name,p.phoneNumber);linkCreatorDragon(db,p,phone);return {created:false,id:p.playerId};}
-  db.players[sender]={coins:100,level:1,xp:0,dragons:[],inventory:[],whatsappName:name,phoneNumber:phone||null,playerId:playerTag(name,phone),createdAt:new Date().toISOString()};
+  db.players[sender]={coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],whatsappName:name,phoneNumber:phone||null,playerId:playerTag(name,phone),createdAt:new Date().toISOString()};
   linkCreatorDragon(db,db.players[sender],phone);
   return {created:true,id:db.players[sender].playerId};
  });
