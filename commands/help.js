@@ -1,5 +1,5 @@
 const CATEGORIES={
- 'rider legacy':['profile','register','rank','achievements','titles'],
+ 'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
  'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
  'realms & travel':['regions','travel'],
@@ -11,7 +11,7 @@ const CATEGORIES={
  'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group']
 };
 const META={
- slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with five paylines. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
+ bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},\n deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},\n withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},\n slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with five paylines. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven reduced-price pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
  shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms, now priced at one-tenth of their previous cost.'},
  rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
