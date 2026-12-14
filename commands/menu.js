@@ -24,12 +24,12 @@ export default {
       '👤 *RIDER:* ' + safe(p?.whatsappName),
       '🏷️ *RANK:* ' + (p ? riderRank(p) : 'Unregistered'),
       '🎖️ *TITLE:* ' + (p ? activeTitle(p) : 'None'),
-      '🪙 *POUCH:* ' + (p?.coins || 0),
+      '🪙 *POUCH:* ' + (p?.coins || 0),\n      '🏦 *BANK:* ' + (p?.bank || 0),
       line
     ];
     const sections = [
       ['👑 *RIDER LEGACY*', [
-        [c('profile'), 'Rider identity & progression'],
+        [c('profile'), 'Rider identity & progression'],\n        [c('bank'), 'View pouch and bank balances'],\n        [c('deposit 100'), 'Deposit pouch gold into bank'],\n        [c('withdraw 100'), 'Withdraw bank gold into pouch'],
         [c('register'), 'Register as a rider']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
