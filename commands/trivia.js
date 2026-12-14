@@ -9,8 +9,8 @@ const QUESTIONS=[
  {q:'How many dragon classes are there?',options:['5','6','7'],answer:3},
  {q:'Which command opens your dragon collection?',options:['_den','_dragons','_shop'],answer:2}
 ];
-const COOLDOWN=120000;
-export default {name:'trivia',description:'Play a dragon knowledge mini-game',async execute({sender,args,reply,prefix,phone}){
+const COOLDOWN=120000,REWARD=500;
+export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn gold',async execute({sender,args,reply,prefix,phone}){
  const choice=Number(args[0]),now=Date.now();
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first with '+prefix+'register.'};
@@ -19,8 +19,9 @@ export default {name:'trivia',description:'Play a dragon knowledge mini-game',as
    if(!game||game.answered)return {error:'No active question. Use '+prefix+'trivia.'};
    if(now-game.startedAt>120000){p.triviaGame=null;return {error:'Question expired. Use '+prefix+'trivia for a new one.'};}
    const correct=choice===QUESTIONS[game.index].answer;
-   p.triviaGame=null;p.triviaStats??={played:0,correct:0};p.triviaStats.played++;if(correct)p.triviaStats.correct++;
-   return {answer:true,correct,correctOption:QUESTIONS[game.index].options[QUESTIONS[game.index].answer-1]};
+   p.triviaGame=null;p.triviaStats??={played:0,correct:0};p.triviaStats.played++;
+   if(correct){p.triviaStats.correct++;p.coins=(p.coins||0)+REWARD;}
+   return {answer:true,correct,correctOption:QUESTIONS[game.index].options[QUESTIONS[game.index].answer-1],balance:p.coins||0};
   }
   if(args.length)return {error:'Use '+prefix+'trivia or '+prefix+'trivia 1/2/3.'};
   if(game&&now-game.startedAt<=120000){const q=QUESTIONS[game.index];return {question:q};}
@@ -29,6 +30,6 @@ export default {name:'trivia',description:'Play a dragon knowledge mini-game',as
   return {question:QUESTIONS[index]};
  });
  if(result.error)return reply(result.error);
- if(result.answer)return reply(result.correct?'🏆 Correct! Dragon knowledge confirmed.':'📚 Not quite. Correct answer: '+result.correctOption+'.');
- return reply('🧠 *DRAGON TRIVIA*\n━━━━━━━━━━━━━━━━\n'+result.question.q+'\n'+result.question.options.map((o,i)=>(i+1)+'. '+o).join('\n')+'\n━━━━━━━━━━━━━━━━\nAnswer with '+prefix+'trivia 1, 2 or 3. You have 2 minutes.');
+ if(result.answer)return reply(result.correct?'🏆 Correct! +'+REWARD+' gold. Pouch: '+result.balance.toLocaleString('en-US')+'.':'📚 Not quite. Correct answer: '+result.correctOption+'.');
+ return reply('🧠 *DRAGON TRIVIA*\n━━━━━━━━━━━━━━━━\n'+result.question.q+'\n'+result.question.options.map((o,i)=>(i+1)+'. '+o).join('\n')+'\n━━━━━━━━━━━━━━━━\nAnswer with '+prefix+'trivia 1, 2 or 3. You have 2 minutes. Correct answer reward: '+REWARD+' gold.');
 }};
