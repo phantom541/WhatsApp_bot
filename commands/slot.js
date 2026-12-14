@@ -1,23 +1,54 @@
+import {randomInt} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
-const SYMBOLS=['🐉','🔥','💎','⚡','🌙','👑'];
-const MAX_BET=10000000;
-export default {name:'slot',aliases:['bet'],description:'Bet virtual coins in a slot machine',async execute({sender,phone,reply,args,prefix}){
+
+const SYMBOLS=[
+  {symbol:'🍋',weight:58,multiplier:0},
+  {symbol:'🍇',weight:58,multiplier:0},
+  {symbol:'🍒',weight:170,multiplier:1},
+  {symbol:'🍀',weight:52,multiplier:3},
+  {symbol:'💰',weight:20,multiplier:5}
+];
+const TOTAL_WEIGHT=SYMBOLS.reduce((sum,item)=>sum+item.weight,0);
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
+const MAX_BET=20000;
+function roll(){
+ const n=randomInt(TOTAL_WEIGHT);
+ let cursor=0;
+ for(const item of SYMBOLS){cursor+=item.weight;if(n<cursor)return item.symbol;}
+ return SYMBOLS[0].symbol;
+}
+export default {name:'slot',aliases:['bet'],description:'Spin the 3×3 five-payline slot machine (100–20,000 gold)',async execute({sender,phone,reply,args,prefix}){
  const bet=Number(args[0]);
- if(!Number.isSafeInteger(bet)||bet<1||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (1 to '+MAX_BET.toLocaleString('en-US')+' coins).');
+ if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (100–20,000 gold).');
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   const role=roleOf(db,phone),now=Date.now();
-  if(!['mod','owner','creator'].includes(role)){const wait=25000-(now-(p.lastSlotAt||0));if(wait>0)return {error:'Slot cooldown: wait '+Math.ceil(wait/1000)+' seconds.'};}
-  if((p.coins||0)<bet)return {error:'Not enough coins. Your balance is '+(p.coins||0)+'.'};
-  const reels=Array.from({length:3},()=>SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
-  p.coins-=bet;p.lastSlotAt=now;
-  const triple=reels.every(x=>x===reels[0]),pair=!triple&&new Set(reels).size===2;
-  const winnings=triple?bet*8:pair?Math.floor(bet*1.5):0;
-  p.coins+=winnings;
-  return {reels,winnings,balance:p.coins,bet};
+  if(!['mod','owner','creator'].includes(role)){
+   const wait=10000-(now-(p.lastSlotAt||0));
+   if(wait>0)return {error:'Slot cooldown: wait '+Math.ceil(wait/1000)+' seconds.'};
+  }
+  const balance=Math.max(0,Number(p.coins)||0);
+  if(balance<bet)return {error:'Not enough gold. Pouch: '+balance.toLocaleString('en-US')+'.'};
+  const grid=Array.from({length:9},roll);
+  const wins=[];
+  for(let i=0;i<LINES.length;i++){
+   const [a,b,c]=LINES[i],symbol=grid[a];
+   if(symbol===grid[b]&&symbol===grid[c]){
+    const rule=SYMBOLS.find(x=>x.symbol===symbol);
+    if(rule.multiplier>0)wins.push({line:i+1,symbol,multiplier:rule.multiplier,payout:bet*rule.multiplier});
+   }
+  }
+  const payout=wins.reduce((sum,x)=>sum+x.payout,0);
+  p.coins=balance-bet+payout;
+  p.lastSlotAt=now;
+  return {grid,wins,payout,balance:p.coins,bet};
  });
  if(result.error)return reply(result.error);
- const win=result.winnings>0?'\n🎉 '+(result.winnings===result.bet*8?'Triple match!':'Pair match!')+' Payout: '+result.winnings.toLocaleString('en-US')+' coins.':'\nNo match. Your bet was lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━┓\n┃ '+result.reels.join('  ')+' ┃\n┗━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' coins'+win+'\nBalance: '+result.balance.toLocaleString('en-US'));
+ const rows=[result.grid.slice(0,3),result.grid.slice(3,6),result.grid.slice(6,9)];
+ const gridText=rows.map(row=>'┃ '+row.join('  ')+' ┃').join('\n');
+ const winText=result.wins.length
+  ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' gold'
+  :'\nNo winning line. Bet lost.';
+ return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' gold'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' gold\nFive paylines: 3 rows + 2 diagonals.');
 }};
