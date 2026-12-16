@@ -14,7 +14,7 @@ const META={
  bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
- slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with five paylines. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
+ slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with a 45% chance of a winning spin. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven reduced-price pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
  shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms, now priced at one-tenth of their previous cost.'},
  rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},
