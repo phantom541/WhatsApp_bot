@@ -3,7 +3,7 @@ import {roleOf} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {createStarter} from '../lib/dragons.js';
-import {addDragon} from '../lib/collection.js';
+import {addDragon,ensureCollection} from '../lib/collection.js';
 import {ALL_GOODS} from '../lib/catalog.js';
 import {giveItem} from '../lib/items.js';
 
@@ -59,7 +59,7 @@ export default {
    if(action==='dragonlevel'){
     const slot=amount(args[2],1000),level=amount(args[3],100);
     if(!slot||!level||level<1)return 'Usage: '+prefix+'creator dragonlevel NUMBER SLOT LEVEL (1–100).';
-    const d=p.dragons?.[slot-1]||p.den?.[slot-1];
+    ensureCollection(p);\n    const d=p.dragons?.[slot-1];
     if(!d)return 'No dragon found in that party/den slot.';
     const difference=level-(d.level||1);
     d.level=level;d.xp=0;
