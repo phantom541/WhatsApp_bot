@@ -111,7 +111,7 @@ export async function handleMessage(sock,message){
   await updateDatabase(data=>expireBans(data));
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
-  const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner'];
+  const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator'];
   if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
   if(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter){
    if(!await requireStarter(sender,reply,config.prefix))return;
