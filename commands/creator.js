@@ -14,7 +14,8 @@ export default {
  name:'creator',
  aliases:['console'],
  description:'Creator-only player asset administration console',
- async execute({phone,reply,args,prefix,message}){\n  if(message?.key?.remoteJid?.endsWith('@g.us'))return reply('🔒 Use the Creator Console in a private chat with COCO.');
+ async execute({phone,reply,args,prefix,message}){
+  if(message?.key?.remoteJid?.endsWith('@g.us'))return reply('🔒 Use the Creator Console in a private chat with COCO.');
   if(roleOf(await readDatabase(),phone)!=='creator')return reply('⛔ Creator access only.');
   const action=(args[0]||'help').toLowerCase();
   if(action==='help')return reply(
@@ -59,7 +60,8 @@ export default {
    if(action==='dragonlevel'){
     const slot=amount(args[2],1000),level=amount(args[3],100);
     if(!slot||!level||level<1)return 'Usage: '+prefix+'creator dragonlevel NUMBER SLOT LEVEL (1–100).';
-    ensureCollection(p);\n    const d=p.dragons?.[slot-1];
+    ensureCollection(p);
+    const d=p.dragons?.[slot-1];
     if(!d)return 'No dragon found in that party/den slot.';
     const difference=level-(d.level||1);
     d.level=level;d.xp=0;
