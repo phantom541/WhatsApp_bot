@@ -4,7 +4,7 @@ const CATEGORIES={
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
  'realms & travel':['regions','travel'],
  'the six forbidden gates':['dungeons','dungeon'],
- 'phantom arcade':['trivia','pvp','slot'],
+ 'phantom arcade':['trivia','pvp','tch','slot'],
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
