@@ -2,35 +2,14 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff} from '../lib/admin.js';
-const ROLE='owner';
-export default {name:'addowner',aliases:['owner'],description:'Assign owner staff role',async execute({phone,reply,args,prefix}){
- const cleanArgs=args.filter(x=>x!=='|');const target=phoneDigits(cleanArgs[0]),flags=cleanArgs.slice(1).map(x=>x.toLowerCase());
+export default {name:'addowner',aliases:['owner'],description:'Creator-only appoints a bot Owner',async execute({phone,reply,args,prefix}){
+ const target=phoneDigits(args.filter(x=>x!=='|')[0]||''),flags=args.slice(1).map(x=>x.toLowerCase()),override=flags.includes('override'),withheld=flags.includes('banwitheld');
  if(target.length<8||target.length>15)return reply('Usage: '+prefix+'addowner 267XXXXXXXX [banwitheld override]');
- const override=flags.includes('override'),withheld=flags.includes('banwitheld');
  const result=await updateDatabase(db=>{
-  staffState(db);
-  const actor=roleOf(db,phone);
-  if(!['officer','creator'].includes(actor))return 'Officer or Creator permissions required.';
-  if(override||withheld){
-   if(actor!=='creator'||!override||!withheld)return 'Only the Creator can use both banwitheld and override together.';
-   const discipline=db.staffDiscipline[target]||{banCount:0};
-   discipline.banCount=0;delete discipline.promotionLockedUntil;delete discipline.lastStaffBanAt;
-   db.staffDiscipline[target]=discipline;
-   delete db.botBans[target];
-   db.botMods=db.botMods.filter(x=>x!==target);db.botOwners=db.botOwners.filter(x=>x!==target);db.botOfficers=db.botOfficers.filter(x=>x!==target);
-   (ROLE==='mod'?db.botMods:db.botOwners).push(target);
-   logStaff(db,phone,'creator override',target+' restored as '+ROLE+'; ban withheld; strike count reset');
-   return '✅ Creator override complete. Previous bot ban withheld, '+ROLE+' status restored, promotion restriction removed and staff-ban count reset to zero.';
-  }
-  if(db.staffDiscipline[target]?.promotionLockedUntil&&Date.parse(db.staffDiscipline[target].promotionLockedUntil)>Date.now())
-   return '⛔ Promotion restricted until '+db.staffDiscipline[target].promotionLockedUntil+'. Creator override required.';
-  const currentRole=roleOf(db,target);
-  if(currentRole==='creator'||currentRole==='officer')return 'Cannot change that role.';
-  if(currentRole==='mod'&&ROLE==='owner')db.botMods=db.botMods.filter(x=>x!==target);
-  else if(currentRole==='owner'&&ROLE==='mod')db.botOwners=db.botOwners.filter(x=>x!==target);
-  else if(currentRole!=='player')return 'User already has a staff role.';
-  const list=ROLE==='mod'?db.botMods:db.botOwners;if(!list.includes(target))list.push(target);
-  logStaff(db,phone,'add'+ROLE,target);return '✅ '+ROLE.toUpperCase()+' role assigned.';
- });
- return reply(result);
+  staffState(db);const actor=roleOf(db,phone);if(actor!=='creator')return 'Only the Creator can appoint Owners.';
+  if(override||withheld){if(!override||!withheld)return 'Creator override requires both banwitheld and override.';const d=db.staffDiscipline[target]||{banCount:0};d.banCount=0;delete d.promotionLockedUntil;delete d.lastStaffBanAt;db.staffDiscipline[target]=d;delete db.botBans[target];db.botMods=db.botMods.filter(x=>x!==target);db.botOwners=db.botOwners.filter(x=>x!==target);db.botOfficers=db.botOfficers.filter(x=>x!==target);db.botOwners.push(target);logStaff(db,phone,'creator override',target+' restored as owner');return '✅ Creator override restored Owner status and cleared the promotion restriction.';}
+  if(db.staffDiscipline[target]?.promotionLockedUntil&&Date.parse(db.staffDiscipline[target].promotionLockedUntil)>Date.now())return '⛔ Promotion restricted until '+db.staffDiscipline[target].promotionLockedUntil+'. Creator override required.';
+  const current=roleOf(db,target);if(['creator','officer','owner'].includes(current))return 'Cannot assign Owner to someone with '+current+' role.';
+  db.botMods=db.botMods.filter(x=>x!==target);db.botOwners.push(target);logStaff(db,phone,'addowner',target);return '✅ Owner appointed. Staff promotion remains Creator-controlled.';
+ });return reply(result);
 }};
