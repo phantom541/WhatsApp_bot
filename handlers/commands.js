@@ -81,18 +81,22 @@ import deposit from '../commands/deposit.js';
 import withdraw from '../commands/withdraw.js';
 import creator from '../commands/creator.js';
 import tch from '../commands/tch.js';
+import tournamentAnnounce from '../commands/tournament-announce.js';
+import tournamentJoin from '../commands/tournament-join.js';
+import tournament from '../commands/tournament.js';
+import {handleTournamentWizard} from '../commands/tournament-announce.js';
 import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch];
+const commandList=[group,join,leave,tournamentAnnounce,tournamentJoin,tournament,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch];
 const commands=new Map();
 for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
 export async function handleMessage(sock,message){
  const content=message.message?.ephemeralMessage?.message||message.message;
  const text=content?.conversation||content?.extendedTextMessage?.text||'';
  const botAlias=/^\/bot(?:\s|$)/i.test(text);
- if(!text.startsWith(config.prefix)&&!botAlias)return;
+ if(!text.startsWith(config.prefix)&&!botAlias){await handleTournamentWizard(sock,message,text);return;}
  const commandText=botAlias?text.slice(1):text.slice(config.prefix.length);
  const [name,...args]=commandText.trim().split(/\s+/);
  const command=commands.get(name?.toLowerCase());
