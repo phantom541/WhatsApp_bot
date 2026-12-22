@@ -62,8 +62,8 @@ export default {
     const lineup=Object.entries(STARTER_ROSTER).flatMap(([key,speciesList])=>{
       const dragonClass=DRAGON_CLASSES[key];
       return [dragonClass.emoji+' *'+dragonClass.label.toUpperCase()+' CLASS*',...speciesList.map((species,index)=>{
-        const info=STARTER_GUIDE[species],slug=species.toLowerCase().replace(/\\s+/g,'-');
-        return (index+1)+'. *'+species+'*\\n   '+info.summary+'\\n   🔎 *'+prefix+'starthunt --'+slug+'*';
+        const info=STARTER_GUIDE[species],slug=species.toLowerCase().replace(/\s+/g,'-');
+        return (index+1)+'. *'+species+'*\n   '+info.summary+'\n   🔎 *'+prefix+'starthunt --'+slug+'*';
       }), ''];
     });
     return reply([
@@ -79,7 +79,7 @@ export default {
       '3️⃣ Claim it with *'+prefix+'starterdrgon --dragon-name-choose*.',
       '',
       '⚠️ Only one gifted starter per rider. Starters begin at Level 1 and cannot be traded.'
-    ].join('\\n'));
+    ].join('\n'));
 
   }
 };
