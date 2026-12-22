@@ -2,7 +2,7 @@ import { STARTER_GUIDE, STARTER_ORDER } from '../lib/starter-guide.js';
 import { sendStarterImage } from '../lib/starter-images.js';
 import { updateDatabase } from '../lib/database.js';
 import { hasStarter } from '../lib/eligibility.js';
-import { DRAGON_CLASSES, findStarterSpecies, createStarter, describeDragon } from '../lib/dragons.js';
+import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon } from '../lib/dragons.js';
 export default {
   name: 'starthunt', description: 'Explore starter classes or preview a dragon with --name',
   async execute({ sender, reply, prefix, args, sock, message }) {
@@ -25,7 +25,7 @@ export default {
       const info = STARTER_GUIDE[starterPreview.species];
       const slug = starterPreview.species.toLowerCase().replace(/\s+/g, '-');
       const caption = [
-        '🐉 *DRΔGØN FΔLL | STARTER ENCYCLOPEDIA*',
+        '🐉 *COCO | STARTER DRAGON ENCYCLOPEDIA*',
         '━━━━━━━━━━━━━━━━━━━━',
         starterPreview.dragonClass.emoji + ' *' + starterPreview.species.toUpperCase() + '*',
         '*Class:* ' + starterPreview.dragonClass.label,
@@ -55,33 +55,31 @@ export default {
         '✅ *CLAIM THIS DRAGON*',
         '*' + prefix + 'starterdrgon --' + slug + '-choose*',
         '',
-        '↩️ Compare all seven: *' + prefix + 'starthunt*'
+        '↩️ View all 28 starters: *' + prefix + 'starthunt*'
       ].join('\n');
       return sendStarterImage(sock, message, starterPreview.species, caption, reply);
     }
-    const lineup=STARTER_ORDER.map((species,index)=>{
-      const found=findStarterSpecies(species);
-      const info=STARTER_GUIDE[species];
-      const slug=species.toLowerCase().replace(/\s+/g,'-');
-      return (index+1)+'. '+found.dragonClass.emoji+' *'+species+'*  |  '+found.dragonClass.label+' Class\n'
-        +'   '+info.summary+'\n'
-        +'   🔎 *'+prefix+'starthunt --'+slug+'*';
+    const lineup=Object.entries(STARTER_ROSTER).flatMap(([key,speciesList])=>{
+      const dragonClass=DRAGON_CLASSES[key];
+      return [dragonClass.emoji+' *'+dragonClass.label.toUpperCase()+' CLASS*',...speciesList.map((species,index)=>{
+        const info=STARTER_GUIDE[species],slug=species.toLowerCase().replace(/\\s+/g,'-');
+        return (index+1)+'. *'+species+'*\\n   '+info.summary+'\\n   🔎 *'+prefix+'starthunt --'+slug+'*';
+      }), ''];
     });
     return reply([
-      '🐉 *DRΔGØN FΔLL | THE SEVEN STARTERS*',
+      '🐉 *COCO | THE 28 WEAK STARTERS*',
       '━━━━━━━━━━━━━━━━━━━━',
-      'Every great rider begins with a single dragon. Seven classes. Seven different paths. Choose carefully: your first partner will grow alongside you.',
+      'Choose one of 28 very weak beginner dragons. COCO keeps the seven dragon classes; there are no regions.',
       '',
-      ...lineup.flatMap(line=>[line,'']),
+      ...lineup,
       '━━━━━━━━━━━━━━━━━━━━',
       '📜 *HOW TO CHOOSE*',
-      '1️⃣ Preview a dragon using its name, e.g. *'+prefix+'starthunt --skrill*.',
-      '2️⃣ Read its full description, stats, strengths, weaknesses and fighting style. The preview includes its official starter image.',
-      '3️⃣ Confirm your choice with *'+prefix+'starterdrgon --skrill-choose* (replace skrill with your chosen dragon).',
+      '1️⃣ Preview a dragon using *'+prefix+'starthunt --dragon-name*.',
+      '2️⃣ Inspect its image, details, and Level 1 starter stats.',
+      '3️⃣ Claim it with *'+prefix+'starterdrgon --dragon-name-choose*.',
       '',
-      '⚠️ Only one gifted starter per rider. Your starter begins at Level 1 and cannot be traded.',
-      '🔥 *The fire is not to be feared. It is to be wielded.*'
-    ].join('\n'));
+      '⚠️ Only one gifted starter per rider. Starters begin at Level 1 and cannot be traded.'
+    ].join('\\n'));
 
   }
 };
