@@ -8,13 +8,10 @@ const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','tournament-announce','tournament-join','tournament']
+ 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator']
 };
 const META={
  creator:{aliases:['console'],category:'Staff & Management',cooldown:'None',description:'Creator-only player asset console. Inspect riders, set gold/bank/XP, adjust dragon levels, grant dragons and items.'},
- 'tournament-announce':{aliases:['tournamentannounce'],category:'Staff & Management',cooldown:'None',description:'Owner or Creator guided setup wizard for a bot-wide tournament. Configure rules, prize, participant limit, requirements, entry fee, format and timers; announce to all known/participating groups.'},
- 'tournament-join':{aliases:['tournamentjoin'],category:'Staff & Management',cooldown:'None',description:'Register for the currently open bot-wide tournament and pay its entry fee.'},
- tournament:{category:'Staff & Management',usage:'status|start|dq NUMBER reason|close|cancel',cooldown:'None',description:'View and manage a tournament. Officers can referee/disqualify; Owners and Creator manage the event.'},
  bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
