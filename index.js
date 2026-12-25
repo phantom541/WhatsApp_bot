@@ -56,7 +56,8 @@ function startWorldMaintenance(sock) {
   worldMaintenanceTimer = setInterval(async () => {
     if (currentSocket !== sock) return;
     try {
-      const events = await updateDatabase(db => {\n        const events = expireWorld(db);\n        const tournament = db.activeTournament;\n        if (tournament?.status === 'registration' && tournament.registrationEndsAt <= Date.now()) {\n          tournament.status = 'closed';\n          const groups = Object.keys(db.worldEvents?.knownGroups || {});\n          for (const group of groups) events.push({ group, text: '🏁 Tournament registration for *' + tournament.name + '* is now closed. Participants: ' + tournament.participants.length + '/' + tournament.maxParticipants + '. Use _tournament status for details.' });\n        }\n        return events;\n      });
+      const events = await updateDatabase(db => {
+        const events = expireWorld(db);\n        const tournament = db.activeTournament;\n        if (tournament?.status === 'registration' && tournament.registrationEndsAt <= Date.now()) {\n          tournament.status = 'closed';\n          const groups = Object.keys(db.worldEvents?.knownGroups || {});\n          for (const group of groups) events.push({ group, text: '🏁 Tournament registration for *' + tournament.name + '* is now closed. Participants: ' + tournament.participants.length + '/' + tournament.maxParticipants + '. Use _tournament status for details.' });\n        }\n        return events;\n      });
       for (const event of events) {
         if (event.group?.endsWith('@g.us')) {
           await sock.sendMessage(event.group, { text: event.text });
