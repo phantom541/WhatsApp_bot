@@ -2,7 +2,7 @@ import {MART_PAGES} from '../lib/catalog.js';
 const FILTERS=[
  {keys:['healing','potions','potion'],pages:[0]},
  {keys:['battle','boosters','tonics'],pages:[1]},
- {keys:['capture','pokeballs','balls'],pages:[2]},
+ {keys:['capture','nets','bait','supplies'],pages:[2]},
  {keys:['evolution','megastones','stones'],pages:[3,4]},
  {keys:['training','items'],pages:[5]},
  {keys:['rare','key','treasures'],pages:[6]}
