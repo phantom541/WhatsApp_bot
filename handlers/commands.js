@@ -91,9 +91,9 @@ for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases|
 export async function handleMessage(sock,message){
  const content=message.message?.ephemeralMessage?.message||message.message;
  const text=content?.conversation||content?.extendedTextMessage?.text||'';
- const botAlias=/^\/bot(?:\s|$)/i.test(text);
- if(!text.startsWith(config.prefix)&&!botAlias)return;
- const commandText=botAlias?text.slice(1):text.slice(config.prefix.length);
+
+ if(!text.startsWith(config.prefix))return;
+ const commandText=text.slice(config.prefix.length);
  const [name,...args]=commandText.trim().split(/\s+/);
  const command=commands.get(name?.toLowerCase());
  if(!command&&!['hunt','spawn','battle'].includes(name?.toLowerCase()))return;
