@@ -1,6 +1,6 @@
 # Game rules
 
-Players register once and receive 100 coins at level 1. Starter selection is a three-stage process:
+Players register once and receive 100 coins. A selected starter begins at dragon level 5. Starter selection is a three-stage process:
 
 1. `+starthunt` displays all seven classes and available starter species.
 2. `+starthunt --dragon-name` previews the chosen species, showing its class, ability, and provisional combat statistics.
