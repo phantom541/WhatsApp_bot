@@ -19,6 +19,26 @@ let worldMaintenanceTimer;
 let pairingPhone = String(process.env.PAIRING_PHONE || '').replace(/\D/g, '');
 let usingFreshPairingAuth = false;
 
+process.on('uncaughtException', error => {
+  // Baileys can throw a bad-request while handling an incoming message retry
+  // (for example, during assertSessions). Recover only this known socket error.
+  if (error?.message === 'bad-request' && (error?.data === 400 || error?.output?.statusCode === 500)) {
+    console.error('Baileys hit a message-session retry error (bad-request). Restarting the WhatsApp connection safely.');
+    const failedSocket = currentSocket;
+    currentSocket = undefined;
+    try { failedSocket?.ws?.close(); } catch { /* Socket already closed */ }
+    if (worldMaintenanceTimer) {
+      clearInterval(worldMaintenanceTimer);
+      worldMaintenanceTimer = undefined;
+    }
+    scheduleReconnect();
+    return;
+  }
+
+  console.error('Fatal uncaught error; stopping to avoid running in an unsafe state:', error);
+  process.exit(1);
+});
+
 async function getPairingPhone() {
   if (!pairingPhone) {
     if (!stdin.isTTY) {
