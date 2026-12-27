@@ -46,7 +46,7 @@ test('creator-bound Red Fury is not tradable or mistaken for starter',()=>{
  d.creatorBound=true;
  assert.equal(isDragonTradable(d),false);
  assert.equal(hasStarter({dragons:[d]}),false);
- assert.equal(hasStarter({dragons:[d,createStarter('Skrill')]}),true);
+ assert.equal(hasStarter({dragons:[d,createStarter('Night Terror')]}),true);
 });
 test('Red Fury cannot enter regular rarity pools',()=>{
  for(const region of Object.keys(REGIONS))for(let i=0;i<20;i++){
