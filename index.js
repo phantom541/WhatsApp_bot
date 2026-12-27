@@ -6,6 +6,7 @@ import makeWASocket, {
 import pino from 'pino';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import { mkdir, rename } from 'node:fs/promises';
 import { config } from './config.js';
 import { handleMessage } from './handlers/commands.js';
 import { updateDatabase } from './lib/database.js';
@@ -141,18 +142,24 @@ async function start() {
       try { sock.ws?.close(); } catch { /* Already closed */ }
 
       if (code === DisconnectReason.loggedOut || code === DisconnectReason.badSession) {
-        console.error('WhatsApp rejected the saved linked-device session. Auth files will be kept, but COCO will request a fresh phone-number pairing code.');
+        if (usingFreshPairingAuth) {
+          console.error('Fresh pairing session was rejected too. COCO is stopping to prevent a reconnect loop. Check the number/account, then run npm start to retry.');
+          return;
+        }
 
         try {
-          // Keep the existing auth files and encryption keys. Mark the local
-          // credentials as unregistered so the next socket can request pairing.
           await getPairingPhone();
-          state.creds.registered = false;
-          await saveCreds();
+          // Preserve rejected credentials as a timestamped backup, then pair
+          // using a clean auth directory so invalid keys aren't reused.
+          const backupPath = config.authDirectory + '.rejected-' + Date.now();
+          await rename(config.authDirectory, backupPath);
+          await mkdir(config.authDirectory, { recursive: true });
+          usingFreshPairingAuth = true;
+          console.error('Rejected auth was backed up to ' + backupPath + '. Starting one clean phone-number pairing session.');
           scheduleReconnect();
         } catch (error) {
           console.error('Fresh pairing could not be started:', error?.message || error);
-          console.error('Set PAIRING_PHONE and run npm start again to retry pairing.');
+          console.error('Check that the auth directory is accessible and set PAIRING_PHONE if needed.');
         }
         return;
       }
