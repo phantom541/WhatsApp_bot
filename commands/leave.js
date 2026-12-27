@@ -7,7 +7,7 @@ export default {name:'leave',description:'Staff command to leave a WhatsApp grou
  if(roleRank(roleOf(db,phone))<1)return reply('Dragon Bot moderator role or higher required.');
  const current=message.key.remoteJid;
  const jid=current?.endsWith('@g.us')?current:args[0];
- if(!/^\d+(?:-\d+)?@g\.us$/.test(jid||''))return reply('Usage: _leave (inside a group) or _leave GROUP_ID (in private chat).');
+ if(!/^\d+(?:-\d+)?@g\.us$/.test(jid||''))return reply('Usage: ?leave (inside a group) or ?leave GROUP_ID (in private chat).');
  try{
   const metadata=await sock.groupMetadata(jid);
   const botId=String(sock.user?.id||'').split(':')[0].split('@')[0];
