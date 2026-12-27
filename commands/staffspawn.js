@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
-import {findStarterSpecies} from '../lib/dragons.js';
+import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
 import {REGIONS} from '../lib/regions.js';
 import {randomUUID} from 'node:crypto';
 import {logStaff,staffState} from '../lib/admin.js';
