@@ -7,7 +7,7 @@ import {addDragon} from '../lib/collection.js';
 export default {name:'staffdragon',description:'Bot owner grant a named dragon',async execute({phone,reply,args,prefix}){
  const target=phoneDigits(args[0]);const species=args.slice(1).join(' ');
  if(target.length<8||!species)return reply('Usage: '+prefix+'staffdragon NUMBER night-fury');
- const template=createStarter(species);if(!template)return reply('Unknown species. Check _classes.');
+ const template=createStarter(species);if(!template)return reply('Unknown species. Check ?classes.');
  const result=await updateDatabase(db=>{
   if(roleRank(roleOf(db,phone))<2)return 'Bot owner or creator required.';
   const recipient=targetPlayer(db,target);if(!recipient)return 'Player not found.';
