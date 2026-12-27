@@ -7,7 +7,7 @@ const QUESTIONS=[
  {q:'What is the maximum number of dragons in your party?',options:['6','8','12'],answer:1},
  {q:'How many floors does a dungeon have?',options:['5','10','15'],answer:2},
  {q:'How many dragon classes are there?',options:['5','6','7'],answer:3},
- {q:'Which command opens your dragon collection?',options:['+den','+dragons','+shop'],answer:2}
+ {q:'Which command opens your dragon collection?',options:['?den','?dragons','?shop'],answer:2}
 ];
 const COOLDOWN=120000,REWARD=500;
 export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn gold',async execute({sender,args,reply,prefix,phone}){
