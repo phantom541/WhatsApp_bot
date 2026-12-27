@@ -11,7 +11,7 @@ process.env.BOT_OWNER_NUMBERS='26770000001';
 const {updateDatabase,readDatabase}=await import('../lib/database.js');
 const {roleOf}=await import('../lib/roles.js');
 const {config}=await import('../config.js');
-config.prefix='_';
+config.prefix='?';
 const {handleMessage}=await import('../handlers/commands.js');
 const staff=(await import('../commands/staff.js')).default;
 const addmod=(await import('../commands/addmod.js')).default;
@@ -28,7 +28,7 @@ const jid=n=>n+'@s.whatsapp.net';
 let replyText='';
 const execute=async(command,phone,args=[],sender=jid(phone))=>{
  replyText='';
- await command.execute({phone,args,sender,prefix:'_',reply:async text=>{replyText=text;}});
+ await command.execute({phone,args,sender,prefix:'?',reply:async text=>{replyText=text;}});
  return replyText;
 };
 const mockMessage=(n,text)=>({key:{remoteJid:jid(n)},message:{conversation:text},pushName:'Test Rider'});
@@ -62,7 +62,7 @@ test('timed bans enforce hierarchy and can be lifted',async()=>{
  assert.match(await execute(ban,mod,[player,'test','7d']),/Timed bot ban issued/);
  const db=await readDatabase();
  assert.ok(Date.parse(db.botBans[player].expiresAt)>Date.now());
- await handleMessage(sock,mockMessage(player,'_profile'));
+ await handleMessage(sock,mockMessage(player,'?profile'));
  assert.match(messages.at(-1),/banned/);
  assert.match(await execute(unban,mod,[player]),/Ban lifted/);
 });
@@ -86,7 +86,7 @@ test('Officer manages senior staff and Creator override resets the third-ban loc
 });
 test('bot pauses player commands, staff can turn it on',async()=>{
  assert.match(await execute(botmode,mod,['off']),/OFF/);
- await handleMessage(sock,mockMessage(player,'_profile'));
+ await handleMessage(sock,mockMessage(player,'?profile'));
  assert.match(messages.at(-1),/paused/);
  assert.match(await execute(botmode,mod,['on']),/ON/);
 });
