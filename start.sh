@@ -14,7 +14,7 @@ export PAIRING_PHONE
 
 read -r -p "Creator number (Enter to use the pairing number): " BOT_OWNER_NUMBERS
 export BOT_OWNER_NUMBERS="${BOT_OWNER_NUMBERS:-$PAIRING_PHONE}"
-export BOT_PREFIX="${BOT_PREFIX:-_}"
+export BOT_PREFIX="?"
 export AUTH_DIR="${AUTH_DIR:-./auth}"
 export DB_PATH="${DB_PATH:-./data/database.json}"
 
