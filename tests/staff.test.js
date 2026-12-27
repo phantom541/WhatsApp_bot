@@ -62,7 +62,7 @@ test('timed bans enforce hierarchy and can be lifted',async()=>{
  assert.match(await execute(ban,mod,[player,'test','7d']),/Timed bot ban issued/);
  const db=await readDatabase();
  assert.ok(Date.parse(db.botBans[player].expiresAt)>Date.now());
- await handleMessage(sock,mockMessage(player,'?profile'));
+ await handleMessage(sock,mockMessage(player,'!profile'));
  assert.match(messages.at(-1),/banned/);
  assert.match(await execute(unban,mod,[player]),/Ban lifted/);
 });
@@ -86,7 +86,7 @@ test('Officer manages senior staff and Creator override resets the third-ban loc
 });
 test('bot pauses player commands, staff can turn it on',async()=>{
  assert.match(await execute(botmode,mod,['off']),/OFF/);
- await handleMessage(sock,mockMessage(player,'?profile'));
+ await handleMessage(sock,mockMessage(player,'!profile'));
  assert.match(messages.at(-1),/paused/);
  assert.match(await execute(botmode,mod,['on']),/ON/);
 });
