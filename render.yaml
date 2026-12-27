@@ -17,6 +17,6 @@ services:
       - key: DB_PATH
         value: /var/data/database.json
       - key: BOT_PREFIX
-        value: "?"
+        value: "!"
       - key: PAIRING_PHONE
         sync: false
