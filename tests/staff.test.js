@@ -11,7 +11,7 @@ process.env.BOT_OWNER_NUMBERS='26770000001';
 const {updateDatabase,readDatabase}=await import('../lib/database.js');
 const {roleOf}=await import('../lib/roles.js');
 const {config}=await import('../config.js');
-config.prefix='?';
+config.prefix='!';
 const {handleMessage}=await import('../handlers/commands.js');
 const staff=(await import('../commands/staff.js')).default;
 const addmod=(await import('../commands/addmod.js')).default;
@@ -28,7 +28,7 @@ const jid=n=>n+'@s.whatsapp.net';
 let replyText='';
 const execute=async(command,phone,args=[],sender=jid(phone))=>{
  replyText='';
- await command.execute({phone,args,sender,prefix:'?',reply:async text=>{replyText=text;}});
+ await command.execute({phone,args,sender,prefix:'!',reply:async text=>{replyText=text;}});
  return replyText;
 };
 const mockMessage=(n,text)=>({key:{remoteJid:jid(n)},message:{conversation:text},pushName:'Test Rider'});
