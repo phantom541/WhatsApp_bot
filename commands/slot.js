@@ -12,7 +12,7 @@ const SYMBOLS=[
 const TOTAL_WEIGHT=SYMBOLS.reduce((sum,item)=>sum+item.weight,0);
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
 const MAX_BET=20000;
-const TARGET_WIN_CHANCE=45;
+const TARGET_WIN_CHANCE=35;
 
 function roll(){
  const n=randomInt(TOTAL_WEIGHT);
@@ -66,5 +66,5 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
  const winText=result.wins.length
   ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' gold'
   :'\nNo winning line. Bet lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' gold'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' gold\nWin chance: 45% · Five paylines: 3 rows + 2 diagonals.');
+ return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' gold'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' gold\nWin chance: 35% · Five paylines: 3 rows + 2 diagonals.');
 }};
