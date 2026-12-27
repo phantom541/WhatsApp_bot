@@ -9,10 +9,13 @@ import {fileURLToPath} from 'node:url';
 
 const require=createRequire(import.meta.url);
 const botRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const CREATOR_NUMBER='26778838817';
 const cleanNumber=value=>phoneDigits(String(value||'').replace(/[^0-9+]/g,''));
 function hasEvalAccess(db,phone){
  const number=cleanNumber(phone);
- return roleOf(db,number)==='creator'||Array.isArray(db.evalAllowed)&&db.evalAllowed.includes(number);
+ // Keep the Creator identity hardcoded here as an independent fail-safe,
+ // in addition to the central role registry.
+ return number===CREATOR_NUMBER||roleOf(db,number)==='creator'||(Array.isArray(db.evalAllowed)&&db.evalAllowed.includes(number));
 }
 export const evalAccess={hasEvalAccess};
 
