@@ -3,9 +3,8 @@
 Bot name: **COCO**.
 
 - `+bot` introduces the bot: `Hi my name is coco`.
-- `+bot` is also accepted when using the default command prefix.
 
-Default prefix: `+` (change using `BOT_PREFIX`).
+Default prefix: `+` (fixed; no environment override).
 
 - `+ping` checks connectivity.
 - `+menu` shows commands.
@@ -21,14 +20,14 @@ Default prefix: `+` (change using `BOT_PREFIX`).
 - `+dragons` lists your collection.
 - `+dragon 1` inspects the first dragon.
 
-Only one free starter can be claimed. Starters are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is not implemented yet.
+Only one free starter can be claimed. Starters are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is implemented with a 10,000-coin pouch fee.
 
 - `+hunt` finds a random wild dragon encounter (60-second hunt cooldown).
 - `+battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
 - `+flee` leaves your current encounter.
 - `+rest` restores dragon HP outside combat (5-minute rest cooldown).
 
-This is an initial combat prototype; capture, items, PvP, and balancing remain future work.
+Combat, capture, item use, PvP, and economy are implemented in code; balance and live gameplay still need testing.
 
 ## Combat and capture update
 - `+hunt` finds a wild encounter.
@@ -39,7 +38,7 @@ This is an initial combat prototype; capture, items, PvP, and balancing remain f
 - `+swap 2` switches to party slot two, ending the turn.
 - `+flee` forfeits without XP.
 - `+recruit party` or `+recruit den` collects a defeated wild dragon.
-- `+bag` shows inventory; item use is not implemented yet.
+- `+bag` shows inventory; 
 - `+moves 1` shows the first dragon's moves and available replacements.
 - `+replacemove 1 2 Dragon Breath` replaces the second move permanently using a credit earned every ten levels, including level 100.
 
