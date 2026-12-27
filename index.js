@@ -17,6 +17,7 @@ let currentSocket;
 let reconnectTimer;
 let worldMaintenanceTimer;
 let pairingPhone = String(process.env.PAIRING_PHONE || '').replace(/\D/g, '');
+let usingFreshPairingAuth = false;
 
 async function getPairingPhone() {
   if (!pairingPhone) {
