@@ -7,9 +7,9 @@ export default {name:'staff',description:'Manage bot staff roles by authority le
  if(!['add','remove'].includes(action)||!['officer','mod','owner'].includes(kind)||target.length<8||target.length>15)return reply('Usage: '+prefix+'staff add|remove officer|mod|owner 267XXXXXXXX');
  const result=await updateDatabase(db=>{
   staffState(db);ensureRoles(db);const actor=roleOf(db,phone),other=roleOf(db,target);
-  if(kind==='officer'&&actor!=='creator')return 'Only the Creator can appoint or remove Officers.';
-  if(kind==='owner'&&actor!=='creator')return 'Only the Creator can appoint or remove Owners.';
-  if(kind==='mod'&&!['officer','creator'].includes(actor))return 'Only an Officer or Creator can appoint or remove Mods. Mods cannot promote anyone.';
+  if(kind==='officer'&&actor!=='creator')return 'Bot staff permissions required. Only the Creator can appoint or remove Officers.';
+  if(kind==='owner'&&actor!=='creator')return 'Bot staff permissions required. Only the Creator can appoint or remove Owners.';
+  if(kind==='mod'&&!['officer','creator'].includes(actor))return 'Bot staff permissions required. Only an Officer or Creator can appoint or remove Mods. Mods cannot promote anyone.';
   if(other==='creator'||other==='officer'&&actor!=='creator'||other==='owner'&&actor!=='creator')return 'That staff member is protected from your role.';
   if(action==='add'){
    if(db.staffDiscipline?.[target]?.promotionLockedUntil&&Date.parse(db.staffDiscipline[target].promotionLockedUntil)>Date.now())return '⛔ Promotion restricted until '+db.staffDiscipline[target].promotionLockedUntil+'. Creator override required.';
