@@ -29,7 +29,7 @@ test('book species are included in encounter catalog',()=>{
  for(const d of BOOK_DRAGONS)assert.ok(dragonSpeciesInfo(d.species),d.species);
 });
 test('starters begin weak but improve faster at high levels',()=>{
- const d=createStarter('Skrill');
+ const d=createStarter('Night Terror');
  assert.ok(d.hp<=35&&d.attack<=6&&d.defense<=5);
  const before={hp:d.maxHp,attack:d.attack,defense:d.defense,speed:d.speed};
  awardXp(d,200000);
