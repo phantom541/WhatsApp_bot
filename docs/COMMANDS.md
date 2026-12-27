@@ -2,82 +2,82 @@
 
 Bot name: **COCO**.
 
-- `+bot` introduces the bot: `Hi my name is coco`.
+- `?bot` introduces the bot: `Hi my name is coco`.
 
-Default prefix: `+` (fixed; no environment override).
+Default prefix: `?` (fixed; no environment override).
 
-- `+ping` checks connectivity.
-- `+menu` shows commands.
-- `+register` creates a profile with 100 starter coins.
-- `+profile` shows player progress.
-- `+rank` generates a visual rider rank card using COCO's 12-rank, 42-phase progression and current rider XP.
-- `+classes` lists all seven dragon classes.
-- `+classes strike` displays known species in a class.
-- `+starthunt` starts selection and lists seven classes with their species.
-- `+starthunt --skrill` previews a dragon without claiming it. Multiword names work, e.g. `+starthunt --night-fury`.
-- `+starterdrgon --skrill-choose` confirms the previously previewed dragon. For multiword names, use e.g. `+starterdrgon --night-fury-choose`. Starters begin at dragon Level 5.
-- `+starter` displays guidance for the new selection process; it cannot claim a dragon.
-- `+dragons` lists your collection.
-- `+dragon 1` inspects the first dragon.
+- `?ping` checks connectivity.
+- `?menu` shows commands.
+- `?register` creates a profile with 100 starter coins.
+- `?profile` shows player progress.
+- `?rank` generates a visual rider rank card using COCO's 12-rank, 42-phase progression and current rider XP.
+- `?classes` lists all seven dragon classes.
+- `?classes strike` displays known species in a class.
+- `?starthunt` starts selection and lists seven classes with their species.
+- `?starthunt --skrill` previews a dragon without claiming it. Multiword names work, e.g. `?starthunt --night-fury`.
+- `?starterdrgon --skrill-choose` confirms the previously previewed dragon. For multiword names, use e.g. `?starterdrgon --night-fury-choose`. Starters begin at dragon Level 5.
+- `?starter` displays guidance for the new selection process; it cannot claim a dragon.
+- `?dragons` lists your collection.
+- `?dragon 1` inspects the first dragon.
 
 Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is implemented with a 10,000-coin pouch fee.
 
-- `+hunt` finds a random wild dragon encounter (60-second hunt cooldown).
-- `+battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
-- `+flee` leaves your current encounter.
-- `+rest` restores dragon HP outside combat (5-minute rest cooldown).
+- `?hunt` finds a random wild dragon encounter (60-second hunt cooldown).
+- `?battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
+- `?flee` leaves your current encounter.
+- `?rest` restores dragon HP outside combat (5-minute rest cooldown).
 
 Combat, capture, item use, PvP, and economy are implemented in code; balance and live gameplay still need testing.
 
 ## Combat and capture update
-- `+hunt` finds a wild encounter.
-- `+catch <dragon-name>` attempts to capture the encountered species. Higher-level dragons are harder to catch; successful catches award victory-equivalent XP and auto-place the dragon in party (six slots) or den.
-- `+catch` without a name enters the battle menu.
-- `+battle` lists actions; `+battle fight` lists four equipped moves; `+battle item` points to the bag.
-- `+battlefight 2` uses move slot two and advances combat.
-- `+swap 2` switches to party slot two, ending the turn.
-- `+flee` forfeits without XP.
-- `+recruit party` or `+recruit den` collects a defeated wild dragon.
-- `+bag` shows inventory; 
-- `+moves 1` shows the first dragon's moves and available replacements.
-- `+replacemove 1 2 Dragon Breath` replaces the second move permanently using a credit earned every ten levels, including level 100.
+- `?hunt` finds a wild encounter.
+- `?catch <dragon-name>` attempts to capture the encountered species. Higher-level dragons are harder to catch; successful catches award victory-equivalent XP and auto-place the dragon in party (six slots) or den.
+- `?catch` without a name enters the battle menu.
+- `?battle` lists actions; `?battle fight` lists four equipped moves; `?battle item` points to the bag.
+- `?battlefight 2` uses move slot two and advances combat.
+- `?swap 2` switches to party slot two, ending the turn.
+- `?flee` forfeits without XP.
+- `?recruit party` or `?recruit den` collects a defeated wild dragon.
+- `?bag` shows inventory; 
+- `?moves 1` shows the first dragon's moves and available replacements.
+- `?replacemove 1 2 Dragon Breath` replaces the second move permanently using a credit earned every ten levels, including level 100.
 
 XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has sixteen possible moves, four equipped at a time, and cannot relearn a discarded move. Level cap is 100. Starter dragons remain non-tradable. Combat and capture mechanics require live testing and balancing.
 
 ## Capture equipment
-- `+mart 3` shows seven capture supplies.
-- `+buy strongnet 1` purchases a supply.
-- `+hunt` finds an encounter.
-- `+prepare strongnet` consumes one Strong Net and adds 22 percentage points to the next catch attempt for that encounter.
-- `+catch skrill` attempts to catch the encountered Skrill; the prepared bonus is used once even on failure.
+- `?mart 3` shows seven capture supplies.
+- `?buy strongnet 1` purchases a supply.
+- `?hunt` finds an encounter.
+- `?prepare strongnet` consumes one Strong Net and adds 22 percentage points to the next catch attempt for that encounter.
+- `?catch skrill` attempts to catch the encountered Skrill; the prepared bonus is used once even on failure.
 - Capture bonuses: Basic Net +10, Strong Net +22, Master Net +40, Bait +8, Rare Bait +15, Sleep Dust +18, Calming Herb +12. Chance caps at 95%.
 - Only one prepared supply can be active per encounter. Catching without supplies still works. These supplies currently affect capture probability, not wild spawn rarity.
 
 ## Hunting regions and rarity
-- `+regions` lists seven hunting regions.
-- `+travel forest` selects a region outside encounters.
-- `+hunt` finds wild dragons with level ranges determined by the selected region.
+- `?regions` lists seven hunting regions.
+- `?travel forest` selects a region outside encounters.
+- `?hunt` finds wild dragons with level ranges determined by the selected region.
 - Rarities: Common, Uncommon, Rare, Epic, Legendary. Higher rarities have stronger wild stats and lower capture odds.
 - Buying Rare Bait and holding it in inventory consumes one on the next hunt, improving the odds of a rarer encounter.
-- `+prepare strongnet` still improves catch chance.
+- `?prepare strongnet` still improves catch chance.
 
 ## Region permissions, complete Mart and Shop, and collection
-- Normal players receive a fresh random region on every +hunt and +spawn.
-- In a WhatsApp group, admins and superadmins can override their own region via +travel forest; +travel random removes the override.
-- Bot owners can use +travel anywhere when their international numbers are set in the BOT_OWNER_NUMBERS environment variable (comma separated, no plus signs).
-- +mart 1 through +mart 7 show 49 items; +shop shows 4 charms; +buy <id> [quantity] purchases them.
-- +use <id> [dragon collection index] heals, revives, applies temporary battle tonics, or uses training materials and certain rare treasures.
-- +prepare <capture id> uses a capture modifier against the active wild dragon.
-- Rare Bait in the bag automatically improves the next +hunt rarity roll and is consumed. It can alternatively be prepared as a capture modifier.
-- +evolve <collection index> <stone id> consumes a compatible stone and permanently ascends a dragon at levels 10, 30 and 60; max stage 3.
-- +equipcharm <collection index> <charm id> equips purchased Power, Guard, Swift or Wisdom charms. +equipcharm 1 none removes one. You need one owned copy per simultaneously equipped dragon.
-- +party, +den and +transfer <collection index> party|den manage the six-slot party.
-- +regions shows the seven random hunting locations.
-- +spawn creates an extra personal wild encounter, with a separate five-minute cooldown.
+- Normal players receive a fresh random region on every ?hunt and ?spawn.
+- In a WhatsApp group, admins and superadmins can override their own region via ?travel forest; ?travel random removes the override.
+- Bot owners can use ?travel anywhere when their international numbers are set in the BOT_OWNER_NUMBERS environment variable (comma separated, no plus signs).
+- ?mart 1 through ?mart 7 show 49 items; ?shop shows 4 charms; ?buy <id> [quantity] purchases them.
+- ?use <id> [dragon collection index] heals, revives, applies temporary battle tonics, or uses training materials and certain rare treasures.
+- ?prepare <capture id> uses a capture modifier against the active wild dragon.
+- Rare Bait in the bag automatically improves the next ?hunt rarity roll and is consumed. It can alternatively be prepared as a capture modifier.
+- ?evolve <collection index> <stone id> consumes a compatible stone and permanently ascends a dragon at levels 10, 30 and 60; max stage 3.
+- ?equipcharm <collection index> <charm id> equips purchased Power, Guard, Swift or Wisdom charms. ?equipcharm 1 none removes one. You need one owned copy per simultaneously equipped dragon.
+- ?party, ?den and ?transfer <collection index> party|den manage the six-slot party.
+- ?regions shows the seven random hunting locations.
+- ?spawn creates an extra personal wild encounter, with a separate five-minute cooldown.
 - Moves remain permanently replaceable only through the established level milestones, not through training items.
 
 
 ## Dragon spawn fee
-- `+spawn` and named staff spawns (`+staffspawn` / `+spawn <dragon-name>`) cost 10,000 coins per spawn.
+- `?spawn` and named staff spawns (`?staffspawn` / `?spawn <dragon-name>`) cost 10,000 coins per spawn.
 - The fee is deducted from the spawning player's pouch (`coins`) only. The bank is never accessed.
 - If the pouch has less than 10,000 coins, spawning is rejected and no coins are deducted.
