@@ -141,7 +141,19 @@ async function start() {
       try { sock.ws?.close(); } catch { /* Already closed */ }
 
       if (code === DisconnectReason.loggedOut || code === DisconnectReason.badSession) {
-        console.error('WhatsApp unlinked this device. Saved auth was preserved; relinking may be required.');
+        console.error('WhatsApp rejected the saved linked-device session. Auth files will be kept, but COCO will request a fresh phone-number pairing code.');
+
+        try {
+          // Keep the existing auth files and encryption keys. Mark the local
+          // credentials as unregistered so the next socket can request pairing.
+          await getPairingPhone();
+          state.creds.registered = false;
+          await saveCreds();
+          scheduleReconnect();
+        } catch (error) {
+          console.error('Fresh pairing could not be started:', error?.message || error);
+          console.error('Set PAIRING_PHONE and run npm start again to retry pairing.');
+        }
         return;
       }
       if (code === DisconnectReason.connectionReplaced) {
