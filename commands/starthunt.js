@@ -45,7 +45,7 @@ export default {
         '',
         '✨ *SIGNATURE ABILITY*', info.signature,
         '',
-        '📊 *YOUR LEVEL 1 STARTER STATS*',
+        '📊 *YOUR LEVEL 5 STARTER STATS*',
         describeDragon(dragon),
         '',
         '🎯 *RIDER ADVICE*', info.tip,
@@ -75,7 +75,7 @@ export default {
       '━━━━━━━━━━━━━━━━━━━━',
       '📜 *HOW TO CHOOSE*',
       '1️⃣ Preview a dragon using *'+prefix+'starthunt --dragon-name*.',
-      '2️⃣ Inspect its image, details, and Level 1 starter stats.',
+      '2️⃣ Inspect its image, details, and Level 5 starter stats.',
       '3️⃣ Claim it with *'+prefix+'starterdrgon --dragon-name-choose*.',
       '',
       '⚠️ Only one gifted starter per rider. Starters begin at Level 1 and cannot be traded.'
