@@ -16,6 +16,6 @@ export default {name:'staff',description:'Manage bot staff roles by authority le
    if(other!=='player')return 'User already has a staff role.';
    const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;if(!list.includes(target))list.push(target);
   }else{const list=kind==='officer'?db.botOfficers:kind==='mod'?db.botMods:db.botOwners;const index=list.indexOf(target);if(index<0)return 'That role was not found.';list.splice(index,1);}
-  logStaff(db,phone,'staff '+action,kind+' '+target);return '✅ '+kind.toUpperCase()+' '+(action==='add'?'appointed':'removed')+'.';
+  logStaff(db,phone,'staff '+action,kind+' '+target);return '✅ '+kind.toUpperCase()+' '+(action==='add'?'assigned':'removed')+'.';
  });return reply(result);
 }};
