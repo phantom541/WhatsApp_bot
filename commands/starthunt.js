@@ -78,7 +78,7 @@ export default {
       '2️⃣ Inspect its image, details, and Level 5 starter stats.',
       '3️⃣ Claim it with *'+prefix+'starterdrgon --dragon-name-choose*.',
       '',
-      '⚠️ Only one gifted starter per rider. Starters begin at Level 1 and cannot be traded.'
+      '⚠️ Only one gifted starter per rider. Starters begin at Level 5 and cannot be traded.'
     ].join('\n'));
 
   }
