@@ -15,12 +15,12 @@ Default prefix: `+` (fixed; no environment override).
 - `+classes strike` displays known species in a class.
 - `+starthunt` starts selection and lists seven classes with their species.
 - `+starthunt --skrill` previews a dragon without claiming it. Multiword names work, e.g. `+starthunt --night-fury`.
-- `+starterdrgon --skrill-choose` confirms the previously previewed dragon. For multiword names, use e.g. `+starterdrgon --night-fury-choose`.
+- `+starterdrgon --skrill-choose` confirms the previously previewed dragon. For multiword names, use e.g. `+starterdrgon --night-fury-choose`. Starters begin at dragon Level 5.
 - `+starter` displays guidance for the new selection process; it cannot claim a dragon.
 - `+dragons` lists your collection.
 - `+dragon 1` inspects the first dragon.
 
-Only one free starter can be claimed. Starters are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is implemented with a 10,000-coin pouch fee.
+Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is implemented with a 10,000-coin pouch fee.
 
 - `+hunt` finds a random wild dragon encounter (60-second hunt cooldown).
 - `+battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
