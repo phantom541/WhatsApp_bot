@@ -34,7 +34,7 @@ function evaluate(grid){
 function rollGrid(){
  const winningSpin=randomInt(100)<TARGET_WIN_CHANCE;
  // Rejection-sample weighted grids so the displayed symbol weights stay in use,
- // while the overall chance of at least one paying line is exactly 45%.
+ // while the overall chance of at least one paying line is exactly 35%.
  for(;;){
   const grid=Array.from({length:9},roll);
   const wins=evaluate(grid);
