@@ -21,7 +21,7 @@ export function lookupDragon(player,query){
   const party=player.party.indexOf(d.id),den=player.den.indexOf(d.id);
   result.push('📍 Location: '+(party>=0?'Party • Slot '+(party+1)+'/6':den>=0?'Den • Position '+(den+1):'Unassigned'));
   result.push('🔢 Collection ID: '+(owned.i+1));
-  if(matches?.length>1)result.push('🐲 You own '+matches.length+' dragons of this species. Use _dragon owned 2 to inspect a collection position.');
+  if(matches?.length>1)result.push('🐲 You own '+matches.length+' dragons of this species. Use +dragon owned 2 to inspect a collection position.');
  }else{
   result.push('🐉 *'+clean(catalog.species)+'*','Class: '+clean(catalog.dragonClass),'Rarity: '+clean(catalog.rarity),'Power tier: '+catalog.powerTier+'/5','📍 Location: Not owned');
  }
