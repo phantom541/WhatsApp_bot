@@ -30,11 +30,8 @@ export default {
    // This is deliberately NOT a sandbox. Eval-authorized users are trusted code administrators.
    // Expose the actual Node process, filesystem, module loader and command registry.
    const run=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','code',
-    'return (async()=>{\\n'+
-    'const result=await (async()=>{\\n'+
-    'try { return await eval("(async()=>{\\n"+code+"\\n})()"); }\\n'+
-    'catch(e){ throw e; }\\n'+
-    '})();\\nreturn result;\\n})()');
+    "const execute=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','return (async()=>{'+code+'})()');"+
+    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot);");
    const result=await run(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,code);
    const output=result===undefined?'undefined':typeof result==='string'?result:JSON.stringify(result);
    return reply('🧪 *Privileged eval result*\\n'+String(output??'null').slice(0,3500));
