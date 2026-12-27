@@ -11,7 +11,7 @@ export default {name:'join',description:'Staff command to join a WhatsApp group 
  const db=await readDatabase();
  if(roleRank(roleOf(db,phone))<1)return reply('Dragon Bot moderator role or higher required.');
  const code=parseInvite(args[0]);
- if(!code)return reply('Usage: _join https://chat.whatsapp.com/INVITE_CODE');
+ if(!code)return reply('Usage: ?join https://chat.whatsapp.com/INVITE_CODE');
  try{
   const jid=await sock.groupAcceptInvite(code);
   return reply('🐉 Dragon Bot joined group: '+jid);
