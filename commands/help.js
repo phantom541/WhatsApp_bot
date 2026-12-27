@@ -8,10 +8,13 @@ const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator']
+ 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval']
 };
 const META={
  creator:{aliases:['console'],category:'Staff & Management',cooldown:'None',description:'Creator-only player asset console. Inspect riders, set gold/bank/XP, adjust dragon levels, grant dragons and items.'},
+ eval:{aliases:['exec'],category:'Staff & Management',usage:'<JavaScript code>',cooldown:'None',description:'Run JavaScript in COCO runtime. Creator or explicitly granted eval users only; private chat only.'},
+ evalgrant:{aliases:['grant-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only grant of eval access to a trusted player.'},
+ evalrevoke:{aliases:['revoke-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only revoke eval access from a player.'},
  bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
