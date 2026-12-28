@@ -121,7 +121,8 @@ export async function handleMessage(sock,message){
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
   const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator'];
   if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
-  if(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter){
+  const namedStaffSpawn=name?.toLowerCase()==='spawn'&&args.length>0;
+  if(!namedStaffSpawn&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
