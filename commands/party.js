@@ -1,6 +1,6 @@
 import {readDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
-import {ensureMoves} from '../lib/moves.js';
+import {ensureMoves,speciesMoves} from '../lib/moves.js';
 
 const safe=value=>String(value??'').replace(/[\\r\\n*_~`]/g,'').slice(0,80);
 const hpState=d=>{
@@ -17,7 +17,7 @@ const moveBlock=(m,i,prefix)=>'*#'+(i+1)+'*\n❓ *Move:* '+safe(m.name)+'\n〽 *
 
 function dragonDetails(d,index,prefix,allMoves=false){
  ensureMoves(d);
- const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?d.moves:d.moves.slice(0,4);
+ const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?speciesMoves(d):d.moves.slice(0,4);
  return [
   (isColossus(d)?'🌌 *COLOSSUS PROFILE*':'🐉 *DRAGON PROFILE*'),
   '━━━━━━━━━━━━━━━━━━',
@@ -32,8 +32,8 @@ function dragonDetails(d,index,prefix,allMoves=false){
   '🛡️ *Defense:* '+(d.defense??'—'),
   '⚔️ *Attack:* '+(d.attack??'—'),
   '🟨 *Gigantamax Factor:* '+(d.gigantamaxFactor||d.gigantamax?'Yes':'No'),
-  '♟️ *Moves:* '+moves.map(m=>safe(m.name)).join(', '),
-  allMoves?'':'\nUse '+prefix+'party '+(index+1)+' --moves to view move details.',
+  '♟️ *Moves:* '+moves.slice(0,4).map(m=>safe(m.name)).join(', '),
+  allMoves?'\n📖 *MOVE DETAILS*\n'+moves.map((m,i)=>'*'+(i+1)+'. '+safe(m.name)+'*\n🎗 Type: '+safe(m.type||'Unknown')+'  •  🎃 Power: '+(m.power??'—')+'  •  🎐 Accuracy: '+(m.accuracy??100)+'%').join('\n\n'):'\nUse '+prefix+'party '+(index+1)+' --moves to view the full move list.',
   '━━━━━━━━━━━━━━━━━━'
  ].filter(Boolean).join('\n');
 }
