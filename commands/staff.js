@@ -4,7 +4,7 @@ import {logStaff,staffState} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 export default {name:'staff',description:'Manage bot staff roles by authority level',async execute({phone,reply,args,prefix}){
  const clean=args.filter(x=>x!=='|'),action=(clean[0]||'').toLowerCase(),kind=(clean[1]||'').toLowerCase(),target=phoneDigits(clean[2]);
- if(!['add','remove'].includes(action)||!['officer','mod','owner'].includes(kind)||target.length<8||target.length>15)return reply('Usage: '+prefix+'staff add|remove officer|mod|owner 267XXXXXXXX');
+ if(!['add','remove'].includes(action)||!['officer','mod','owner'].includes(kind)||target.length<8||target.length>15)return reply('Usage: '+prefix+'staff add|remove officer|mod|owner <country-code+number>');
  const result=await updateDatabase(db=>{
   staffState(db);ensureRoles(db);const actor=roleOf(db,phone),other=roleOf(db,target);
   if(kind==='officer'&&actor!=='creator')return 'Bot staff permissions required. Only the Creator can appoint or remove Officers.';
