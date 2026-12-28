@@ -90,8 +90,8 @@ test('bot pauses player commands, staff can turn it on',async()=>{
  assert.match(messages.at(-1),/paused/);
  assert.match(await execute(botmode,mod,['on']),/ON/);
 });
-test('staff can spawn a chosen species and claim daily rewards',async()=>{
- assert.match(await execute(staffspawn,mod,['skrill']),/Skrill/);
+test('staff can choose a dragon and claim daily rewards',async()=>{
+ assert.match(await execute(spawn,mod,['skrill']),/Skrill/);
  const afterSpawn=(await readDatabase()).players[jid(mod)];
  assert.equal(afterSpawn.activeEncounter.species,'Skrill');
  assert.equal(afterSpawn.coins,90110,'spawn fee must come from pouch');
