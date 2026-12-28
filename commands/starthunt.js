@@ -1,8 +1,7 @@
 import { STARTER_GUIDE } from '../lib/starter-guide.js';
 import { sendStarterImage } from '../lib/starter-images.js';
-import { updateDatabase } from '../lib/database.js';
+import { updateDatabase, readDatabase } from '../lib/database.js';
 import { hasStarter } from '../lib/eligibility.js';
-import { readDatabase } from '../lib/database.js';
 import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon, normalizeDragonName } from '../lib/dragons.js';
 
 const CLASS_TRAITS = {
