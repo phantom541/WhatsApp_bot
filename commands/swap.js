@@ -20,7 +20,7 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
  }
  if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <position 1-6> <position 1-6> to rearrange your party. During battle, '+prefix+'swap <position> switches your active dragon.');
  const r=await updateDatabase(db=>{
-  const p=db.players[sender],group=groupId(message.key.remoteJid);if(!p)return {error:'Register first.'};if(group&&world(db).battles[group]?.player!==sender&&world(db).battles[group])return {error:'Another player is battling.'};
+  const p=db.players[sender],group=groupId(message.key.remoteJid),currentBattle=group&&world(db).battles[group];if(!p)return {error:'Register first.'};if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
   const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
   if(pvpBattle){
    if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active dragon faints.'};
