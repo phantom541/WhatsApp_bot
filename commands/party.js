@@ -21,7 +21,7 @@ const hpBar=d=>{
 
 function dragonDetails(d,index,prefix,allMoves=false){
  ensureMoves(d);
- const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?speciesMoves(d):d.moves.slice(0,4);
+ const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?speciesMoves(d).slice(0,6):d.moves.slice(0,isColossus(d)?6:4);
  const colossus=isColossus(d),title=colossus?'🌌 *SHANGRI-LA FRONTIER | COLOSSUS*':'🐉 *HUNTER SYSTEM | DRAGON*';
  const hp=Number(d.hp)||0,atk=Number(d.attack)||0,def=Number(d.defense)||0,spd=Number(d.speed)||0;
  const bar=hpBar(d);
@@ -44,8 +44,8 @@ function dragonDetails(d,index,prefix,allMoves=false){
   'CONDITION  ▸ '+hpState(d).toUpperCase(),
   '',
   '◈ *EQUIPPED SKILLS*',
-  ...d.moves.slice(0,4).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+'  '+safe(m.name)),
-  allMoves?'\n◈ *SKILL ARCHIVE*\n'+moves.map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
+  ...d.moves.slice(0,(colossus?6:4)).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+'  '+safe(m.name)),
+  allMoves?'\n◈ *SKILL ARCHIVE / SIX TECHNIQUES*\n'+moves.slice(0,colossus?6:16).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
   '',
   '━━━━━━━━━━━━━━━━━━━━━━━━━━',
   '⌬ FORMATION LINK  ▸ '+prefix+'party',
