@@ -99,7 +99,11 @@ export async function handleMessage(sock,message){
  const commandText=text.slice(config.prefix.length);
  const [name,...args]=commandText.trim().split(/\s+/);
  const command=commands.get(name?.toLowerCase());
- if(!command&&!['hunt','spawn','battle'].includes(name?.toLowerCase()))return;
+ const invalidCommandReply='Stupid no such cmd, trend carefully else u will be burnt';
+ if(!name||(!command&&!['hunt','spawn','battle'].includes(name.toLowerCase()))){
+  const jid=message.key.remoteJid;
+  return sock.sendMessage(jid,{text:invalidCommandReply},{quoted:message});
+ }
  const jid=message.key.remoteJid,phone=phoneFromMessage(message);
  let sender=message.key.participant||jid;
  if(phone){
