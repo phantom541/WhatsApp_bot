@@ -35,6 +35,7 @@ export function lookupDragon(player,query){
  if(d)result.push(describeDragon(d));
  else result.push('🐉 *'+clean(catalog.species)+'*','Class: '+clean(catalog.dragonClass),'Rarity: '+clean(catalog.rarity),'Power tier: '+catalog.powerTier+'/5');
  result.push('📦 Owned: '+(ownedDragons.length?String(ownedDragons.length):'Non'));
+ if(!ownedDragons.length)result.push('🔒 Not owned');
  result.push('🏮 '+partyDisplay);
  result.push('🛖 '+denDisplay);
  if(d)result.push('🔢 Collection ID: '+(owned.i+1));
