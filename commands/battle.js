@@ -23,7 +23,7 @@ export default {name:'battle',requiresStarter:true,description:'Show battle acti
   if(!d)return reply('No healthy party dragon. Use '+prefix+'flee then '+prefix+'rest.');
   const colossus=colossusMoves(d);
   const moves=colossus|| (ensureMoves(d),d.moves);
-  return reply('╔═══ ⚔️ TACTICAL CONSOLE ═══╗\nUNIT  /  '+safe(d.species)+'\nLOADOUT  /  '+moves.length+' EQUIPPED TECHNIQUES\n╚═══════════════════════════╝\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n\nINPUT  /  '+prefix+'battlefight <1-4>\nChoose one technique to commit your turn.');
+  return reply('╔═══ ⚔️ TACTICAL CONSOLE ═══╗\nUNIT  /  '+safe(d.species)+'\nLOADOUT  /  '+moves.length+' EQUIPPED TECHNIQUES\n╚═══════════════════════════╝\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n\nINPUT  /  '+prefix+'battlefight <1-'+moves.length+'>\nChoose one technique to commit your turn.');
  }
  return reply('⚔️ *BATTLE COMMANDS*\n'+prefix+'battle fight - view available moves\n'+prefix+'battle item - view usable items\n'+prefix+'flee - leave the battle\n'+prefix+'swap 2 - switch party member (uses your turn)');
 }};
