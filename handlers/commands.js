@@ -35,6 +35,7 @@ import swap from '../commands/swap.js';
 import bag from '../commands/bag.js';
 import moves from '../commands/moves.js';
 import replacemove from '../commands/replacemove.js';
+import removeMove from '../commands/remove.js';
 import mart from '../commands/mart.js';
 import shop from '../commands/shop.js';
 import buy from '../commands/buy.js';
@@ -87,9 +88,56 @@ import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
+const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const commands=new Map();
 for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
+
+const moveLearnTimers=new Map();
+async function notifyMoveLearning(sock,jid,message,sender){
+ const snapshot=await readDatabase(),player=snapshot.players?.[sender];
+ const dragon=player?.dragons?.find(d=>d.pendingMoveLearn);
+ if(!dragon)return;
+ const pending=dragon.pendingMoveLearn,key=sender+':'+pending.token;
+ if(pending.expiresAt&&pending.expiresAt<=Date.now()){
+  const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;return true;});
+  if(expired)await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. The 60-second choice expired.'},{quoted:message});
+  return;
+ }
+ if(pending.announcedAt){
+  if(!moveLearnTimers.has(key)){
+   const remaining=Math.max(1,pending.expiresAt-Date.now());
+   const timer=setTimeout(async()=>{
+    moveLearnTimers.delete(key);
+    try{
+     const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;return true;});
+     if(expired)await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. You did not choose a move within 60 seconds.'});
+    }catch(error){console.error('Move-learning expiry failed:',error?.message||error);}
+   },remaining);
+   timer.unref?.();moveLearnTimers.set(key,timer);
+  }
+  return;
+ }
+ const expiresAt=Date.now()+60000;
+ const updated=await updateDatabase(db=>{
+  const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);
+  if(!d)return null;
+  d.pendingMoveLearn.announcedAt=Date.now();d.pendingMoveLearn.expiresAt=expiresAt;
+  return {dragon:d.species,level:d.level,move:d.pendingMoveLearn.move,moves:d.moves||[]};
+ });
+ if(!updated)return;
+ const mention=sender.includes('@')?'@'+sender.split('@')[0]:sender;
+ const equipped=updated.moves.map((m,i)=>(i+1)+'. '+m.name).join('\\n');
+ const text='✨ *NEW MOVE AVAILABLE!*\\n@'+(sender.split('@')[0])+', your dragon *'+updated.dragon+'* is trying to learn *'+updated.move.name+'*.\\n\\nA dragon cannot learn more than 4 moves.\\nDelete a move to learn this move.\\n\\n*Current moves:*\\n'+equipped+'\\n\\nUse *'+config.prefix+'remove --<move name>* to choose which move to replace.\\n\\n_[This will be automatically cancelled if you do not continue within 60 seconds.]_';
+ await sock.sendMessage(jid,{text,mentions:[sender]},{quoted:message});
+ const timer=setTimeout(async()=>{
+  moveLearnTimers.delete(key);
+  try{
+   const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;return true;});
+   if(expired)await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. You did not choose a move within 60 seconds.'});
+  }catch(error){console.error('Move-learning expiry failed:',error?.message||error);}
+ },60000);
+ timer.unref?.();moveLearnTimers.set(key,timer);
+}
 export async function handleMessage(sock,message){
  const content=message.message?.ephemeralMessage?.message||message.message;
  const text=content?.conversation||content?.extendedTextMessage?.text||'';
@@ -126,6 +174,7 @@ export async function handleMessage(sock,message){
   }
   if(!command)return reply('That feature is not available yet.');
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
+  await notifyMoveLearning(sock,jid,message,sender);
   if(name?.toLowerCase()!=='leaderboard')await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.engagement||={};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();}});
  }catch(error){console.error('Command '+name+' failed:',error);await reply('That command failed. Please try again.');}
 }
