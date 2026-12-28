@@ -2,13 +2,13 @@ import {readDatabase} from '../lib/database.js';
 import {describeDragon,dragonSpeciesInfo,dragonSpeciesById,normalizeDragonName,ALL_DRAGON_SPECIES} from '../lib/dragons.js';
 import {ensureCollection} from '../lib/collection.js';
 import {speciesLore} from '../lib/species-lore.js';
-const clean=s=>String(s||'').replace(/[\\r\\n*_~`]/g,'').slice(0,60);
+const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,60);
 const sameSpecies=(a,b)=>normalizeDragonName(a)===normalizeDragonName(b)||(normalizeDragonName(a)==='redfurry'&&normalizeDragonName(b)==='redfury');
 export function lookupDragon(player,query){
  ensureCollection(player);
  const input=String(query||'').trim();
- const number=/^#?\\d+$/.test(input)?Number(input):null;
- const collectionNumber=/^(?:owned|collection)\\s+#?(\\d+)$/i.exec(input)?.[1];
+ const number=/^#?\d+$/.test(input)?Number(input):null;
+ const collectionNumber=/^(?:owned|collection)\s+#?(\d+)$/i.exec(input)?.[1];
  const owned=collectionNumber?(Number(collectionNumber)>=1&&Number(collectionNumber)<=player.dragons.length?{d:player.dragons[Number(collectionNumber)-1],i:Number(collectionNumber)-1}:null):number!==null?(number>=1&&number<=player.dragons.length?{d:player.dragons[number-1],i:number-1}:null):player.dragons.map((d,i)=>({d,i})).find(({d})=>sameSpecies(d.species,input));
  const species=owned?dragonSpeciesInfo(owned.d.species):(number!==null?dragonSpeciesById(number):collectionNumber?null:dragonSpeciesInfo(input));
  if(!owned&&!species)return {error:'Dragon not found in your collection or the bestiary.'};
@@ -42,7 +42,7 @@ export function lookupDragon(player,query){
  const lore=speciesLore(catalog?.baseSpecies||catalog?.species);
  if(lore)result.push('🌍 Habitat: '+lore.habitat,'⚔️ Attack style: '+lore.combat,'🔎 Trait: '+lore.trait);
  result.push('━━━━━━━━━━━━━━━━');
- return {text:result.join('\\n')};
+ return {text:result.join('\n')};
 }
 export default {
  name:'dragon',description:'Look up a dragon by permanent bestiary number, name or owned position',
