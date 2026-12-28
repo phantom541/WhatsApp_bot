@@ -5,6 +5,7 @@ import {readDatabase} from '../lib/database.js';
 import {ALL_DRAGON_SPECIES,dragonSpeciesInfo,normalizeDragonName} from '../lib/dragons.js';
 import {dragonProfile,combatStats} from '../lib/dragon-combat-profile.js';
 import {speciesMoves} from '../lib/moves.js';
+import {starterImageFilename} from '../lib/starter-images.js';
 
 const clean=value=>String(value??'').replace(/[\r\n*_~`]/g,'').slice(0,90);
 const slug=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -14,15 +15,15 @@ async function artworkFor(species,bestiaryId){
  const prefix=String(bestiaryId).padStart(3,'0')+'-'+slug(species);
  const candidates=['webp','png','jpg','jpeg'].map(ext=>join(process.cwd(),'public','assets','dragons',prefix+'.'+ext));
  for(const path of candidates){try{return await readFile(path);}catch(error){if(error.code!=='ENOENT')throw error;}}
- const starter=join(process.cwd(),'assets','starter_dragons',slug(species)+'.png');
- try{return await readFile(starter);}catch(error){if(error.code!=='ENOENT')throw error;}
+ const starterName=starterImageFilename(species);
+ if(starterName){const starter=join(process.cwd(),'assets','starter_dragons',starterName);try{return await readFile(starter);}catch(error){if(error.code!=='ENOENT')throw error;}}
  return null;
 }
 
 async function renderCard(dragon,meta,owned){
  const moves=(Array.isArray(dragon.moves)&&dragon.moves.length?dragon.moves:speciesMoves(dragon)).slice(0,6);
  let art=null;
- try{art=await artworkFor(dragon.species,meta.bestiaryId);}catch(error){console.error('Dragon card artwork read failed:',error?.message||error);}
+ try{art=await artworkFor(dragon.species,meta.bestiaryId);if(art)art=await sharp(art).png().toBuffer();}catch(error){console.error('Dragon card artwork read failed:',error?.message||error);art=null;}
  const artMarkup=art?'<image href="data:image/png;base64,'+art.toString('base64')+'" x="58" y="250" width="500" height="650" preserveAspectRatio="xMidYMid meet"/>':'<text x="308" y="560" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" fill="#c4b5fd">ARTWORK NOT UPLOADED</text>';
  const stat=(label,value,x,y,icon)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#c9b8ff">'+icon+' '+label+'</text><text x="'+x+'" y="'+(y+52)+'" font-family="Arial,sans-serif" font-size="43" font-weight="bold" fill="#ffffff">'+esc(value)+'</text>';
  const moveRows=moves.map((move,i)=>'<rect x="620" y="'+(790+i*47)+'" width="510" height="40" rx="9" fill="'+(i%2?'#29213f':'#211c35')+'"/><text x="638" y="'+(818+i*47)+'" font-family="Arial,sans-serif" font-size="20" fill="#f1edff">'+(i+1)+'. '+esc(move.name||move[0])+'</text><text x="1110" y="'+(818+i*47)+'" text-anchor="end" font-family="Arial,sans-serif" font-size="18" fill="#c4b5fd">'+(move.power??move[1]??'?')+' PWR • '+(move.accuracy??move[2]??'?')+'% ACC</text>').join('');
