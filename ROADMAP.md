@@ -19,7 +19,9 @@ Follow these stages in order and test each before advancing.
 - [ ] Spawning, inventory, shop, advanced progression and balancing
 
 ## Phase 3: Multiplayer
-- [ ] PvP, trading, guilds, dragon cards
+- [ ] PvP and trading
+- [x] Rider guilds (create, invite, join, officer roles, member management, leadership transfer, disband, and rankings)
+- [x] Dragon, dungeon-monster, dungeon-boss, and Colossus visual cards
 
 ## Phase 4: World
 - [ ] Dungeons, world events, colossal beasts
