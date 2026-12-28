@@ -44,5 +44,5 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- return reply('🐉 *Wild Spawn* '+e.species+' | Lv '+e.level+'\\n'+(r.wildMode?'🌪️ Wild Mode spawn (Lv 51–97)\\n':'')+(r.selected?'👑 Staff-selected dragon\\n':'')+'💸 Spawn fee: '+DRAGON_SPAWN_FEE.toLocaleString('en-US')+' Berries | Pouch: '+r.balance.toLocaleString('en-US')+'\\n'+(group?'🔒 Spawner-only: 2 minutes. Public afterward. Despawns at 5 minutes if not battling.\\n':'')+prefix+'catch '+e.species+' or '+prefix+'catch');
+ return reply('🐉 *A wild '+e.species+' appeared!*\\nUse *'+prefix+'catch* to catch this dragon.');
 }};
