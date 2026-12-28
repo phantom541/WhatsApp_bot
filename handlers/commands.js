@@ -59,7 +59,6 @@ import ban from '../commands/ban.js';
 import unban from '../commands/unban.js';
 import botmode from '../commands/botmode.js';
 import grant from '../commands/grant.js';
-import staffspawn from '../commands/staffspawn.js';
 import staffperks from '../commands/staffperks.js';
 import stafflog from '../commands/stafflog.js';
 import grantitem from '../commands/grantitem.js';
@@ -88,7 +87,7 @@ import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffspawn,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
+const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const commands=new Map();
 for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
 export async function handleMessage(sock,message){
@@ -121,8 +120,8 @@ export async function handleMessage(sock,message){
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
   const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator'];
   if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
-  const namedStaffSpawn=name?.toLowerCase()==='spawn'&&args.length>0;
-  if(!namedStaffSpawn&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
+  const staffSpawnBypass=command?.name==='spawn'&&roleRank(role)>=1;
+  if(!staffSpawnBypass&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
