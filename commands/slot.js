@@ -12,7 +12,7 @@ const SYMBOLS=[
 const TOTAL_WEIGHT=SYMBOLS.reduce((sum,item)=>sum+item.weight,0);
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
 const MAX_BET=20000;
-const TARGET_WIN_CHANCE=35;
+const TARGET_WIN_CHANCE=45;
 
 function roll(){
  const n=randomInt(TOTAL_WEIGHT);
@@ -34,7 +34,7 @@ function evaluate(grid){
 function rollGrid(){
  const winningSpin=randomInt(100)<TARGET_WIN_CHANCE;
  // Rejection-sample weighted grids so the displayed symbol weights stay in use,
- // while the overall chance of at least one paying line is exactly 35%.
+ // while the overall chance of at least one paying line is exactly 45%.
  for(;;){
   const grid=Array.from({length:9},roll);
   const wins=evaluate(grid);
@@ -66,5 +66,5 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
  const winText=result.wins.length
   ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' Berries'
   :'\nNo winning line. Bet lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nWin chance: 35% · Five paylines: 3 rows + 2 diagonals.');
+ return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nWin chance: 45% · Five paylines: 3 rows + 2 diagonals.');
 }};
