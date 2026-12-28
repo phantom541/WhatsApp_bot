@@ -45,7 +45,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  '',
  '⚔️ *READY TO PROCEED?*',
  '➤ *'+prefix+'dungeon next*'
-].join('\\n'));}
+].join('\n'));}
  if(action==='next'||action==='fight'){
   const r=await updateDatabase(db=>{
    const p=db.players[sender];
