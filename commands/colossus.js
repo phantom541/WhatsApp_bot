@@ -7,7 +7,8 @@ import {roleOf,roleRank} from '../lib/roles.js';
 import {ensureCollection,PARTY_LIMIT} from '../lib/collection.js';
 import {groupId,world,createSpawn,COLOSSUS_INTERVAL} from '../lib/world-events.js';
 import {SEA_EYES} from '../lib/sea-eyes.js';
-export default {name:'colossus',requiresStarter:true,description:'Seven Colossi world anomalies and collection tools',async execute({sender,reply,args,phone,message,prefix,sock}){
+import {requireStarter} from '../lib/eligibility.js';
+export default {name:'colossus',description:'Seven Colossi world anomalies and collection tools',async execute({sender,reply,args,phone,message,prefix,sock}){
  const action=(args[0]||'list').toLowerCase(),group=groupId(message.key.remoteJid);
  const searchQuery=(action==='search'?args.slice(1):args).join(' ').trim().toLowerCase();
  if(action==='search'||(!['list','status','gift','add','party','spawn'].includes(action)&&searchQuery)){
@@ -42,6 +43,7 @@ export default {name:'colossus',requiresStarter:true,description:'Seven Colossi 
   return reply(result.error||'🌌 '+result.name+' added to your party. Check '+prefix+'party.');
  }
  if(action!=='spawn')return reply('Use '+prefix+'colossus list | search <name/id> | status | spawn [name] | add <beast name/id> | gift NUMBER [name].');
+ if(!await requireStarter(sender,reply,prefix))return;
  if(!group)return reply('Anomalies must spawn inside a group.');
  const r=await updateDatabase(db=>{if(roleRank(roleOf(db,phone))<2)return {error:'Only owners and the creator can summon a Colossus.'};const w=world(db);if(w.spawns[group]||w.battles[group])return {error:'This group already has a spawn or battle.'};const requested=args.slice(1).join(' ').toLowerCase();const idx=requested?COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested):-1;if(requested&&idx<0)return {error:'Unknown Colossus. Use '+prefix+'colossus list.'};const beast=createColossus(requested?idx:undefined);if(!createSpawn(db,group,beast,sender,false))return {error:'Group busy.'};const eye=SEA_EYES.find(item=>item.beastId===beast.colossusId);return {beast,eye}});if(r.error)return reply(r.error);return sendColossusMessage(sock,group,r.beast,'🌌 *COLOSSAL ANOMALY*\n'+r.beast.species+'\nHP '+r.beast.hp+' | Attack '+r.beast.attack+' | Defense '+r.beast.defense+' | Speed '+r.beast.speed+'\n👁️ Reward: Eye of '+r.eye.name+' ('+r.eye.power+'). Defeat and capture this Colossus to claim it. '+prefix+'catch to initiate battle.');
 }};
