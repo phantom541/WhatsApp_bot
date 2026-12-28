@@ -3,7 +3,7 @@ import {groupId,world} from '../lib/world-events.js';
 import {activeDragon} from '../lib/collection.js';
 import {ensureMoves} from '../lib/moves.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
-const safe=s=>String(s||'Unknown').replace(/[\\r\\n*_~`]/g,'');
+const safe=s=>String(s||'Unknown').replace(/[\u0000-\u001F*_~`]/g,'');
 const description=m=>m.description||('A '+String(m.type||'mystic')+' technique that channels its element into a focused attack.');
 const moveCard=(m,i,prefix)=>'*#'+(i+1)+'*\n❓ *Move:* '+safe(m.name)+'\n〽 *PP:* '+(m.pp??m.ppMax??15)+' / '+(m.ppMax??15)+'\n🎗 *Type:* '+safe(m.type)+'\n🎃 *Power:* '+m.power+'\n🎐 *Accuracy:* '+m.accuracy+'%\n🧧 *Description:* '+description(m)+'\nUse *'+prefix+'battlefight '+(i+1)+'* to use this move.';
 export default {name:'battle',requiresStarter:true,description:'Show battle actions or moves/items',async execute({sender,reply,args,prefix,message}){
