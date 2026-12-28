@@ -7,7 +7,7 @@ WhatsApp sender phone information is sometimes missing from Baileys LID messages
 
 ## Bot roles (not WhatsApp group admins)
 - Player: random regions, ordinary game commands.
-- Moderator: ?ban NUMBER reason, ?unban NUMBER, ?botmode on|off|status, ?staffspawn dragon-name, ?grant NUMBER amount, ?grant me amount, ?grantitem NUMBER item quantity, ?staffheal NUMBER, ?inspectrider NUMBER, ?stafflog, and ?travel forest|random.
+- Moderator: ?ban NUMBER reason, ?unban NUMBER, ?botmode on|off|status, ?spawndragon [dragon-name], ?grant NUMBER amount, ?grant me amount, ?grantitem NUMBER item quantity, ?staffheal NUMBER, ?inspectrider NUMBER, ?stafflog, and ?travel forest|random.
 - Owner: every moderator permission, plus ?staff add mod NUMBER, ?staff remove mod NUMBER, ?staffdragon NUMBER dragon-name, ?resetcooldown NUMBER.
 - Creator: every owner permission, plus ?staff add owner NUMBER, ?staff remove owner NUMBER, and ?setcoins NUMBER amount.
 
@@ -21,7 +21,7 @@ Each ?grant operation is capped at 1,000,000 coins, and ?grantitem is capped at 
 ?profile shows player ID (WhatsApp name plus a short phone suffix) and masked phone.
 
 ## Extra controls and test instructions
-- ?spawn skrill is a bot-moderator-only shortcut for ?staffspawn skrill.
+- Staff can use ?spawndragon [dragon-name] to spawn a random dragon or choose a species.
 - Bot owners can use ?staffdragon NUMBER species-name, ?resetcooldown NUMBER, and all moderator tools.
 - The creator can use ?forgedragon NUMBER LEVEL RARITY species-name, ?setdragonlevel NUMBER INDEX LEVEL, and ?setcoins NUMBER BALANCE.
 - Creator staff reassignment can directly promote moderators to owners or move owners to moderators. The configured creator cannot be removed through chat.
