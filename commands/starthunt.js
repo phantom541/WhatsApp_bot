@@ -35,7 +35,7 @@ export default {
     const result = await updateDatabase(db => {
       const player = db.players[sender];
       if (!player) return 'register';
-      if (hasStarter(player) || player.starterClaimed) return 'owned';
+      if (hasStarter(player)) return 'owned';
       player.starterSelectionActive = true;
       player.pendingStarter = starterPreview?.species || null;
       return 'ready';
