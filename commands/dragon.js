@@ -24,7 +24,7 @@ export function lookupDragon(player,query){
  if(catalog)result.push('📖 Bestiary #'+catalog.bestiaryId+' / '+ALL_DRAGON_SPECIES.length);
  if(d)result.push(describeDragon(d));
  else result.push('🐉 *'+clean(catalog.species)+'*','Class: '+clean(catalog.dragonClass),'Rarity: '+clean(catalog.rarity),'Power tier: '+catalog.powerTier+'/5');
- result.push('📦 Owned: '+(ownedDragons.length?'Yes ('+ownedDragons.length+')':'Non'));
+ result.push('📦 Owned: '+(ownedDragons.length?String(ownedDragons.length):'Non'));
  result.push('🏮 Party: '+positions(partyPositions));
  result.push('🛖 Den: '+positions(denPositions));
  if(d)result.push('🔢 Collection ID: '+(owned.i+1));
