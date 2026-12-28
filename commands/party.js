@@ -10,13 +10,15 @@ const hpState = d => {
   if (hp / max <= 0.5) return 'Wounded';
   return 'Fine';
 };
+const isColossus = d => Boolean(d.isColossus || d.rarity === 'Colossus');
 
 function dragonDetails(d, index, prefix) {
   const maxHp = Math.max(1, Number(d.maxHp ?? d.hp ?? 1));
+  const beast = isColossus(d);
   return [
-    '🐉 *DRAGON PROFILE*',
+    beast ? '🌌 *COLOSSUS PROFILE*' : '🐉 *DRAGON PROFILE*',
     '━━━━━━━━━━━━━━━━',
-    '*' + safe(d.species) + '*',
+    (beast ? '🌌 ' : '') + '*' + safe(d.species) + '*',
     '🔢 Party slot: ' + (index + 1),
     '🏹 Level: ' + (Number(d.level) || 1),
     '⚡ XP: ' + (Number(d.xp) || 0),
@@ -26,6 +28,7 @@ function dragonDetails(d, index, prefix) {
     d.attack != null ? '⚔️ Attack: ' + d.attack : '',
     d.defense != null ? '🛡️ Defense: ' + d.defense : '',
     d.speed != null ? '💨 Speed: ' + d.speed : '',
+    beast ? '🔒 Colossus: untradeable' : '',
     '━━━━━━━━━━━━━━━━',
     'Use ' + prefix + 'party to return to your party.'
   ].filter(Boolean).join('\n');
@@ -34,7 +37,7 @@ function dragonDetails(d, index, prefix) {
 export default {
   name: 'party',
   requiresStarter: true,
-  description: 'Show your six-dragon party or inspect a party slot',
+  description: 'Show your six-member party or inspect a party slot',
   async execute({sender, reply, prefix, args = []}) {
     const db = await readDatabase();
     const p = db.players?.[sender];
@@ -49,7 +52,7 @@ export default {
       const id = p.party[slot - 1];
       if (!id) return reply('Party slot ' + slot + ' is empty.');
       const d = p.dragons.find(x => x.id === id);
-      if (!d) return reply('That dragon could not be found in your collection.');
+      if (!d) return reply('That creature could not be found in your collection.');
       return reply(dragonDetails(d, slot - 1, prefix));
     }
 
@@ -59,23 +62,24 @@ export default {
       const active = p.activeDragonId === d.id ? ' ⭐ *ACTIVE*' : '';
       const maxHp = Math.max(1, Number(d.maxHp ?? d.hp ?? 1));
       return [
-        '*' + (i + 1) + '. ' + safe(d.species) + '* 〔Lv. ' + (Number(d.level) || 1) + '〕' + active,
+        '*' + (i + 1) + '. ' + (isColossus(d) ? '🌌 ' : '🐉 ') + safe(d.species) + '* 〔Lv. ' + (Number(d.level) || 1) + '〕' + active,
         '⚡ XP: ' + (Number(d.xp) || 0),
         '🔋 HP: ' + (Number(d.hp) || 0) + ' / ' + maxHp,
-        '♻️ State: ' + hpState(d)
+        '♻️ State: ' + hpState(d) + (isColossus(d) ? ' | Colossus' : '')
       ].join('\n');
     });
 
     while (rows.length < 6) rows.push('*' + (rows.length + 1) + '.* Empty slot');
     const text = [
-      '🐉 *DRAGON PARTY*',
+      '🐉🌌 *RIDER PARTY*',
       '🏮 *Username:* ' + safe(p.username || p.displayName || sender.split('@')[0]),
       '📦 *Party:* ' + p.party.length + '/6',
       '━━━━━━━━━━━━━━━━',
       ...rows.flatMap((row, i) => [row, ...(i < 5 ? [''] : [])]),
       '━━━━━━━━━━━━━━━━',
-      'Use ' + prefix + 'party <1-6> to inspect a dragon.',
-      'Move dragons between your party and den with ' + prefix + 'transfer.'
+      'Use ' + prefix + 'party <1-6> to inspect a member.',
+      'Move creatures between your party and den with ' + prefix + 'transfer.',
+      'Owners+ can add an owned Colossus using ' + prefix + 'colossus add <name>.'
     ].join('\n');
     return reply(text);
   }
