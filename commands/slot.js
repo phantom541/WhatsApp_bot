@@ -41,9 +41,9 @@ function rollGrid(){
   if(Boolean(wins.length)===winningSpin)return {grid,wins};
  }
 }
-export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 five-payline slot machine (100–20,000 gold)',async execute({sender,phone,reply,args,prefix}){
+export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 five-payline slot machine (100–20,000 Berries)',async execute({sender,phone,reply,args,prefix}){
  const bet=Number(args[0]);
- if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (100–20,000 gold).');
+ if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (100–20,000 Berries).');
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   const role=roleOf(db,phone),now=Date.now();
@@ -52,7 +52,7 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
    if(wait>0)return {error:'Slot cooldown: wait '+Math.ceil(wait/1000)+' seconds.'};
   }
   const balance=Math.max(0,Number(p.coins)||0);
-  if(balance<bet)return {error:'Not enough gold. Pouch: '+balance.toLocaleString('en-US')+'.'};
+  if(balance<bet)return {error:'Not enough Berries. Pouch: '+balance.toLocaleString('en-US')+'.'};
   const {grid,wins}=rollGrid();
   const paidWins=wins.map(x=>({...x,payout:bet*x.multiplier}));
   const payout=paidWins.reduce((sum,x)=>sum+x.payout,0);
@@ -64,7 +64,7 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
  const rows=[result.grid.slice(0,3),result.grid.slice(3,6),result.grid.slice(6,9)];
  const gridText=rows.map(row=>'┃ '+row.join('  ')+' ┃').join('\n');
  const winText=result.wins.length
-  ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' gold'
+  ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' Berries'
   :'\nNo winning line. Bet lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' gold'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' gold\nWin chance: 35% · Five paylines: 3 rows + 2 diagonals.');
+ return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nWin chance: 35% · Five paylines: 3 rows + 2 diagonals.');
 }};
