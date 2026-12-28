@@ -20,7 +20,7 @@ export default {
   if(action==='help')return reply(
    '🛠️ *COCO CREATOR CONSOLE*\n'+
    prefix+'creator inspect <number>\n'+
-   prefix+'creator gold <number> <amount>\n'+
+   prefix+'creator Berries <number> <amount>\n'+
    prefix+'creator bank <number> <amount>\n'+
    prefix+'creator xp <number> <amount>\n'+
    prefix+'creator dragonlevel <number> <slot> <level>\n'+
@@ -54,7 +54,7 @@ export default {
     const field=action==='gold'?'coins':action==='bank'?'bank':'riderXp';
     p[field]=value;
     logStaff(db,phone,'creator-'+action,target+' = '+value);
-    return '✅ '+(action==='gold'?'Pouch gold':action==='bank'?'Bank balance':'Rider XP')+' set to '+value+'.';
+    return '✅ '+(action==='gold'?'Pouch Berries':action==='bank'?'Bank balance':'Rider XP')+' set to '+value+'.';
    }
    if(action==='dragonlevel'){
     const slot=amount(args[2],1000),level=amount(args[3],100);
