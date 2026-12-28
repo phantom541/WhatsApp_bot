@@ -21,7 +21,7 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
   if(kind==='beast'||kind==='colossus'){
    const index=COLOSSI.findIndex(b=>b.id===species.toLowerCase()||b.name.toLowerCase()===species.toLowerCase());
    if(index<0)return 'Unknown Colossal Beast. Use '+prefix+'colossus list.';
-   d=createColossus(index);d.level=100;d.hp=d.maxHp;d.moves=shuffle(colossusMoves(d)).slice(0,4);
+   d=createColossus(index);d.level=100;d.hp=d.maxHp;d.moves=colossusMoves(d).map(move=>({...move}));
   }else{
    const metadata=dragonSpeciesInfo(species);if(!metadata)return 'Unknown dragon species. Check '+prefix+'species.';
    const info={species:metadata.species,level,maxHp:1,hp:1,attack:1,defense:1,speed:1,rarity:'Rare'};
