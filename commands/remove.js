@@ -1,5 +1,5 @@
 import {updateDatabase} from '../lib/database.js';
-import {ensureMoves} from '../lib/moves.js';
+import {ensureMoves,promoteMoveLearn} from '../lib/moves.js';
 
 export default {
  name:'remove',
@@ -27,6 +27,7 @@ export default {
    if(!dragon.lostMoves.includes(old.name))dragon.lostMoves.push(old.name);
    dragon.moves[slot]={...pending.move};
    delete dragon.pendingMoveLearn;
+   promoteMoveLearn(dragon);
    return {dragon:dragon.species,learned:pending.move.name,replaced:old.name};
   });
   if(result.error)return reply(result.error);
