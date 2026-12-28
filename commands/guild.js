@@ -101,7 +101,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    if(target===guild.leader||target===sender&&action==='kick')return {error:'That action cannot target the guild leader or yourself.'};
    if(action==='kick'){
     if(actorRole!=='leader'&&targetRole!=='member')return {error:'Officers cannot remove other officers.'};
-    guild.members=guild.members.filter(id=>id!==target);guild.officers=(guild.officers||[]).filter(id=>id!==target);delete db.players[target].guildId;return {message:'⚔️ '+display(db.players?.[target])+' was removed from the guild.'};
+    guild.members=guild.members.filter(id=>id!==target);guild.officers=(guild.officers||[]).filter(id=>id!==target);if(db.players?.[target])delete db.players[target].guildId;return {message:'⚔️ '+display(db.players?.[target])+' was removed from the guild.'};
    }
    if(actorRole!=='leader')return {error:'Only the guild leader can change officer ranks.'};
    guild.officers||=[];
