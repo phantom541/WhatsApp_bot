@@ -12,7 +12,9 @@ const CLASS_TRAITS = {
   tidal: 'Water-adapted dragons with strong swimming, aquatic defense, and sonic attacks.',
   sharp: 'Precise attackers with blades, spikes, and piercing strikes.',
   tracker: 'Hunters with keen senses, strong tracking instincts, and pursuit skills.'
-};\n\nconst classKeyFor = input => {
+};
+
+const classKeyFor = input => {
   const normalized = normalizeDragonName(input);
   return Object.entries(DRAGON_CLASSES).find(([key, value]) =>
     normalizeDragonName(key) === normalized || normalizeDragonName(value.label) === normalized
