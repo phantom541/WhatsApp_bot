@@ -7,6 +7,8 @@ import {generateWild,REGIONS} from '../lib/regions.js';
 import {hasStarter} from '../lib/eligibility.js';
 import {awardXp} from '../lib/progression.js';
 import {ensureMoves,signatureMove} from '../lib/moves.js';
+import {COLOSSI,createColossus} from '../lib/colossi.js';
+import {colossusMoves} from '../lib/colossus-moves.js';
 
 test('franchise legendary rarity is preserved',()=>{
  assert.equal(dragonSpeciesInfo('Night Fury').rarity,'Legendary');
@@ -53,5 +55,22 @@ test('Red Fury cannot enter regular rarity pools',()=>{
   const d=generateWild(region);
   assert.ok(dragonSpeciesInfo(d.species));
   assert.equal(d.rarity,dragonSpeciesInfo(d.species).rarity);
+ }
+});
+
+test('level milestones queue new moves while keeping four equipped',()=>{
+ const d=createStarter('Night Terror');
+ awardXp(d,200000);
+ assert.equal(d.level,100);
+ assert.equal(d.moves.length,4);
+ assert.ok(d.pendingMoveLearn?.move?.name);
+ assert.ok(d.pendingMoveQueue.length>0);
+});
+test('every Colossus has exactly four selectable moves',()=>{
+ for(let i=0;i<COLOSSI.length;i++){
+  const beast=createColossus(i);
+  assert.equal(colossusMoves(beast).length,4,beast.species);
+  ensureMoves(beast);
+  assert.equal(beast.moves.length,4,beast.species);
  }
 });
