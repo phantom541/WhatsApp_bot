@@ -15,7 +15,6 @@ export default {
  aliases:['console'],
  description:'Creator-only player asset administration console',
  async execute({phone,reply,args,prefix,message}){
-  if(message?.key?.remoteJid?.endsWith('@g.us'))return reply('🔒 Use the Creator Console in a private chat with COCO.');
   if(roleOf(await readDatabase(),phone)!=='creator')return reply('⛔ Creator access only.');
   const action=(args[0]||'help').toLowerCase();
   if(action==='help')return reply(
