@@ -5,6 +5,6 @@ export default {
   async execute({ sender, reply, prefix }) {
     const player=(await readDatabase()).players?.[sender];
     if(player&&(player.starterClaimed===true||hasStarter(player)))return reply('🔒 You have already claimed your starter dragon. Starter selection is permanently closed for your account, regardless of rank.');
-    return reply('🐉 Starter selection now uses *' + prefix + 'starthunt*.\n1. ' + prefix + 'starthunt\n2. ' + prefix + 'starthunt --skrill\n3. ' + prefix + 'starterdrgon --skrill-choose');
+    return reply('🐉 Starter selection now uses *' + prefix + 'starthunt*.\n1. ' + prefix + 'starthunt\n2. ' + prefix + 'starthunt --skrill\n3. ' + prefix + 'starterdragon --skrill-choose');
   }
 };
