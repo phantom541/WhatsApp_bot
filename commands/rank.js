@@ -89,7 +89,7 @@ export default {
     const image = await rankCard(player);
     return sock.sendMessage(message.key.remoteJid, {
       image,
-      caption: '✧ 𝐑𝐈𝐃𝐄𝐑 𝐀𝐒𝐂𝐄𝐍𝐒𝐈𝐎𝐍 ✧\\n\\n🏆 *' + safeText(riderRank(player)) + '*\\n💠 Soul progression synchronized\\n\\n⌬ COCO / ASTRAL RANK SYSTEM'
+      caption: '✧ 𝐑𝐈𝐃𝐄𝐑 𝐀𝐒𝐂𝐄𝐍𝐒𝐈𝐎𝐍 ✧\n\n🏆 *' + safeText(riderRank(player)) + '*\n💠 Soul progression synchronized\n\n⌬ COCO / ASTRAL RANK SYSTEM'
     }, {quoted: message});
   }
 };
