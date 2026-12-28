@@ -17,8 +17,17 @@ export function lookupDragon(player,query){
  const speciesName=catalog?.species||d?.species;
  const ownedDragons=player.dragons.map((dragon,index)=>({dragon,index})).filter(({dragon})=>sameSpecies(dragon.species,speciesName));
  const ownedIds=new Set(ownedDragons.map(({dragon})=>dragon.id));
- const partyPositions=(player.party||[]).map((id,index)=>ownedIds.has(id)?index+1:null).filter(Boolean);
- const denPositions=(player.den||[]).map((id,index)=>ownedIds.has(id)?index+1:null).filter(Boolean);
+ const placedIds=new Set();
+ const partyPositions=[];
+ for(let index=0;index<(player.party||[]).length;index++){
+  const id=player.party[index];
+  if(ownedIds.has(id)&&!placedIds.has(id)){partyPositions.push(index+1);placedIds.add(id);}
+ }
+ const denPositions=[];
+ for(let index=0;index<(player.den||[]).length;index++){
+  const id=player.den[index];
+  if(ownedIds.has(id)&&!placedIds.has(id)){denPositions.push(index+1);placedIds.add(id);}
+ }
  const positions=values=>values.length?values.join(', '):'Non';
  const result=['🐉 *DRAGON ARCHIVE*','━━━━━━━━━━━━━━━━'];
  if(catalog)result.push('📖 Bestiary #'+catalog.bestiaryId+' / '+ALL_DRAGON_SPECIES.length);
