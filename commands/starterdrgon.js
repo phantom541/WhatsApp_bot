@@ -4,7 +4,7 @@ import { addDragon } from '../lib/collection.js';
 import { createStarter, findStarterSpecies, describeDragon, normalizeDragonName } from '../lib/dragons.js';
 import { hasStarter } from '../lib/eligibility.js';
 export default {
-  name: 'starterdrgon', description: 'Confirm a previewed starter: --dragon-name-choose',
+  name: 'starterdrgon', aliases: ['starterdragon', 'choosestarter'], description: 'Confirm a previewed starter: --dragon-name-choose',
   async execute({ sender, reply, prefix, args, sock, message }) {
     const existing=(await readDatabase()).players?.[sender];
     if(existing&&(existing.starterClaimed===true||hasStarter(existing)))return reply('🔒 You have already claimed your starter dragon. Starter selection is permanently closed for your account, regardless of rank.');
