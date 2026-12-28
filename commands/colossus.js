@@ -17,17 +17,21 @@ export default {name:'colossus',requiresStarter:true,description:'Seven Colossi 
    if(roleRank(roleOf(db,phone))<2)return {error:'Owner or Creator access required to add a Colossus to your party.'};
    const p=db.players?.[sender];if(!p)return {error:'Register first.'};ensureCollection(p);
    const requested=args.slice(1).join(' ').toLowerCase();
-   const beast=p.dragons.find(d=>d.isColossus&&(d.colossusId===requested||d.species.toLowerCase().includes(requested)||d.id===requested));
-   if(!requested)return {error:'Usage: '+prefix+'colossus add <owned beast name/id>.'};
-   if(!beast)return {error:'You do not own that Colossus. Obtain one by defeating it or using Creator gift.'};
-   if(p.party.includes(beast.id))return {error:beast.species+' is already in your party.'};
+   if(!requested)return {error:'Usage: '+prefix+'colossus add <beast name/id>.'};
    if(p.party.length>=PARTY_LIMIT)return {error:'Party is full (six slots). Move a dragon to your den first with '+prefix+'transfer.'};
+   let beast=p.dragons.find(d=>d.isColossus&&(d.colossusId===requested||d.species.toLowerCase().includes(requested)||d.id===requested));
+   if(beast&&p.party.includes(beast.id))return {error:beast.species+' is already in your party.'};
+   if(!beast){
+    const idx=COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested);
+    if(idx<0)return {error:'Unknown Colossus. Use '+prefix+'colossus list.'};
+    beast=createColossus(idx);p.dragons.push(beast);
+   }
    p.den=p.den.filter(id=>id!==beast.id);p.party.push(beast.id);
    return {name:beast.species};
   });
   return reply(result.error||'🌌 '+result.name+' added to your party. Check '+prefix+'party.');
  }
- if(action!=='spawn')return reply('Use '+prefix+'colossus list | status | spawn [name] | add <owned beast> | gift NUMBER [name].');
+ if(action!=='spawn')return reply('Use '+prefix+'colossus list | status | spawn [name] | add <beast name/id> | gift NUMBER [name].');
  if(!group)return reply('Anomalies must spawn inside a group.');
  const r=await updateDatabase(db=>{if(roleRank(roleOf(db,phone))<2)return {error:'Only owners and the creator can summon a Colossus.'};const w=world(db);if(w.spawns[group]||w.battles[group])return {error:'This group already has a spawn or battle.'};const requested=args.slice(1).join(' ').toLowerCase();const idx=requested?COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested):-1;if(requested&&idx<0)return {error:'Unknown Colossus. Use '+prefix+'colossus list.'};const beast=createColossus(requested?idx:undefined);if(!createSpawn(db,group,beast,sender,false))return {error:'Group busy.'};const eye=SEA_EYES.find(item=>item.beastId===beast.colossusId);return {beast,eye}});if(r.error)return reply(r.error);return sendColossusMessage(sock,group,r.beast,'🌌 *COLOSSAL ANOMALY*\n'+r.beast.species+'\nHP '+r.beast.hp+' | Attack '+r.beast.attack+' | Defense '+r.beast.defense+' | Speed '+r.beast.speed+'\n👁️ Reward: Eye of '+r.eye.name+' ('+r.eye.power+'). Defeat and capture this Colossus to claim it. '+prefix+'catch to initiate battle.');
 }};
