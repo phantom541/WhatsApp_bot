@@ -42,14 +42,15 @@ export default {
         dragonClass.emoji + ' *' + dragonClass.label + ' Class*',
         '*Specialty:* ' + dragonClass.specialty,
         '',
+        '*BEGINNER DRAGONS*',
         ...speciesList.map((species, index) =>
           (index + 1) + '. *' + species + '*\n   ' + (STARTER_GUIDE[species]?.summary || 'A weak beginner dragon.') +
-          '\n   🔎 *' + prefix + 'starthunt --' + species.toLowerCase().replace(/\\s+/g, '-') + '*'
+          '\n   Preview: *' + prefix + 'starthunt --' + species.toLowerCase().replace(/\\s+/g, '-') + '*'
         ),
         '',
         '📜 Preview a dragon with *' + prefix + 'starthunt --dragon-name*, then claim it with *' + prefix + 'starterdrgon --dragon-name-choose*.',
         '⚠️ Starters begin at Level 5 and cannot be traded.'
-      ].join('\\n'));
+      ].join('\n'));
     }
 
     if (starterPreview) {
@@ -88,23 +89,26 @@ export default {
         '*' + prefix + 'starterdrgon --' + slug + '-choose*',
         '',
         '↩️ Browse starter classes: *' + prefix + 'starthunt*'
-      ].join('\\n');
+      ].join('\n');
       return sendStarterImage(sock, message, starterPreview.species, caption, reply);
     }
 
     const classMenu = Object.entries(DRAGON_CLASSES).map(([key, dragonClass], index) =>
       (index + 1) + '. ' + dragonClass.emoji + ' *' + dragonClass.label + ' Class* — ' +
-      STARTER_ROSTER[key].length + ' starter dragons\\n   Choose: *' + prefix + 'starthunt --' + key + '*'
+      STARTER_ROSTER[key].length + ' starter dragons\n   Choose: *' + prefix + 'starthunt --' + key + '*'
     );
     return reply([
       '🐉 *COCO | STARTER CLASSES*',
       '━━━━━━━━━━━━━━━━━━━━',
-      'Choose a class to browse its beginner dragons. There are seven classes and no regions.',
+      'Choose a class to browse its beginner dragons.',
       '',
-      ...classMenu,
+      ...Object.entries(DRAGON_CLASSES).map(([key, dragonClass], index) =>
+        (index + 1) + '. ' + dragonClass.emoji + ' *' + dragonClass.label + ' Class*\n   ' + CLASS_TRAITS[key] +
+        '\n   Browse: *' + prefix + 'starthunt --' + key + '*'
+      ),
       '',
       '━━━━━━━━━━━━━━━━━━━━',
-      '⚠️ Only one gifted starter per rider. Starters begin at Level 5 and cannot be traded.'
-    ].join('\\n'));
+      'Choose carefully. Your gifted starter is permanent and non-tradable.'
+    ].join('\n'));
   }
 };
