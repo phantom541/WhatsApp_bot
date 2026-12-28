@@ -32,6 +32,12 @@ async function renderCard(dragon,meta,owned){
  const caption='✧ *COCO / DRAGON ARCHIVE* ✧\n\n🐉 *'+clean(dragon.species)+'*\n'+(owned?'👤 PLAYER DRAGON':'📖 SPECIES DOSSIER')+' • '+clean(dragon.dragonClass||dragon.element||meta.dragonClass)+' CLASS\n💠 RARITY  /  '+clean(dragon.rarity||meta.rarity)+' • TIER '+(dragon.powerTier||meta.powerTier)+'/5\n📈 LEVEL  /  '+(dragon.level||5)+' • XP '+(dragon.xp||0)+'\n\n📊 *COMBAT ATTRIBUTES*\n❤️ HP  /  '+(dragon.hp??dragon.maxHp)+' / '+(dragon.maxHp??dragon.hp)+'\n⚔️ ATTACK  /  '+dragon.attack+'\n🛡️ DEFENCE  /  '+dragon.defense+'\n⚡ SPEED  /  '+dragon.speed+'\n✨ ABILITY  /  '+clean(dragon.ability||meta.ability||'Class technique')+'\n\n⚔️ *EQUIPPED TECHNIQUES*\n'+moves.map((m,i)=>(i+1)+'. '+clean(m.name||m[0])+' • PWR '+(m.power??m[1]??'?')+' • ACC '+(m.accuracy??m[2]??'?')+'%').join('\n')+'\n\n⌬ BESTIARY #'+meta.bestiaryId+' / '+ALL_DRAGON_SPECIES.length;
  return {image,caption};
 }
+export async function sendDragonCardForDragon(dragon,sock,jid,message){
+ const meta=dragonSpeciesInfo(dragon.species);
+ if(!meta)throw new Error('Dragon species metadata is unavailable for '+dragon.species);
+ const card=await renderCard(dragon,meta,true);
+ return sock.sendMessage(jid,{image:card.image,caption:card.caption},{quoted:message});
+}
 export default {name:'dragoncard',aliases:['dc'],description:'Generate a visual card for any dragon species or owned dragon',async execute({sender,args,reply,sock,message,prefix}){
  const player=(await readDatabase()).players?.[sender];
  if(!player)return reply('Register first with '+prefix+'register.');
