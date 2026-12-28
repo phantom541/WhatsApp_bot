@@ -70,15 +70,14 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
   let artworkBuffer=null;
   try{
    artworkBuffer=await readFile(join(folder,file));
-   await sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
+
   }catch(error){
    if(error.code!=='ENOENT')throw error;
-   await reply(caption+'\\n(Monster artwork is not installed yet.)');
+
   }
   const card=await makeMonsterCard(r.enemy,r.floor,prefix,artworkBuffer);
   const scanMoves=(r.enemy.boss?BOSS_MOVES[r.enemy.dungeonKey]:MONSTER_MOVES[r.enemy.species])||[];
-  const scanText='✧ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐄𝐍𝐓𝐈𝐓𝐘 𝐒𝐂𝐀𝐍 ✧\\n\\n🌌 *'+r.enemy.species+'*  /  '+(r.enemy.boss?'BOSS':'MONSTER')+'\\n🏰 FLOOR  /  '+String(r.floor).padStart(2,'0')+' OF 10   •   LEVEL '+r.enemy.level+'\\n\\n📊 *COMBAT ATTRIBUTES*\\n❤️ HP  /  '+r.enemy.hp+'\\n⚔️ ATTACK  /  '+r.enemy.attack+'\\n🛡️ DEFENCE  /  '+r.enemy.defense+'\\n💨 SPEED  /  '+r.enemy.speed+'\\n🎯 THREAT  /  '+(r.enemy.boss?'FLOOR GUARDIAN':'HOSTILE ENTITY')+'\\n\\n⚡ *TECHNIQUE MATRIX*\\n'+scanMoves.slice(0,6).map((m,i)=>(i+1)+'. '+m[0]+'  |  PWR '+m[1]+'  |  ACC '+m[2]+'%').join('\\n')+'\\n\\n⌬ HUNTER DATABASE  /  RECORD COMPLETE';
-  return sock.sendMessage(message.key.remoteJid,{image:card,caption:scanText},{quoted:message});
+  return sock.sendMessage(message.key.remoteJid,{image:card},{quoted:message});
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 10 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
