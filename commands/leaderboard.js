@@ -33,8 +33,8 @@ export default {
   if(!top.length)return reply('╔════════ SYSTEM NOTICE ════════╗\\nNo registered players detected.\\n╚═══════════════════════════════╝');
   const label=metric==='rider'?'RIDER RANK':metric==='coins'?'TOTAL WEALTH':metric==='dragons'?'DRAGON COLLECTION':metric==='wins'?'BATTLE VICTORIES':'QUIZ RECORD';
   const value=p=>metric==='rider'?p.rank+'  /  '+fmt(p.riderXp)+' XP':fmt(p[key])+' '+metric.toUpperCase();
-  const podium=top.slice(0,3).map((p,i)=>'【 '+['S-RANK','A-RANK','B-RANK'][i]+' 】\\n*'+p.name+'*\\n'+value(p)).join('\\n\\n');
+  const podium=top.slice(0,3).map((p,i)=>'【 '+['#01 / ELITE',' #02 / ELITE','#03 / ELITE'][i]+' 】\\n*'+p.name+'*\\n'+value(p)).join('\\n\\n');
   const rest=top.slice(3).map((p,i)=>String(i+4).padStart(2,'0')+'  ▸  *'+p.name+'*\\n      '+value(p)+'  ·  '+p.dragons+' Dragons').join('\\n');
-  return reply('╔═══════ SYSTEM / RANKING ═══════╗\\n▸ PLAYER LEADERBOARD  ·  TOP '+top.length+'\\n▸ SORT : '+label+'\\n╚═══════════════════════════════╝\\n\\n《 TOP HUNTERS 》\\n\\n'+podium+(rest?'\\n\\n《 RANKING LIST 》\\n'+rest:'')+'\\n\\n╔══════ PLAYER DATA ═══════════╗\\nRANK  /  '+metric.toUpperCase()+'\\nDRAGONS  /  COLLECTION COUNT\\nWINS  /  BATTLE RECORD\\n╚══════════════════════════════╝\\n\\n[ SYSTEM COMMAND ]\\n'+prefix+'lb rider | coins | dragons | wins | quiz\\nRIDER = progression score  ·  COINS = pouch + bank');
+  return reply('╔═══════ SYSTEM / RANKING ═══════╗\\n▸ PLAYER LEADERBOARD  ·  TOP '+top.length+'\\n▸ SORT : '+label+'\\n╚═══════════════════════════════╝\\n\\n《 TOP RIDERS 》\\n\\n'+podium+(rest?'\\n\\n《 RANKING LIST 》\\n'+rest:'')+'\\n\\n╔═══════ SYSTEM INDEX ═════════╗\\nSCORE  /  '+metric.toUpperCase()+'\\nDRAGONS  /  COLLECTION\\nWINS  /  BATTLE RECORD\\n╚══════════════════════════════╝\\n\\n[ SYSTEM COMMAND ]\\n'+prefix+'lb rider | coins | dragons | wins | quiz\\nRIDER = progression score  ·  COINS = pouch + bank');
  }
 };
