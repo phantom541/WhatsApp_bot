@@ -110,7 +110,7 @@ async function notifyMoveLearning(sock,jid,message,sender){
    const timer=setTimeout(async()=>{
     moveLearnTimers.delete(key);
     try{
-     const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;return true;});
+     const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;promoteMoveLearn(d);return true;});
      if(expired){await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. You did not choose a move within 60 seconds.'});await notifyMoveLearning(sock,jid,message,sender);}
     }catch(error){console.error('Move-learning expiry failed:',error?.message||error);}
    },remaining);
@@ -132,7 +132,7 @@ async function notifyMoveLearning(sock,jid,message,sender){
  const timer=setTimeout(async()=>{
   moveLearnTimers.delete(key);
   try{
-   const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;return true;});
+   const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;promoteMoveLearn(d);return true;});
    if(expired)await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. You did not choose a move within 60 seconds.'});
   }catch(error){console.error('Move-learning expiry failed:',error?.message||error);}
  },60000);
