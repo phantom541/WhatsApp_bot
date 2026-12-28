@@ -37,13 +37,13 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  '⚠️ THREAT  /  *UNKNOWN*',
  '🎯 MISSION  /  Clear all 10 floors',
  '💠 GATE CORE  /  *UNDETECTED*',
- '\\n━━━━━━━━━━ ✦ ━━━━━━━━━━',\\n\\n⌬ ENTRY PROTOCOL COMPLETE',
+ '\n━━━━━━━━━━ ✦ ━━━━━━━━━━',\n\n⌬ ENTRY PROTOCOL COMPLETE',
  '',
  '🔮 _'+DUNGEONS[key].scry+'_',
  '',
- '\\n_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
+ '\n_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
  '',
- '\\n⚔️ *MISSION LINK ACTIVE*',
+ '\n⚔️ *MISSION LINK ACTIVE*',
  '➤ *'+prefix+'dungeon next*'
 ].join('\n'));}
  if(action==='next'||action==='fight'){
