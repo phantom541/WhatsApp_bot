@@ -23,6 +23,7 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
   const p=db.players[sender],group=groupId(message.key.remoteJid),currentBattle=group&&world(db).battles[group];if(!p)return {error:'Register first.'};if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
   const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
   if(pvpBattle){
+   ensureCollection(p);
    if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active dragon faints.'};
    const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
    if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon. Choose another slot.'};
