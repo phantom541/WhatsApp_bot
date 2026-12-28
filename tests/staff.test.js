@@ -95,7 +95,7 @@ test('staff can spawn a chosen species and claim daily rewards',async()=>{
  const afterSpawn=(await readDatabase()).players[jid(mod)];
  assert.equal(afterSpawn.activeEncounter.species,'Skrill');
  assert.equal(afterSpawn.coins,90110,'spawn fee must come from pouch');
- assert.match(await execute(staffspawn,creator,['skrill']),/Not enough coins in your pouch/);
+ assert.match(await execute(staffspawn,creator,['skrill']),/Not enough Berries in your pouch/);
  const creatorAfter=(await readDatabase()).players[jid(creator)];
  assert.equal(creatorAfter.coins,10,'failed spawn must not deduct coins');
  assert.equal(creatorAfter.activeEncounter,undefined);
