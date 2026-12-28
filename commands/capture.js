@@ -6,8 +6,9 @@ import {inventoryCount,consumeItem} from '../lib/items.js';
 import {normalizeDragonName} from '../lib/dragons.js';
 import {randomInt} from 'node:crypto';
 export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,description:'Use a Mart capture supply to catch a defeated wild dragon',async execute({sender,reply,args,prefix}){
- const name=args.slice(0,-1).join(' ').trim(),tool=(args.at(-1)||'').toLowerCase().replace(/[-_ ]/g,'');
- if(!name||!CAPTURE_TOOLS[tool])return reply('Usage: '+prefix+'capture <defeated dragon name> <basicnet|strongnet|masternet|bait|rarebait|sleepdust|calmingherb>');
+ const normalized=args.map(x=>String(x).toLowerCase().replace(/[-_ ]/g,'')),toolIndex=normalized.findIndex(x=>CAPTURE_TOOLS[x]),tool=toolIndex>=0?normalized[toolIndex]:'';
+ const name=args.filter((_,i)=>i!==toolIndex).join(' ').trim();
+ if(!name||!tool)return reply('Usage: '+prefix+'capture <defeated dragon name> <capture item>\nExample: '+prefix+'capture Night Fury masternet\nYou may also put the item first: '+prefix+'capture masternet Night Fury');
  const r=await updateDatabase(db=>{
   const p=db.players[sender],e=p.pendingCapture;if(!e)return {error:'No defeated wild dragon waiting to be caught. Defeat one first.'};
   if(normalizeDragonName(name)!==normalizeDragonName(e.species))return {error:'The defeated dragon waiting is '+e.species+'.'};
