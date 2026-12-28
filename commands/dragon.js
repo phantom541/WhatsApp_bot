@@ -47,7 +47,7 @@ export function lookupDragon(player,query){
  return {text:result.join('\n')};
 }
 export default {
- name:'dragon',description:'Look up a dragon by permanent bestiary number, name or owned position',
+ name:'dragon',aliases:['pc'],description:'Look up a dragon by permanent bestiary number, name or owned position',
  async execute({sender,reply,prefix,args}){
   const player=(await readDatabase()).players?.[sender];
   if(!player)return reply('Register first with '+prefix+'register.');
