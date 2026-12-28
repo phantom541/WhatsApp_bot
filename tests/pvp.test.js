@@ -16,3 +16,19 @@ test('pending invitation prevents overlapping PvP challenges',()=>{const db=setu
 
 
 test('PvP blocks the next attack until a fainted player chooses a replacement',()=>{const db=setup();challenge(db,group,a,b,1000);accept(db,group,b,1001);const battle=world(db).battles[group];battle.pendingSwitch=b;battle.turn=b;const result=pvpMove(db,group,b,1,1002);assert.match(result.error,/dragon fainted/i);assert.equal(battle.pendingSwitch,b);});
+
+test('a fainted PvP dragon requires an explicit switch and never auto-switches',()=>{
+ const db=setup();const groupBattle=group;
+ challenge(db,groupBattle,a,b,1000);accept(db,groupBattle,b,1001);
+ const battle=world(db).battles[groupBattle];
+ // Give the challenged player a second healthy dragon to detect accidental fallback.
+ const replacement=dragon('b2');db.players[b].dragons.push(replacement);db.players[b].party.push(replacement.id);
+ db.players[b].dragons.find(d=>d.id==='b1').hp=1;
+ battle.turn=a;
+ const hit=pvpMove(db,groupBattle,a,1,1002);
+ assert.equal(hit.needsSwap,true);
+ assert.equal(battle.pendingSwitch,b);
+ assert.equal(battle.turn,b);
+ assert.match(pvpMove(db,groupBattle,b,1,1003).error,/dragon fainted/i);
+ assert.equal(battle.pendingSwitch,b);
+});
