@@ -1,7 +1,7 @@
 import {recordQuest} from '../lib/quests.js';
 import {captureChance} from '../lib/capture.js';
 import {randomInt} from 'node:crypto';
-import {updateDatabase} from '../lib/database.js';
+import {updateDatabase,readDatabase} from '../lib/database.js';
 import {normalizeDragonName} from '../lib/dragons.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
 import {addDragon,activeDragon} from '../lib/collection.js';
@@ -18,5 +18,5 @@ export default {name:'catch',requiresStarter:true,description:'Catch or battle a
  const penalty={Common:0,Uncommon:5,Rare:12,Epic:20,Legendary:30}[e.rarity]||0,chance=Math.max(3,captureChance(e)-penalty);e.captureTool=null;
  if(randomInt(100)>=chance)return {failed:true,chance};
  const d=createCapturedDragon(e);if(!d)return {error:'Unknown dragon.'};const location=addDragon(p,d),xp=winXp(e.level);p.xp=(p.xp||0)+xp;const active=activeDragon(p),milestones=active?awardXp(active,xp):[];p.activeEncounter=null;if(group)endBattle(db,group);recordQuest(p,'catch');return {caught:true,species:d.species,location,xp,milestones}});
- if(r.error)return reply(r.error);if(r.battle)const db=await import('../lib/database.js').then(m=>m.readDatabase());const p=db.players[sender];const active=p?.dragons?.find(d=>p.party?.includes(d.id)&&d.hp>0);return reply('⚔️ *BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Wild opponent:* '+r.species+'\n━━━━━━━━━━━━━━━━━━\nYour dragon is ready. Use '+prefix+'battle fight to inspect its four moves, then '+prefix+'battlefight 1-4 to attack.');if(r.failed)return reply('🐉 Catch failed! Chance '+r.chance+'%.');return reply('🎉 Caught '+r.species+'! Sent to '+r.location+'. +'+r.xp+' XP.');
+ if(r.error)return reply(r.error);if(r.battle){const db=await readDatabase();const p=db.players[sender];const active=p?.dragons?.find(d=>p.party?.includes(d.id)&&d.hp>0);return reply('⚔️ *BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Wild opponent:* '+r.species+'\n━━━━━━━━━━━━━━━━━━\nYour dragon is ready. Use '+prefix+'battle fight to inspect its four moves, then '+prefix+'battlefight 1-4 to attack.')}if(r.failed)return reply('🐉 Catch failed! Chance '+r.chance+'%.');return reply('🎉 Caught '+r.species+'! Sent to '+r.location+'. +'+r.xp+' XP.');
 }};
