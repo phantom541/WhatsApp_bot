@@ -30,10 +30,11 @@ export default {
   const key=metric==='rider'?'riderPoints':metric==='coins'?'wealth':metric;
   rows.sort((a,b)=>b[key]-a[key]||b.riderXp-a.riderXp||a.name.localeCompare(b.name));
   const top=rows.slice(0,10);
-  if(!top.length)return reply('╔══ 🏆 RIDER CIRCUIT ══╗\nNo registered riders have entered the standings yet.');
-  const podium=top.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' *'+p.name+'*\n'+(metric==='rider'?p.rank+'  •  '+fmt(p.riderXp)+' XP':fmt(p[key])+' '+metric.toUpperCase())).join('\n\n');
-  const field=top.slice(3).map((p,i)=>(i+4)+'. '+p.name+'  |  '+fmt(p[key])+'\n   '+p.rank+'  •  '+p.dragons+' dragons').join('\n');
-  const telemetry=top.slice(0,3).map((p,i)=>(i+1)+'. '+p.rank+'  •  '+p.dragons+' dragons  •  '+p.wins+' wins').join('\n');
-  return reply('╭────── 🏆 RIDER CIRCUIT ──────╮\nGLOBAL STANDINGS  /  TOP '+top.length+'\nSORT PROTOCOL  /  '+metric.toUpperCase()+'\n╰──────────────────────────────╯\n\n'+podium+(field?'\n\n┄┄┄┄┄ THE CHASING PACK ┄┄┄┄┄\n'+field:'')+'\n\n╭────── RIDER TELEMETRY ──────╮\n'+telemetry+'\n╰────────────────────────────╯\nFILTERS  /  '+prefix+'lb rider | coins | dragons | wins | quiz\nRIDER = progression score  •  COINS = pouch + bank');
+  if(!top.length)return reply('╔════════ SYSTEM NOTICE ════════╗\\nNo registered players detected.\\n╚═══════════════════════════════╝');
+  const label=metric==='rider'?'RIDER RANK':metric==='coins'?'TOTAL WEALTH':metric==='dragons'?'DRAGON COLLECTION':metric==='wins'?'BATTLE VICTORIES':'QUIZ RECORD';
+  const value=p=>metric==='rider'?p.rank+'  /  '+fmt(p.riderXp)+' XP':fmt(p[key])+' '+metric.toUpperCase();
+  const podium=top.slice(0,3).map((p,i)=>'【 '+['S-RANK','A-RANK','B-RANK'][i]+' 】\\n*'+p.name+'*\\n'+value(p)).join('\\n\\n');
+  const rest=top.slice(3).map((p,i)=>String(i+4).padStart(2,'0')+'  ▸  *'+p.name+'*\\n      '+value(p)+'  ·  '+p.dragons+' Dragons').join('\\n');
+  return reply('╔═══════ SYSTEM / RANKING ═══════╗\\n▸ PLAYER LEADERBOARD  ·  TOP '+top.length+'\\n▸ SORT : '+label+'\\n╚═══════════════════════════════╝\\n\\n《 TOP HUNTERS 》\\n\\n'+podium+(rest?'\\n\\n《 RANKING LIST 》\\n'+rest:'')+'\\n\\n╔══════ PLAYER DATA ═══════════╗\\nRANK  /  '+metric.toUpperCase()+'\\nDRAGONS  /  COLLECTION COUNT\\nWINS  /  BATTLE RECORD\\n╚══════════════════════════════╝\\n\\n[ SYSTEM COMMAND ]\\n'+prefix+'lb rider | coins | dragons | wins | quiz\\nRIDER = progression score  ·  COINS = pouch + bank');
  }
 };
