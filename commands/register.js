@@ -22,5 +22,5 @@ export default {name:'register',description:'Register WhatsApp player profile',a
   linkCreatorDragon(db,db.players[sender],phone);
   return {created:true,id:db.players[sender].playerId};
  });
- return reply(result.created?'🐉 Registered! 100 coins. Player ID: '+result.id:'Already registered. Player ID: '+result.id);
+ return reply(result.created?'🐉 Registered! 100 Berries. Player ID: '+result.id:'Already registered. Player ID: '+result.id);
 }};
