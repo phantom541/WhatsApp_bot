@@ -13,14 +13,15 @@ const bossImages=join(root,'dungeon_bosses');
 const monsterImages=join(root,'dungeon_monsters');
 const BOSS_FILES=Object.freeze({blue:'glacior.png',orange:'ignarok.png',red:'varkhaz.png',purple:'nyxara.png',black:'morvath.png','purple-black':'xalthor.png'});
 const xml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
-async function makeMonsterCard(enemy,floor,prefix){
+async function makeMonsterCard(enemy,floor,prefix,artworkBuffer){
  const moves=enemy.boss?BOSS_MOVES[enemy.dungeonKey]:MONSTER_MOVES[enemy.species];
  const moveRows=(moves||[]).slice(0,6).map((move,i)=>{
-  const y=570+i*48;
-  return '<rect x="58" y="'+(y-31)+'" width="1084" height="40" rx="8" fill="'+(i%2?'#29213f':'#211c35')+'"/><text x="78" y="'+y+'" font-family="Arial,sans-serif" font-size="24" fill="#f1edff">'+(i+1)+'. '+xml(move[0])+'</text><text x="1118" y="'+y+'" text-anchor="end" font-family="Arial,sans-serif" font-size="22" fill="#c4b5fd">POWER '+move[1]+'  •  ACC '+move[2]+'%</text>';
+  const y=1010+i*54;
+  return '<rect x="62" y="'+(y-36)+'" width="1076" height="46" rx="10" fill="'+(i%2?'#29213f':'#211c35')+'"/><text x="84" y="'+y+'" font-family="Arial,sans-serif" font-size="25" fill="#f1edff">'+(i+1)+'. '+xml(move[0])+'</text><text x="1110" y="'+y+'" text-anchor="end" font-family="Arial,sans-serif" font-size="22" fill="#c4b5fd">PWR '+move[1]+'  •  ACC '+move[2]+'%</text>';
  }).join('');
- const stat=(label,value,x,y)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="23" font-weight="bold" fill="#c9b8ff">'+label+'</text><text x="'+x+'" y="'+(y+38)+'" font-family="Arial,sans-serif" font-size="34" font-weight="bold" fill="#ffffff">'+value+'</text>';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10172d"/><stop offset="1" stop-color="#422054"/></linearGradient></defs><rect width="1200" height="1000" fill="url(#bg)"/><rect x="26" y="26" width="1148" height="948" rx="30" fill="none" stroke="#b5a0f0" stroke-width="4"/><text x="64" y="88" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#c9b8ff">✧ COCO / ASTRAL DUNGEON DOSSIER ✧</text><text x="64" y="158" font-family="Arial,sans-serif" font-size="46" font-weight="bold" fill="#ffffff">'+xml(enemy.species)+'</text><text x="64" y="210" font-family="Arial,sans-serif" font-size="26" fill="#d9d5ed">'+(enemy.boss?'FLOOR '+floor+' / 10  •  DUNGEON BOSS':'FLOOR '+floor+' / 10  •  DUNGEON MONSTER')+'  •  LEVEL '+enemy.level+'</text><rect x="58" y="245" width="1084" height="190" rx="18" fill="#29213f"/>'+stat('❤️ HEALTH / HP',enemy.hp,88,300)+stat('⚔️ ATTACK',enemy.attack,350,300)+stat('🛡️ DEFENSE',enemy.defense,610,300)+stat('⚡ SPEED',enemy.speed,870,300)+'<text x="64" y="500" font-family="Arial,sans-serif" font-size="32" font-weight="bold" fill="#c9b8ff">MOVES &amp; TECHNIQUES</text>'+moveRows+'<text x="64" y="930" font-family="Arial,sans-serif" font-size="22" fill="#c4b5fd">⌬ BATTLE LINK  /  '+xml(prefix)+'battlefight 1-4</text></svg>';
+ const stat=(label,value,x,y,icon)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#c9b8ff">'+icon+' '+label+'</text><text x="'+x+'" y="'+(y+48)+'" font-family="Arial,sans-serif" font-size="40" font-weight="bold" fill="#ffffff">'+value+'</text>';
+ const art=artworkBuffer?'<image href="data:image/png;base64,'+artworkBuffer.toString('base64')+'" x="78" y="260" width="440" height="570" preserveAspectRatio="xMidYMid meet"/>':'<text x="298" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#c4b5fd">ARTWORK UNAVAILABLE</text>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1400" viewBox="0 0 1200 1400"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10172d"/><stop offset=".55" stop-color="#241936"/><stop offset="1" stop-color="#422054"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8064c9" stop-opacity=".28"/><stop offset="1" stop-color="#241936" stop-opacity=".05"/></linearGradient></defs><rect width="1200" height="1400" fill="url(#bg)"/><rect x="26" y="26" width="1148" height="1348" rx="30" fill="none" stroke="#b5a0f0" stroke-width="4"/><text x="64" y="88" font-family="Arial,sans-serif" font-size="27" font-weight="bold" letter-spacing="2" fill="#c9b8ff">✧ COCO  /  DUNGEON BESTIARY ✧</text><text x="64" y="164" font-family="Arial,sans-serif" font-size="49" font-weight="bold" fill="#ffffff">'+xml(enemy.species)+'</text><text x="66" y="212" font-family="Arial,sans-serif" font-size="25" fill="#d9d5ed">'+(enemy.boss?'DUNGEON BOSS':'DUNGEON MONSTER')+'  •  FLOOR '+String(floor).padStart(2,'0')+' / 10  •  LEVEL '+enemy.level+'</text><rect x="58" y="244" width="484" height="620" rx="22" fill="url(#glow)" stroke="#8064c9" stroke-opacity=".55" stroke-width="2"/>'+art+'<rect x="566" y="244" width="576" height="620" rx="22" fill="#211c35" stroke="#8064c9" stroke-opacity=".5" stroke-width="2"/><text x="606" y="300" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#c9b8ff">COMBAT ATTRIBUTES</text>'+stat('HEALTH',enemy.hp,610,380,'HP')+stat('ATTACK',enemy.attack,875,380,'ATK')+stat('DEFENSE',enemy.defense,610,560,'DEF')+stat('SPEED',enemy.speed,875,560,'SPD')+'<rect x="606" y="730" width="496" height="88" rx="14" fill="#302544"/><text x="632" y="766" font-family="Arial,sans-serif" font-size="20" fill="#c9b8ff">THREAT CLASS</text><text x="632" y="800" font-family="Arial,sans-serif" font-size="27" font-weight="bold" fill="#ffffff">'+(enemy.boss?'FLOOR GUARDIAN':'HOSTILE ENTITY')+'</text><text x="64" y="930" font-family="Arial,sans-serif" font-size="32" font-weight="bold" fill="#c9b8ff">TECHNIQUE MATRIX</text>'+moveRows+'<text x="64" y="1360" font-family="Arial,sans-serif" font-size="22" fill="#c4b5fd">BATTLE LINK  /  '+xml(prefix)+'battlefight 1-4</text></svg>';
  return sharp(Buffer.from(svg,'utf8')).png().toBuffer();
 }
 export default {name:'dungeon',requiresStarter:true,description:'Explore ten-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
@@ -66,14 +67,15 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
   const key=r.enemy.dungeonKey||(await readDatabase()).players[sender]?.activeDungeon;
   const file=r.enemy.boss?BOSS_FILES[key]:r.enemy.species.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.png';
   const folder=r.enemy.boss?bossImages:join(monsterImages,key||'');
+  let artworkBuffer=null;
   try{
-   const image=await readFile(join(folder,file));
-   await sock.sendMessage(message.key.remoteJid,{image,caption},{quoted:message});
+   artworkBuffer=await readFile(join(folder,file));
+   await sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
   }catch(error){
    if(error.code!=='ENOENT')throw error;
-   await reply(caption+'\n(Monster artwork is not installed yet.)');
+   await reply(caption+'\\n(Monster artwork is not installed yet.)');
   }
-  const card=await makeMonsterCard(r.enemy,r.floor,prefix);
+  const card=await makeMonsterCard(r.enemy,r.floor,prefix,artworkBuffer);
   return sock.sendMessage(message.key.remoteJid,{image:card,caption:'✧ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐄𝐍𝐓𝐈𝐓𝐘 𝐒𝐂𝐀𝐍 ✧\n\n🌌 *'+r.enemy.species+'*\n\n📊 STATS  /  MOVE MATRIX\n⚔️ FLOOR '+String(r.floor).padStart(2,'0')+' OF 10\n\n⌬ HUNTER DATABASE  /  RECORD COMPLETE'},{quoted:message});
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 10 boss: '+b.boss)}
