@@ -2,7 +2,7 @@ import {updateDatabase,readDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
-import {createStarter} from '../lib/dragons.js';
+import {createCapturedDragon} from '../lib/dragon-factory.js';
 import {addDragon,ensureCollection} from '../lib/collection.js';
 import {ALL_GOODS} from '../lib/catalog.js';
 import {giveItem} from '../lib/items.js';
@@ -74,9 +74,9 @@ export default {
    }
    if(action==='dragon'){
     const species=args.slice(2).join(' ');
-    const dragon=createStarter(species);
+    const dragon=createCapturedDragon({species,level:10});
     if(!dragon)return 'Unknown dragon species. Check '+prefix+'classes.';
-    dragon.isStarter=false;dragon.tradable=true;dragon.rarity='Rare';
+    dragon.isStarter=false;dragon.tradable=true;
     const location=addDragon(p,dragon);
     logStaff(db,phone,'creator-dragon',dragon.species+' to '+target);
     return '🐉 Granted '+dragon.species+' to '+location+'.';
