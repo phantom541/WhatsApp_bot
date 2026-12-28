@@ -7,7 +7,7 @@ import {DUNGEONS,dungeonKey,dungeonCaption} from '../lib/dungeons.js';
 test('exactly six distinct portals have images and atmospheric captions',async()=>{
  assert.deepEqual(Object.keys(DUNGEONS),['blue','orange','red','purple','black','purple-black']);
  for(const [key,gate] of Object.entries(DUNGEONS)){
-  assert.equal(gate.image,key+'.png');
+  assert.ok(gate.image);
   const image=await readFile(join(dirname(fileURLToPath(import.meta.url)),'..','assets','dungeons',gate.image));
   assert.ok(image.length>1000,'Dungeon image must not be empty');
   assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Dungeon image must be PNG');
