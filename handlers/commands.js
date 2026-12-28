@@ -30,6 +30,7 @@ import flee from '../commands/flee.js';
 import rest from '../commands/rest.js';
 import heal from '../commands/heal.js';
 import catchDragon from '../commands/catch.js';
+import capture from '../commands/capture.js';
 import battlefight from '../commands/battlefight.js';
 import recruit from '../commands/recruit.js';
 import swap from '../commands/swap.js';
@@ -90,7 +91,7 @@ import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
+const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const commands=new Map();
 for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);}
 
