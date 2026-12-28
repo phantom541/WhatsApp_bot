@@ -10,6 +10,12 @@ import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossImages=join(root,'dungeon_bosses');
 const monsterImages=join(root,'dungeon_monsters');
+const gateImages=join(root,'dungeon_gates');
+const GATE_FILES=Object.freeze({blue:'blue.png',orange:'orange.png',red:'red.png',purple:'purple.png',black:'black.png','purple-black':'purple-black.png'});
+async function sendGateImage(sock,message,key,caption){
+ try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
+ catch(error){if(error.code!=='ENOENT')throw error;return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Gate image missing: assets/dungeon_gates/'+GATE_FILES[key]},{quoted:message});}
+}
 const BOSS_FILES=Object.freeze({blue:'glacior.png',orange:'ignarok.png',red:'varkhaz.png',purple:'nyxara.png',black:'morvath.png','purple-black':'xalthor.png'});
 const xml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 async function makeMonsterCard(enemy,floor,prefix,artworkBuffer){
@@ -36,7 +42,7 @@ async function makeMonsterCard(enemy,floor,prefix,artworkBuffer){
 export default {name:'dungeon',requiresStarter:true,description:'Explore ten-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
  const action=(args[0]||'').toLowerCase(),group=groupId(message.key.remoteJid);
  if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*200:0;p.coins=(p.coins||0)+reward;p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
- if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return reply([
+ if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return sendGateImage(sock,message,key,[
  '✧ ═══ ◈ 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐁𝐑𝐄𝐀𝐂𝐇 ◈ ═══ ✧',
  '🔷 *'+DUNGEONS[key].name.toUpperCase()+'*',
  '╚══════════════════════════════╝',
@@ -90,5 +96,5 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 10 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
- return reply(dungeonCaption(key,prefix));
+ return sendGateImage(sock,message,key,dungeonCaption(key,prefix));
 }};
