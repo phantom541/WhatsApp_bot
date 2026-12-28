@@ -194,7 +194,7 @@ async function start() {
 
   const messageQueues = new Map();
   const messageWaiters = [];
-  const MAX_CONCURRENT_MESSAGES = 6;
+  const MAX_CONCURRENT_MESSAGES = 30;
   let activeMessages = 0;
 
   async function acquireMessageSlot() {
