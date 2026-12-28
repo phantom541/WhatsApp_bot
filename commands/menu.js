@@ -36,6 +36,13 @@ export default {
         [c('withdraw 100'), 'Withdraw bank Berries into pouch'],
         [c('register'), 'Register as a rider']
       ]],
+      ['🏰 *GUILDS & ALLIANCES*', [
+        [c('guild'), 'Guild command guide'],
+        [c('guild create Eclipse'), 'Found a new guild'],
+        [c('guild invite'), 'Create a member invitation'],
+        [c('guild info'), 'View your guild dossier'],
+        [c('guild top'), 'View the guild rankings']
+      ]],
       ['🐲 *DRAGON SANCTUARY*', [
         [c('dragons'), 'View your collection'],
         [c('dragon 1'), 'Inspect by collection number'],
