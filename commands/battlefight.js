@@ -20,4 +20,5 @@ export default {name:'battlefight',requiresStarter:true,description:'Use a move 
  if(r.enemy?.lost)return reply('╔════ 💀 DEFEAT ════╗\nYour party has no active dragon left.\n╚═══════════════════╝\n✨ You still gained '+r.enemy.xp+' XP.\nUse '+prefix+'rest to recover.');
  const enemy=r.enemy||{},own=dbCheck.players?.[sender]?.dragons?.find(d=>d.id===dbCheck.players[sender]?.activeDragonId);
  return reply('╔═══ ⚔️ BATTLE REPORT ═══╗\n'+first+'\n━━━━━━━━━━━━━━━━━━\n🐉 *YOUR STRIKE*\n✦ '+clean(r.move)+'\n💥 '+hit+'  •  '+effect+'\n━━━━━━━━━━━━━━━━━━\n👾 *WILD COUNTER*\n✦ '+clean(enemy.move||'Unknown technique')+'\n'+(enemy.miss?'💨 Enemy attack missed':'💢 Incoming: '+enemy.damage+' damage')+'\n━━━━━━━━━━━━━━━━━━\n🩸 ENEMY VITALS  '+r.enemyHp+' HP\n'+hpBar(r.enemyHp,r.enemy?.maxHp||r.enemyHp)+'\n🐉 YOUR DRAGON  '+(own?.hp??'—')+'/'+(own?.maxHp??'—')+' HP\n━━━━━━━━━━━━━━━━━━\n'+prefix+'battle fight  •  '+prefix+'battle item\n'+prefix+'swap 2  •  '+prefix+'flee');
-}};
+}
+};
