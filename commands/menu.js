@@ -32,8 +32,8 @@ export default {
       ['👑 *RIDER LEGACY*', [
         [c('profile'), 'Rider identity & progression'],
         [c('bank'), 'View pouch and bank balances'],
-        [c('deposit 100'), 'Deposit pouch gold into bank'],
-        [c('withdraw 100'), 'Withdraw bank gold into pouch'],
+        [c('deposit 100'), 'Deposit pouch Berries into bank'],
+        [c('withdraw 100'), 'Withdraw bank Berries into pouch'],
         [c('register'), 'Register as a rider']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
@@ -73,13 +73,13 @@ export default {
       ['🎮 *PHANTOM ARCADE*', [
         [c('trivia'), 'Dragon trivia'],
         [c('pvp'), 'Player versus player'],
-        [c('slot'), 'Virtual coin slot machine']
+        [c('slot'), 'Virtual Berries slot machine']
       ]],
       ['🌊 *THE SEVEN EYES*', [
         [c('eyes'), 'Seven Eyes collection and Colossal progress']
       ]],
       ['💎 *REWARDS & LEGACY*', [
-        [c('daily'), 'Claim daily coins'],
+        [c('daily'), 'Claim daily Berries'],
         [c('quests'), 'View quests'],
         [c('claimquest'), 'Claim a completed quest'],
         [c('achievements'), 'Milestones and rewards'],
