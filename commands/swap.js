@@ -45,5 +45,5 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
  });
  if(r.error)return reply(r.error);
  if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
- return reply('🔄 Swapped to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':'Enemy dealt '+r.enemy.damage+' damage.'));
+ return reply(r.resumed?'🔄 *BATTLE RESUMED*\\n🐉 Active dragon: *'+r.species+'*\\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.':'🔄 Swapped to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':r.enemy.exhausted?'🚨 Your dragon fainted. Choose a replacement with '+prefix+'swap <slot>.':'Enemy dealt '+r.enemy.damage+' damage.'));
 }};
