@@ -78,6 +78,6 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 
 ## Dragon spawn fee
-- `!spawn` and named staff spawns (`!staffspawn` / `!spawn <dragon-name>`) cost 10,000 coins per spawn.
+- `!spawndragon` (also `!spawn`) costs 10,000 coins per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
 - The fee is deducted from the spawning player's pouch (`coins`) only. The bank is never accessed.
 - If the pouch has less than 10,000 coins, spawning is rejected and no coins are deducted.
