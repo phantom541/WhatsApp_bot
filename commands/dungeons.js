@@ -13,37 +13,43 @@ export default {
  name:'dungeons',
  requiresStarter:true,
  description:'Hunter System: view the six dungeon gates',
- async execute({reply,prefix}){
+ async execute({reply,prefix}) {
   const lines=Object.entries(DUNGEONS).map(([key,d],i)=>{
    const gate=GATE_STYLE[key]||{icon:'🌀',title:d.name.toUpperCase(),type:'UNKNOWN GATE',warning:'Threat assessment unavailable'};
    return [
-    '┌──────────────────────────',
-    '│ '+gate.icon+' *GATE 0'+(i+1)+' | '+key.toUpperCase()+'*',
-    '│ *'+gate.title+'*',
-    '│ Classification: '+gate.type,
-    '│ Status: *ACTIVE*',
-    '│ ⚠️ '+gate.warning,
-    '│',
-    '│ _'+d.description+'_',
-    '│',
-    '│ ⌬ Inspect: *'+prefix+'dungeon '+key+'*',
-    '└──────────────────────────'
+    '✧ ── '+gate.icon+' 𝐆𝐀𝐓𝐄 0'+(i+1)+' / '+key.toUpperCase()+' ── ✧',
+    '',
+    '      ◈ *'+gate.title+'*',
+    '',
+    '🜂 CLASSIFICATION  /  '+gate.type,
+    '🟢 STATUS  /  ACTIVE',
+    '⚠️ THREAT SIGNAL  /  '+gate.warning,
+    '',
+    '🔮 _'+d.description+'_',
+    '',
+    '⌬ INSPECT  /  *'+prefix+'dungeon '+key+'*'
    ].join('\n');
   });
-  return reply(
-   '╔══════════════════════════════╗\n'+
-   '       ◈ *COCO | GATE SYSTEM* ◈\n'+
-   '╚══════════════════════════════╝\n\n'+
-   '[ *SYSTEM NOTIFICATION* ]\n'+
-   '*Six dungeon gates detected.*\n'+
-   'Mana activity confirmed beyond each threshold.\n'+
-   '_Hunter, select your gate and prepare to enter._\n\n'+
-   '━━━━━━━━━━━━━━━━━━━━━━\n\n'+
-   lines.join('\n\n━━━━━━━━━━━━━━━━━━━━━━\n\n')+
-   '\n\n━━━━━━━━━━━━━━━━━━━━━━\n'+
-   '[ *SYSTEM MESSAGE* ]\n'+
-   '*Choose your gate, Hunter.*\n'+
+  return reply([
+   '✧ ═══ ◈ 𝐂𝐎𝐂𝐎 : 𝐆𝐀𝐓𝐄 𝐍𝐄𝐗𝐔𝐒 ◈ ═══ ✧',
+   '',
+   '           🌀 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐑𝐈𝐅𝐓𝐒',
+   '',
+   '⚠️ Six gate signatures detected.',
+   '🌌 Mana activity confirmed beyond each threshold.',
+   '',
+   '⌬ HUNTER, SELECT YOUR DESTINATION',
+   '',
+   '━━━━━━━━━━ ✦ ━━━━━━━━━━',
+   '',
+   lines.join('\n\n━━━━━━━━━━ ◈ ━━━━━━━━━━\n\n'),
+   '',
+   '━━━━━━━━━━ ✧ ━━━━━━━━━━',
+   '',
+   '📡 SYSTEM MESSAGE',
+   '',
+   '*Choose your gate, Hunter.*',
    '_The dungeon will not clear itself._'
-  );
+  ].join('\n'));
  }
 };
