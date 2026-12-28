@@ -19,7 +19,7 @@ const grant=(await import('../commands/grant.js')).default;
 const ban=(await import('../commands/ban.js')).default;
 const unban=(await import('../commands/unban.js')).default;
 const botmode=(await import('../commands/botmode.js')).default;
-const staffspawn=(await import('../commands/staffspawn.js')).default;
+const spawn=(await import('../commands/spawn.js')).default;
 const grantitem=(await import('../commands/grantitem.js')).default;
 const daily=(await import('../commands/daily.js')).default;
 
@@ -95,7 +95,7 @@ test('staff can spawn a chosen species and claim daily rewards',async()=>{
  const afterSpawn=(await readDatabase()).players[jid(mod)];
  assert.equal(afterSpawn.activeEncounter.species,'Skrill');
  assert.equal(afterSpawn.coins,90110,'spawn fee must come from pouch');
- assert.match(await execute(staffspawn,creator,['skrill']),/Not enough Berries in your pouch/);
+ assert.match(await execute(spawn,creator,['skrill']),/Not enough Berries in your pouch/);
  const creatorAfter=(await readDatabase()).players[jid(creator)];
  assert.equal(creatorAfter.coins,10,'failed spawn must not deduct coins');
  assert.equal(creatorAfter.activeEncounter,undefined);
