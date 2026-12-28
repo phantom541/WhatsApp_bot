@@ -28,21 +28,21 @@ export default {
     '│',
     '│ ⌬ Inspect: *'+prefix+'dungeon '+key+'*',
     '└──────────────────────────'
-   ].join('\\n');
+   ].join('\n');
   });
   return reply(
-   '╔══════════════════════════════╗\\n'+
-   '       ◈ *COCO | GATE SYSTEM* ◈\\n'+
-   '╚══════════════════════════════╝\\n\\n'+
-   '[ *SYSTEM NOTIFICATION* ]\\n'+
-   '*Six dungeon gates detected.*\\n'+
-   'Mana activity confirmed beyond each threshold.\\n'+
-   '_Hunter, select your gate and prepare to enter._\\n\\n'+
-   '━━━━━━━━━━━━━━━━━━━━━━\\n\\n'+
-   lines.join('\\n\\n━━━━━━━━━━━━━━━━━━━━━━\\n\\n')+
-   '\\n\\n━━━━━━━━━━━━━━━━━━━━━━\\n'+
-   '[ *SYSTEM MESSAGE* ]\\n'+
-   '*Choose your gate, Hunter.*\\n'+
+   '╔══════════════════════════════╗\n'+
+   '       ◈ *COCO | GATE SYSTEM* ◈\n'+
+   '╚══════════════════════════════╝\n\n'+
+   '[ *SYSTEM NOTIFICATION* ]\n'+
+   '*Six dungeon gates detected.*\n'+
+   'Mana activity confirmed beyond each threshold.\n'+
+   '_Hunter, select your gate and prepare to enter._\n\n'+
+   '━━━━━━━━━━━━━━━━━━━━━━\n\n'+
+   lines.join('\n\n━━━━━━━━━━━━━━━━━━━━━━\n\n')+
+   '\n\n━━━━━━━━━━━━━━━━━━━━━━\n'+
+   '[ *SYSTEM MESSAGE* ]\n'+
+   '*Choose your gate, Hunter.*\n'+
    '_The dungeon will not clear itself._'
   );
  }
