@@ -49,7 +49,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
  if(action==='list'||action==='top'){
   const db=await readDatabase();ensure(db);
   const rows=Object.values(db.guilds).map(g=>({guild:g,count:(g.members||[]).length,score:(g.members||[]).reduce((n,id)=>n+points(db.players?.[id]||{}),0)})).sort((a,b)=>b.score-a.score||b.count-a.count||a.guild.name.localeCompare(b.guild.name)).slice(0,10);
-  return reply('✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+(rows.length?rows.map((r,i)=>['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕'+' *'+r.guild.name+'*\n👥 '+r.count+'/'+MAX_MEMBERS+'  •  💠 '+r.score.toLocaleString('en-US')+' points').join('\n\n'):'No guilds have been founded yet.')+'\n\n⌬ '+prefix+'guild info');
+  return reply('✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+(rows.length?rows.map((r,i)=>(['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕')+' *'+r.guild.name+'*\n👥 '+r.count+'/'+MAX_MEMBERS+'  •  💠 '+r.score.toLocaleString('en-US')+' points').join('\n\n'):'No guilds have been founded yet.')+'\n\n⌬ '+prefix+'guild info');
  }
  if(action==='info'||action==='members'){
   const db=await readDatabase(),guild=memberGuild(db,sender);
