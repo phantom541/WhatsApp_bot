@@ -25,7 +25,7 @@ const FRESH={
 
 export default {
  name:'resetplayer',
- description:'Creator reset all or selected player game data',
+ description:'Owner/Creator reset all or selected player game data',
  async execute({phone,reply,args,prefix}){
   const target=phoneDigits(args[0]||'');
   if(target.length<8||target.length>15)return reply(
@@ -34,7 +34,7 @@ export default {
    prefix+'resetplayer NUMBER <section>\\n'+
    'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\\n'+
    'Example: '+prefix+'resetplayer 267XXXXXXXX dragons\\n'+
-   'Creator only. Use all for a complete fresh account reset.'
+   'Owner or Creator only. Use all for a complete fresh account reset.'
   );
   const action=(args[1]||'help').toLowerCase();
   if(action==='help'||!action)return reply(
@@ -43,10 +43,10 @@ export default {
    prefix+'resetplayer NUMBER <section>\\n'+
    'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\\n'+
    'Example: '+prefix+'resetplayer 267XXXXXXXX pouch\\n'+
-   'Creator only. WhatsApp identity and staff roles are preserved.'
+   'Owner or Creator only. WhatsApp identity and staff roles are preserved.'
   );
   const result=await updateDatabase(db=>{
-   if(roleOf(db,phone)!=='creator')return '⛔ Creator access only.';
+   if(!['owner','creator'].includes(roleOf(db,phone)))return '⛔ Owner or Creator access required.';
    const found=targetPlayer(db,target);if(!found)return 'Player not found.';
    const p=found.player;
    if(action==='all'){
