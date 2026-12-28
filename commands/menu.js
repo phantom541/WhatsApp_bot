@@ -101,7 +101,6 @@ export default {
         [c('addowner'), 'Appoint or restore an Owner'],
         [c('ban'), 'Issue a timed bot ban'],
         [c('unban'), 'Lift a bot ban'],
-        [c('staffspawn'), 'Spawn a named dragon'],
         [c('help'), 'Command and menu-section help'],
         [c('stafflog'), 'Staff audit log'],
         [c('group'), 'Group settings'],
