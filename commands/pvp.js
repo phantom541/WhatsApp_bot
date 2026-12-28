@@ -1,11 +1,12 @@
 import {updateDatabase,readDatabase} from '../lib/database.js';
 import {challenge,accept,decline,cancelPvp,pvpState} from '../lib/pvp.js';
 import {groupId,world} from '../lib/world-events.js';
+import {activeDragon} from '../lib/collection.js';
 export default {name:'pvp',requiresStarter:true,description:'Challenge another player to a solo dragon duel',async execute({sender,reply,args,prefix,message}){
  const group=groupId(message.key.remoteJid);if(!group)return reply('PvP is available in WhatsApp groups.');
  const action=(args[0]||'status').toLowerCase();
  if(action==='challenge'){const target=message.message?.extendedTextMessage?.contextInfo?.participant;if(!target)return reply('Reply to a registered player’s message with '+prefix+'pvp challenge.');const r=await updateDatabase(db=>challenge(db,group,sender,target));return reply(r.error||('⚔️ *PvP CHALLENGE*\nChoose an option below.\n\n✅ Accept: '+prefix+'pvp accept\n❌ Refuse: '+prefix+'pvp decline\n\n'))}
- if(action==='accept'){const r=await updateDatabase(db=>accept(db,group,sender));return reply(r.error||'⚔️ PvP accepted! Challenger attacks first. Use '+prefix+'battle fight to see moves, then '+prefix+'battlefight 1-4.')}
+ if(action==='accept'){const r=await updateDatabase(db=>{const result=accept(db,group,sender);if(result.error)return result;const b=db.worldEvents.battles[group],first=db.players[b.turn],second=db.players[b.turn===b.player?b.opponent:b.player];return {...result,firstName:first?.name||first?.username||'Challenger',firstDragon:activeDragon(first)?.species||'Dragon',otherName:second?.name||second?.username||'Rival',otherDragon:activeDragon(second)?.species||'Dragon'};});return reply(r.error||('⚔️ *PVP BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🥇 *First turn:* '+r.firstName+'\n🐉 '+r.firstDragon+'\n🆚 *Opponent:* '+r.otherName+'\n🐉 '+r.otherDragon+'\n━━━━━━━━━━━━━━━━━━\n'+r.firstName+' attacks first. Use '+prefix+'battle fight, then '+prefix+'battlefight 1-4.'))}
  if(action==='decline'||action==='refuse'){const r=await updateDatabase(db=>decline(db,group,sender));return reply(r.error||'❌ PvP challenge refused. The invitation has been cancelled.')}
  if(action==='cancel'||action==='forfeit'){const r=await updateDatabase(db=>cancelPvp(db,group,sender));return reply(r?'⚔️ PvP cancelled.':'No PvP challenge or duel to cancel.')}
  if(action==='status'){const db=await readDatabase(),b=world(db).battles[group],invite=pvpState(db)[group];return reply(b?.kind==='pvp'?'⚔️ PvP duel active. '+(b.turn===sender?'Your turn. Use '+prefix+'battlefight 1-4.':'Waiting for the current player.'):(invite?'⚔️ Pending PvP invitation. Use '+prefix+'pvp accept or '+prefix+'pvp decline.':'No active PvP duel.'))}
