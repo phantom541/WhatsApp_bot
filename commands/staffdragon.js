@@ -23,8 +23,8 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
    if(index<0)return 'Unknown Colossal Beast. Use '+prefix+'colossus list.';
    d=createColossus(index);const ratio=level/100;d.level=level;d.maxHp=Math.max(1,Math.round(d.maxHp*ratio));d.hp=d.maxHp;d.attack=Math.max(1,Math.round(d.attack*ratio));d.defense=Math.max(1,Math.round(d.defense*ratio));d.speed=Math.max(1,Math.round(d.speed*ratio));d.moves=shuffle(colossusMoves(d)).slice(0,4);
   }else{
-   const template=createStarter(species);if(!template)return 'Unknown dragon species. Check '+prefix+'species.';
-   const info={species:template.species,level,maxHp:1,hp:1,attack:1,defense:1,speed:1,rarity:'Rare'};
+   const metadata=dragonSpeciesInfo(species);if(!metadata)return 'Unknown dragon species. Check '+prefix+'species.';
+   const info={species:metadata.species,level,maxHp:1,hp:1,attack:1,defense:1,speed:1,rarity:'Rare'};
    d=createCapturedDragon(info);if(!d)return 'Could not create that dragon.';
    const stats=combatStats(d.species,d.dragonClass,level,d.powerTier);Object.assign(d,{level,xp:0,maxHp:stats.maxHp,hp:stats.maxHp,attack:stats.attack,defense:stats.defense,speed:stats.speed});
    d.moves=shuffle(speciesMoves(d)).slice(0,4);d.isStarter=false;d.tradable=true;
