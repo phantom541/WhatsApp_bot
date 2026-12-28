@@ -7,8 +7,9 @@ import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
 import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/spawn-fee.js';
 import {logStaff,staffState} from '../lib/admin.js';
+import {getDragonArtwork} from '../lib/dragon-artwork.js';
 
-export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,description:'Spawn a random dragon, or let staff choose a species',async execute({sender,reply,prefix,phone,args=[],message}){
+export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,description:'Spawn a random dragon, or let staff choose a species',async execute({sender,reply,prefix,phone,args=[],message,sock}){
  const group=groupId(message?.key?.remoteJid);
  const requested=args.join(' ').trim();
  const r=await updateDatabase(db=>{
@@ -44,5 +45,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- return reply('🐉 *A wild '+e.species+' appeared!*\nUse *'+prefix+'catch* to catch this dragon.');
+ const caption='🐉 *A WILD '+e.species.toUpperCase()+' HAS APPEARED!*\\n\\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\\n💠 Rarity: '+(e.rarity||'Unknown')+'\\n📈 Level: '+e.level+'\\n🌍 Region: '+(e.region||'Unknown')+'\\n\\nUse *'+prefix+'catch* to catch this dragon.';
+ try{const artwork=await getDragonArtwork(e);return await sock.sendMessage(message.key.remoteJid,{image:artwork,caption},{quoted:message});}
+ catch(error){console.error('[dragon-artwork] Spawn image failed:',error?.message||error);return reply(caption+'\\n\\n_(Artwork unavailable. Check the OpenAI API configuration.)_');}
 }};
