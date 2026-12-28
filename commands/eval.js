@@ -37,7 +37,7 @@ export default {
     "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot);");
    const result=await run(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,code);
    const output=result===undefined?'undefined':typeof result==='string'?result:JSON.stringify(result);
-   return reply('🧪 *Privileged eval result*\\n'+String(output??'null').slice(0,3500));
-  }catch(error){return reply('❌ *Eval error*\\n'+String(error?.stack||error).slice(0,2500));}
+   return reply('🧪 *Privileged eval result*\n'+String(output??'null').slice(0,3500));
+  }catch(error){return reply('❌ *Eval error*\n'+String(error?.stack||error).slice(0,2500));}
  }
 };
