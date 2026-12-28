@@ -10,7 +10,7 @@ const QUESTIONS=[
  {q:'Which command opens your dragon collection?',options:['?den','?dragons','?shop'],answer:2}
 ];
 const COOLDOWN=120000,REWARD=500;
-export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn gold',async execute({sender,args,reply,prefix,phone}){
+export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn Berries',async execute({sender,args,reply,prefix,phone}){
  const choice=Number(args[0]),now=Date.now();
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first with '+prefix+'register.'};
@@ -30,6 +30,6 @@ export default {name:'trivia',description:'Play a dragon knowledge mini-game and
   return {question:QUESTIONS[index]};
  });
  if(result.error)return reply(result.error);
- if(result.answer)return reply(result.correct?'🏆 Correct! +'+REWARD+' gold. Pouch: '+result.balance.toLocaleString('en-US')+'.':'📚 Not quite. Correct answer: '+result.correctOption+'.');
- return reply('🧠 *DRAGON TRIVIA*\n━━━━━━━━━━━━━━━━\n'+result.question.q+'\n'+result.question.options.map((o,i)=>(i+1)+'. '+o).join('\n')+'\n━━━━━━━━━━━━━━━━\nAnswer with '+prefix+'trivia 1, 2 or 3. You have 2 minutes. Correct answer reward: '+REWARD+' gold.');
+ if(result.answer)return reply(result.correct?'🏆 Correct! +'+REWARD+' Berries. Pouch: '+result.balance.toLocaleString('en-US')+'.':'📚 Not quite. Correct answer: '+result.correctOption+'.');
+ return reply('🧠 *DRAGON TRIVIA*\n━━━━━━━━━━━━━━━━\n'+result.question.q+'\n'+result.question.options.map((o,i)=>(i+1)+'. '+o).join('\n')+'\n━━━━━━━━━━━━━━━━\nAnswer with '+prefix+'trivia 1, 2 or 3. You have 2 minutes. Correct answer reward: '+REWARD+' Berries.');
 }};
