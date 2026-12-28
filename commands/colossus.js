@@ -45,5 +45,21 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
  if(action!=='spawn')return reply('Use '+prefix+'colossus list | search <name/id> | status | spawn [name] | add <beast name/id> | gift NUMBER [name].');
  if(!await requireStarter(sender,reply,prefix))return;
  if(!group)return reply('Anomalies must spawn inside a group.');
- if(r.error)return reply(r.error);return sendColossusMessage(sock,group,r.beast,'✧ 𝐀𝐍𝐎𝐌𝐀𝐋𝐘 𝐌𝐀𝐍𝐈𝐅𝐄𝐒𝐓𝐄𝐃 ✧\n\n🌌 *'+r.beast.species+'*\n🜂 UNIQUE COLOSSUS  /  LV.100\n\n❤️ HP  /  '+r.beast.hp+'\n⚔️ ATK  /  '+r.beast.attack+'\n🛡️ DEF  /  '+r.beast.defense+'\n⚡ SPD  /  '+r.beast.speed+'\n\n👁️ REWARD  /  Eye of '+r.eye.name+'\n💠 POWER  /  '+r.eye.power+'\n\n⚔️ Defeat and capture to claim the Eye.\n⌬ Initiate encounter  /  '+prefix+'catch');
+ const r=await updateDatabase(db=>{
+  if(roleRank(roleOf(db,phone))<1)return {error:'⛔ Staff access is required to trigger a Colossus anomaly.'};
+  const w=world(db),now=Date.now();
+  if(w.spawns[group]||w.battles[group])return {error:'This group already has an active encounter.'};
+  const remaining=COLOSSUS_INTERVAL-(now-(w.lastColossusAt||0));
+  if(remaining>0)return {error:'🌌 The next Colossus anomaly can be triggered in '+Math.ceil(remaining/60000)+' minute(s).'};
+  const requested=args.slice(1).join(' ').trim().toLowerCase();
+  const index=requested?COLOSSI.findIndex(b=>b.id===requested||b.name.toLowerCase().includes(requested)):-1;
+  if(requested&&index<0)return {error:'Unknown Colossus. Use '+prefix+'colossus list.'};
+  const beast=createColossus(index<0?undefined:index);
+  if(!createSpawn(db,group,beast,sender,true,now))return {error:'This group already has an active encounter.'};
+  w.lastColossusAt=now;
+  const eye=SEA_EYES.find(item=>item.beastId===beast.colossusId);
+  return {beast,eye};
+ });
+ if(r.error)return reply(r.error);
+ return sendColossusMessage(sock,group,r.beast,'✧ 𝐀𝐍𝐎𝐌𝐀𝐋𝐘 𝐌𝐀𝐍𝐈𝐅𝐄𝐒𝐓𝐄𝐃 ✧\n\n🌌 *'+r.beast.species+'*\n🜂 UNIQUE COLOSSUS  /  LV.100\n\n❤️ HP  /  '+r.beast.hp+'\n⚔️ ATK  /  '+r.beast.attack+'\n🛡️ DEF  /  '+r.beast.defense+'\n⚡ SPD  /  '+r.beast.speed+'\n\n👁️ REWARD  /  Eye of '+(r.eye?.name||'Unknown')+'\n💠 POWER  /  '+(r.eye?.power||'Unknown')+'\n\n⚔️ Defeat and capture to claim the Eye.\n⌬ Initiate encounter  /  '+prefix+'catch');
 }};
