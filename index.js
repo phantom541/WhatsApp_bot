@@ -192,25 +192,62 @@ async function start() {
     }
   });
 
-  sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (closed || currentSocket !== sock) return;
-    console.log('[messages.upsert]', { type, count: messages?.length ?? 0 });
-    for (const message of messages || []) {
-      if (!message.message || message.key.fromMe) continue;
-      const content = message.message.ephemeralMessage?.message || message.message;
-      const body = content?.conversation || content?.extendedTextMessage?.text || '';
-      console.log('[message received]', {
-        chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct',
-        text: body.slice(0, 80),
-        commandPrefixMatch: body.startsWith(config.prefix)
-      });
+  const messageQueues = new Map();
+  const messageWaiters = [];
+  const MAX_CONCURRENT_MESSAGES = 6;
+  let activeMessages = 0;
+
+  async function acquireMessageSlot() {
+    if (activeMessages >= MAX_CONCURRENT_MESSAGES) {
+      await new Promise(resolve => messageWaiters.push(resolve));
+    }
+    activeMessages++;
+  }
+
+  function releaseMessageSlot() {
+    activeMessages--;
+    const next = messageWaiters.shift();
+    if (next) next();
+  }
+
+  function enqueueMessage(message) {
+    if (!message.message || message.key.fromMe) return;
+
+    // Keep each player's commands in order, while allowing different players
+    // to be processed concurrently.
+    const senderKey = message.key.participant || message.key.remoteJid || message.key.id;
+    const previous = messageQueues.get(senderKey) || Promise.resolve();
+
+    const task = previous.catch(() => {}).then(async () => {
+      await acquireMessageSlot();
       try {
+        if (closed || currentSocket !== sock) return;
+        const content = message.message.ephemeralMessage?.message || message.message;
+        const body = content?.conversation || content?.extendedTextMessage?.text || '';
+        console.log('[message received]', {
+          chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct',
+          text: body.slice(0, 80),
+          commandPrefixMatch: body.startsWith(config.prefix)
+        });
         await handleMessage(sock, message);
         console.log('[message processed]');
       } catch (error) {
         console.error('Message handler failed:', error);
+      } finally {
+        releaseMessageSlot();
       }
-    }
+    });
+
+    messageQueues.set(senderKey, task);
+    void task.finally(() => {
+      if (messageQueues.get(senderKey) === task) messageQueues.delete(senderKey);
+    });
+  }
+
+  sock.ev.on('messages.upsert', ({ messages, type }) => {
+    if (closed || currentSocket !== sock) return;
+    console.log('[messages.upsert]', { type, count: messages?.length ?? 0 });
+    for (const message of messages || []) enqueueMessage(message);
   });
 }
 
