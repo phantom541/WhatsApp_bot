@@ -36,9 +36,12 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
   if(!p.activeEncounter)return {error:'No active battle. Use '+prefix+'swap 1 2 to rearrange party positions.'};
   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon.'};
-  if(activeDragon(p)?.id===id)return {error:'That dragon is already active.'};
-  p.activeDragonId=id;if(group)touchBattle(db,group,sender);
-  const enemy=enemyTurn(p,p.activeEncounter);if(enemy.lost&&group)endBattle(db,group);return {species:d.species,enemy};
+  const current=activeDragon(p);
+  if(!p.pendingBattleSwitch&&current?.id===id)return {error:'That dragon is already active.'};
+  p.activeDragonId=id;
+  if(p.pendingBattleSwitch){delete p.pendingBattleSwitch;if(group)touchBattle(db,group,sender);return {species:d.species,resumed:true};}
+  if(group)touchBattle(db,group,sender);
+  const enemy=enemyTurn(p,p.activeEncounter);if(enemy.lost&&group)endBattle(db,group);if(enemy.exhausted||enemy.needsSwitch)p.pendingBattleSwitch={encounterId:p.activeEncounter?.id,createdAt:Date.now()};return {species:d.species,enemy};
  });
  if(r.error)return reply(r.error);
  if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
