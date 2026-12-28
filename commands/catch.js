@@ -12,7 +12,7 @@ export default {name:'catch',requiresStarter:true,description:'Catch or battle a
  const r=await updateDatabase(db=>{const p=db.players[sender];let e=p.activeEncounter;if(group){const claim=claimEncounter(db,group,sender);if(claim.error)return {error:claim.error};e=claim.encounter;if(!p.activeEncounter||p.activeEncounter.id!==e.id)p.activeEncounter={...e};}
  if(!e)return {error:'No wild dragon. Use '+prefix+'hunt.'};
  if(!name){if(group&&!beginBattle(db,group,sender,'wild'))return {error:'Another player is battling.'};if(group)touchBattle(db,group,sender);return {battle:true,species:e.species}}
- if(normalizeDragonName(name.replace(/-/g,' '))!==normalizeDragonName(e.species))return {error:'The wild dragon is '+e.species+'.'};
+ if(normalizeDragonName(name.replace(/-/g,' '))!==normalizeDragonName(e.species))return {error:'The wild dragon is '+e.species+'.'};return {error:'Defeat it first, then use '+prefix+'capture '+e.species+' <Mart capture item>. Direct recruitment is disabled.'};
  if(e.isColossus)return {error:'Colossal Beasts cannot be caught. Use '+prefix+'catch without a name to battle it.'};
  if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another player is battling.'};
  const penalty={Common:0,Uncommon:5,Rare:12,Epic:20,Legendary:30}[e.rarity]||0,chance=Math.max(3,captureChance(e)-penalty);e.captureTool=null;
