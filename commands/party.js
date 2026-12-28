@@ -36,7 +36,6 @@ function dragonDetails(d, index, prefix) {
 
 export default {
   name: 'party',
-  requiresStarter: true,
   description: 'Show your six-member party or inspect a party slot',
   async execute({sender, reply, prefix, args = []}) {
     const db = await readDatabase();
