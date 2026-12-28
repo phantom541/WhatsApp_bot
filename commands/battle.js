@@ -17,7 +17,7 @@ export default {name:'battle',requiresStarter:true,description:'Show battle acti
   if((args[1]||'').toLowerCase()!=='use'||!args[2])return reply('🪤 *CAPTURE COMMAND*\nUse: '+prefix+'battle capture use <item name>\nExample: '+prefix+'battle capture use masternet');
   return capture.execute({sender,reply,args:[args.slice(2).join(' ')],prefix});
  }
- if(pvp&&action==='switch'){
+ if(pvp&&(action==='switch'||action==='swi')){
   if(!args[1])return reply('Use '+prefix+'battle switch <party slot 1-6> to choose a healthy replacement dragon.');
   return swapCommand.execute({sender,reply,args:[args[1]],prefix,message});
  }
@@ -30,5 +30,5 @@ export default {name:'battle',requiresStarter:true,description:'Show battle acti
   const moves=colossus|| (ensureMoves(d),d.moves);
   return reply('╔═══ ⚔️ TACTICAL CONSOLE ═══╗\nUNIT  /  '+safe(d.species)+'\nLOADOUT  /  '+moves.length+' EQUIPPED TECHNIQUES\n╚═══════════════════════════╝\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n\nINPUT  /  '+prefix+'battlefight <1-'+moves.length+'>\nChoose one technique to commit your turn.');
  }
- return reply('⚔️ *BATTLE COMMANDS*\n'+prefix+'battle fight - view available moves\n'+prefix+'battle item - view usable items\n'+prefix+'flee - leave the battle\n'+prefix+'battle switch 2 - replace a fainted dragon in PvP');
+ return reply('⚔️ *BATTLE COMMANDS*\n'+prefix+'battle fight - view available moves\n'+prefix+'battle item - view usable items\n'+prefix+'flee - leave the battle\n'+(pvp?prefix+'battle switch 2 - replace a fainted dragon in PvP\n':'')+prefix+'swap 2 - switch/rearrange party dragon');
 }};
