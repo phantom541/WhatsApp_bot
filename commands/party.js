@@ -26,31 +26,31 @@ function dragonDetails(d,index,prefix,allMoves=false){
  const hp=Number(d.hp)||0,atk=Number(d.attack)||0,def=Number(d.defense)||0,spd=Number(d.speed)||0;
  const bar=hpBar(d);
  return [
-  '╔══════ ⟡ '+(colossus?'UNIQUE MONSTER':'HUNTER STATUS')+' ⟡ ══════╗',
+  '✧ ═══ ◈ '+(colossus?'𝐂𝐎𝐋𝐎𝐒𝐒𝐔𝐒 𝐃𝐎𝐒𝐒𝐈𝐄𝐑':'𝐃𝐑𝐀𝐆𝐎𝐍 𝐒𝐎𝐔𝐋 𝐒𝐂𝐀𝐍')+' ◈ ═══ ✧',
   title,
-  '╚══════════════════════════════╝',
+  '          🜂 𝐀𝐒𝐓𝐑𝐀𝐋 𝐄𝐍𝐓𝐈𝐓𝐘 𝐋𝐈𝐍𝐊',
   '',
-  '◈ *IDENTIFICATION*',
+  '🌌 𝐈𝐃𝐄𝐍𝐓𝐈𝐅𝐈𝐂𝐀𝐓𝐈𝐎𝐍  /  𝐒𝐂𝐀𝐍',
   '『 '+safe(d.species)+' 』',
   'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.combatType||d.dragonClass|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
   'THREAT  ▸ '+(colossus?'UNIQUE • LV.100':'LV.'+(Number(d.level)||1)),
   'EXPERIENCE  ▸ '+(Number(d.xp)||0).toLocaleString('en-US')+' XP',
   '',
-  '◈ *VITALS / COMBAT DATA*',
+  '❤️ 𝐕𝐈𝐓𝐀𝐋𝐒  /  𝐂𝐎𝐌𝐁𝐀𝐓 𝐃𝐀𝐓𝐀',
   '❤️ HP  '+hp.toLocaleString('en-US')+' / '+maxHp.toLocaleString('en-US'),
   bar+'  '+hpState(d).toUpperCase(),
   '⚔️ ATK  '+atk.toLocaleString('en-US')+'   🛡️ DEF  '+def.toLocaleString('en-US'),
   '⚡ SPD  '+spd.toLocaleString('en-US'),
   'CONDITION  ▸ '+hpState(d).toUpperCase(),
   '',
-  '◈ *EQUIPPED SKILLS*',
+  '⚔️ 𝐄𝐐𝐔𝐈𝐏𝐏𝐄𝐃 𝐓𝐄𝐂𝐇𝐍𝐈𝐐𝐔𝐄𝐒',
   ...d.moves.slice(0,(colossus?6:4)).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+'  '+safe(m.name)),
   allMoves?'\n◈ *SKILL ARCHIVE / SIX TECHNIQUES*\n'+moves.slice(0,colossus?6:16).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
   '',
-  '━━━━━━━━━━━━━━━━━━━━━━━━━━',
-  '⌬ FORMATION LINK  ▸ '+prefix+'party',
-  '⌬ SKILL DETAILS  ▸ '+prefix+'party '+(index+1)+' --moves',
-  '_The System has recorded this entity._'
+  '━━━━━━━━━━ ✦ ━━━━━━━━━━',
+  '🐉 FORMATION LINK  /  '+prefix+'party',
+  '🔮 SKILL ARCHIVE  /  '+prefix+'party '+(index+1)+' --moves',
+  '_Astral scan complete. Soul-link stable._'
  ].join('\n');
 }
 
@@ -84,16 +84,16 @@ export default {
   while(rows.length<6)rows.push('╭─ POSITION '+String(rows.length+1).padStart(2,'0')+' ───────────\n│ VACANT\n╰────────────────────────');
   const count=p.party.filter(id=>p.dragons.some(d=>d.id===id)).length;
   return reply([
-   '╔══════ 🐉 RIDER FORMATION ══════╗',
+   '✧ ═══ ◈ 𝐑𝐈𝐃𝐄𝐑 𝐅𝐎𝐑𝐌𝐀𝐓𝐈𝐎𝐍 ◈ ═══ ✧',
    'RIDER  /  '+safe(p.whatsappName||p.username||sender.split('@')[0]),
-   'ROSTER  /  '+count+' OF 6 POSITIONS FILLED',
-   'FIELD LEAD  /  '+(lead?safe(lead.species):'NONE AVAILABLE'),
-   '╚═══════════════════════════════╝',
+   '🧬 ROSTER  /  '+count+' OF 6 LINKS ACTIVE',
+   '⚡ FIELD LEAD  /  '+(lead?safe(lead.species):'NONE AVAILABLE'),
+   '━━━━━━━━━━ ✦ ━━━━━━━━━━',
    ...rows,
-   '┌─ FIELD MANUAL ────────────────',
+   '🔮 𝐅𝐎𝐑𝐌𝐀𝐓𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
    'Inspect: '+prefix+'party <1-6>',
    'Techniques: '+prefix+'party <1-6> --moves',
-   '└───────────────────────────────'
+   '⌬ END OF FORMATION SIGNAL ⌬'
   ].join('\n\n'));
  }
 };
