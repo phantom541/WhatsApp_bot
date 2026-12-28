@@ -7,8 +7,9 @@ import {logStaff,staffState} from '../lib/admin.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
 import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/spawn-fee.js';
 export default {name:'staffspawn',description:'Create a named wild encounter',async execute({sender,phone,reply,args,prefix,message}){
- const info=dragonSpeciesInfo(args.join(' '));
- if(!info)return reply('Usage: '+prefix+'staffspawn dragon-name');
+ const requested=args.join(' ').trim();
+ const info=dragonSpeciesInfo(requested);
+ if(!info)return reply('Unknown dragon: '+(requested||'(missing name)')+'. Use the exact species name, for example *Night Fury*, *Gronckle*, or *Skrill*.\nUsage: '+prefix+'staffspawn dragon-name');
  const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===info.dragonClass||d.label.toLowerCase()===String(info.dragonClass).toLowerCase());
  const found={species:info.species,dragonClass:classEntry?.[1]||{label:info.dragonClass||'Unknown',emoji:'🐉'}};
  const group=groupId(message?.key?.remoteJid);
