@@ -1,6 +1,6 @@
 import {readDatabase} from '../lib/database.js';
 import {riderRank} from '../lib/rider-progression.js';
-const safe=s=>String(s||'Rider').replace(/[\\r\\n*_~`]/g,'').slice(0,45);
+const safe=s=>String(s||'Rider').replace(/[\u0000-\u001F*_~`]/g,'').slice(0,45);
 export default {
  name:'leaderboard',
  aliases:['lb'],
