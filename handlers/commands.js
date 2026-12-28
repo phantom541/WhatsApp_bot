@@ -97,7 +97,12 @@ const SHORTCUTS={
  group:'gp',join:'jn',leave:'lv',colossus:'co',pvp:'pv',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',replacemove:'rm',removeMove:'delm',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',spawn:'sn',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',unban:'ub',botmode:'bm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er'
 };
 const commands=new Map();
-for(const c of commandList){commands.set(c.name,c);for(const alias of c.aliases||[])commands.set(alias,c);const shortcut=SHORTCUTS[c.name];if(shortcut&&!commands.has(shortcut))commands.set(shortcut,c);}
+for(const c of commandList){
+ commands.set(c.name,c);
+ for(const alias of c.aliases||[])commands.set(alias,c);
+ const shortcut=SHORTCUTS[c.name];
+ if(shortcut&&!commands.has(shortcut))commands.set(shortcut,c);
+}
 
 const moveLearnTimers=new Map();
 async function notifyMoveLearning(sock,jid,message,sender){
