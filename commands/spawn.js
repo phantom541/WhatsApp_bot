@@ -25,7 +25,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   }
   if(group&&(world(db).spawns[group]||world(db).battles[group]))return {error:'This group already has a spawn or battle.'};
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish your current encounter first.'};
-  if(!p.dragons?.some(d=>p.party?.includes(d.id)&&d.hp>0))return {error:'No healthy dragon.'};
+  if(!isStaff&&!p.dragons?.some(d=>p.party?.includes(d.id)&&d.hp>0))return {error:'No healthy dragon.'};
   const funds=checkDragonSpawnFunds(p);if(funds.error)return funds;
   const regions=Object.keys(REGIONS);
   const region=p.region&&REGIONS[p.region]?p.region:regions[randomInt(regions.length)];
