@@ -1,11 +1,13 @@
 import { sendStarterImage } from '../lib/starter-images.js';
-import { updateDatabase } from '../lib/database.js';
+import { updateDatabase, readDatabase } from '../lib/database.js';
 import { addDragon } from '../lib/collection.js';
 import { createStarter, findStarterSpecies, describeDragon, normalizeDragonName } from '../lib/dragons.js';
 import { hasStarter } from '../lib/eligibility.js';
 export default {
   name: 'starterdrgon', description: 'Confirm a previewed starter: --dragon-name-choose',
   async execute({ sender, reply, prefix, args, sock, message }) {
+    const existing=(await readDatabase()).players?.[sender];
+    if(existing&&(existing.starterClaimed===true||hasStarter(existing)))return reply('🔒 You have already claimed your starter dragon. Starter selection is permanently closed for your account, regardless of rank.');
     const raw = args.join(' ').trim();
     if (!raw.startsWith('--') || !/-choose$/i.test(raw)) return reply('Usage: *' + prefix + 'starterdrgon --skrill-choose*. First preview with *' + prefix + 'starthunt --skrill*.');
     const name = raw.slice(2).replace(/-choose$/i, '');
