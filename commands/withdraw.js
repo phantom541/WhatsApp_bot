@@ -1,5 +1,5 @@
 import {updateDatabase} from '../lib/database.js';
-export default {name:'withdraw',description:'Move gold from your bank into your pouch',async execute({sender,reply,args,prefix}){
+export default {name:'withdraw',description:'Move Berries from your bank into your pouch',async execute({sender,reply,args,prefix}){
  const amount=Number(args[0]);
  if(!Number.isSafeInteger(amount)||amount<=0)return reply('Usage: '+prefix+'withdraw <positive whole amount>.');
  const r=await updateDatabase(db=>{
@@ -9,5 +9,5 @@ export default {name:'withdraw',description:'Move gold from your bank into your 
   p.bank=bank-amount;p.coins=pouch+amount;
   return {pouch:p.coins,bank:p.bank};
  });
- return reply(r.error||'🏦 Withdrew '+amount.toLocaleString('en-US')+' gold.\nPouch: '+r.pouch.toLocaleString('en-US')+'\nBank: '+r.bank.toLocaleString('en-US'));
+ return reply(r.error||'🏦 Withdrew '+amount.toLocaleString('en-US')+' Berries.\nPouch: '+r.pouch.toLocaleString('en-US')+'\nBank: '+r.bank.toLocaleString('en-US'));
 }};
