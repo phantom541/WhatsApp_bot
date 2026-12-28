@@ -1,4 +1,5 @@
 import group from '../commands/group.js';
+import restart from '../commands/restart.js';
 import join from '../commands/join.js';
 import leave from '../commands/leave.js';
 import colossus from '../commands/colossus.js';
@@ -92,8 +93,8 @@ import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
 
-const commandList=[group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
-const SHORTCUTS={
+const commandList=[restart,group,join,leave,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,spawn,daily,staff,quests,claimquest,ban,unban,botmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
+const SHORTCUTS={ restart:'re',
  group:'gp',join:'jn',leave:'lv',colossus:'co',pvp:'pv',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',replacemove:'rm',removeMove:'delm',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',spawn:'sn',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',unban:'ub',botmode:'bm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er'
 };
 const commands=new Map();
@@ -177,7 +178,7 @@ export async function handleMessage(sock,message){
   await updateDatabase(data=>expireBans(data));
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
-  const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator'];
+  const rescue=['botmode','staff','ban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator','restart'];
   if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
   const staffSpawnBypass=command?.name==='spawn'&&roleRank(role)>=1;
   if(!staffSpawnBypass&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
