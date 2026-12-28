@@ -42,7 +42,7 @@ Combat, capture, item use, PvP, and economy are implemented in code; balance and
 - `!moves 1` shows the first dragon's moves and available replacements.
 - `!remove --Dragon Breath` replaces the named equipped move when a dragon is waiting to learn a newly unlocked move. The choice expires after 60 seconds.
 
-XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has sixteen possible moves, four equipped at a time, and cannot relearn a discarded move. At levels 10, 20, 30, and so on through 100, COCO offers the next available move. The player has 60 seconds to choose an equipped move to replace with `!remove --Move Name`. Level cap is 100. Each Colossus has exactly four selectable moves. Starter dragons remain non-tradable. Combat and capture mechanics require live testing and balancing.
+XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has sixteen possible moves, four equipped at a time, and cannot relearn a discarded move. At levels 10, 20, 30, and so on through 100, COCO offers the next available move. The player has 60 seconds to choose an equipped move to replace with `!remove --Move Name`. Level cap is 100. Each Colossus has exactly six selectable moves, each with very high power (220–500) and distinct accuracy values. Starter dragons remain non-tradable. Combat and capture mechanics require live testing and balancing.
 
 ## Capture equipment
 - `!mart 3` shows seven capture supplies.
