@@ -6,7 +6,7 @@ const CATEGORIES=[
  ...MART_PAGES,
  {title:'Charms',items:Object.values(CHARMS)}
 ];
-const clean=value=>String(value??'').replace(/[\\r\\n*_~`]/g,'').trim().slice(0,48);
+const clean=value=>String(value??'').replace(/[\\r\n*_~`]/g,'').trim().slice(0,48);
 const slug=value=>String(value??'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 
 export default {
@@ -25,14 +25,14 @@ export default {
    })).filter(item=>item.count>0)
   }));
   const available=owned.filter(category=>category.entries.length);
-  if(!available.length)return reply('🎒 *BAG*\\nYour bag is empty.\\n\\nBrowse '+prefix+'mart 1 to find supplies.');
+  if(!available.length)return reply('🎒 *BAG*\nYour bag is empty.\n\nBrowse '+prefix+'mart 1 to find supplies.');
   const requested=slug(args[0]);
   let categoryIndex=0;
   if(requested){
    const found=owned.findIndex(category=>slug(category.title)===requested||category.entries.some(item=>slug(item.name)===requested));
    if(found>=0)categoryIndex=found;
    else if(/^\\d+$/.test(String(args[0])))categoryIndex=Math.max(0,Math.min(owned.length-1,Number(args[0])-1));
-   else return reply('Category not found.\\n'+owned.map((category,i)=>(i+1)+'. '+category.title).join('\\n')+'\\n\\nUse '+prefix+'bag <category>.');
+   else return reply('Category not found.\n'+owned.map((category,i)=>(i+1)+'. '+category.title).join('\n')+'\n\nUse '+prefix+'bag <category>.');
   }else{
    categoryIndex=owned.findIndex(category=>category.entries.length);
   }
@@ -47,7 +47,7 @@ export default {
    '*#'+(start+index+1)+'*',
    '🎈 *Item:* '+clean(item.name)+' (x'+item.count+')',
    '🧧 *Description:* '+clean(item.description)
-  ].join('\\n'));
+  ].join('\n'));
   const tag=clean(p.playerId||'Unassigned');
   const username=clean(p.username||p.whatsappName||p.displayName||sender.split('@')[0]);
   return reply([
@@ -65,6 +65,6 @@ export default {
    '',
    'Use '+prefix+'bag <category> [page] to browse another category/page.',
    'Categories: '+owned.map(x=>x.title).join(' • ')
-  ].join('\\n'));
+  ].join('\n'));
  }
 };
