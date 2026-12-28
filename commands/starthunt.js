@@ -60,7 +60,7 @@ export default {
           '\n   Preview: *' + prefix + 'starthunt --' + species.toLowerCase().replace(/\\s+/g, '-') + '*'
         ),
         '',
-        '📜 Preview a dragon with *' + prefix + 'starthunt --dragon-name*, then claim it with *' + prefix + 'starterdrgon --dragon-name-choose*.',
+        '📜 Preview a dragon with *' + prefix + 'starthunt --dragon-name*, then claim it with *' + prefix + 'starterdragon --dragon-name-choose*.',
         '⚠️ Starters begin at Level 5 and cannot be traded.'
       ].join('\n'));
     }
@@ -98,7 +98,7 @@ export default {
         '🔒 Your gifted starter is non-tradable. Wild dragons of the same species can still be caught and traded.',
         '',
         '✅ *CLAIM THIS DRAGON*',
-        '*' + prefix + 'starterdrgon --' + slug + '-choose*',
+        '*' + prefix + 'starterdragon --' + slug + '-choose*',
         '',
         '↩️ Browse starter classes: *' + prefix + 'starthunt*'
       ].join('\n');
