@@ -2,6 +2,7 @@ import { STARTER_GUIDE } from '../lib/starter-guide.js';
 import { sendStarterImage } from '../lib/starter-images.js';
 import { updateDatabase } from '../lib/database.js';
 import { hasStarter } from '../lib/eligibility.js';
+import { readDatabase } from '../lib/database.js';
 import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon, normalizeDragonName } from '../lib/dragons.js';
 
 const CLASS_TRAITS = {
@@ -24,6 +25,8 @@ const classKeyFor = input => {
 export default {
   name: 'starthunt', description: 'Choose a starter class, browse its dragons, or preview a dragon with --name',
   async execute({ sender, reply, prefix, args, sock, message }) {
+    const existing = (await readDatabase()).players?.[sender];
+    if (existing && (existing.starterClaimed === true || hasStarter(existing))) return reply('🔒 You have already claimed your starter dragon. Starter selection is permanently closed for your account, regardless of rank.');
     const requested = args.join(' ').trim().replace(/^--/, '');
     const classKey = requested ? classKeyFor(requested) : null;
     const preview = requested ? findStarterSpecies(requested) : null;
@@ -35,13 +38,13 @@ export default {
     const result = await updateDatabase(db => {
       const player = db.players[sender];
       if (!player) return 'register';
-      if (hasStarter(player)) return 'owned';
+      if (player.starterClaimed === true || hasStarter(player)) return 'owned';
       player.starterSelectionActive = true;
       player.pendingStarter = starterPreview?.species || null;
       return 'ready';
     });
     if (result === 'register') return reply('Register first with *' + prefix + 'register*, then use *' + prefix + 'starthunt*.');
-    if (result === 'owned') return reply('🐉 You already have a starter dragon. Use *' + prefix + 'dragons* to view it.');
+    if (result === 'owned') return reply('🔒 Starter selection is permanently closed because you have already claimed your starter dragon.');
 
     if (classKey) {
       const dragonClass = DRAGON_CLASSES[classKey];
