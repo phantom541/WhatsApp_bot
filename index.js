@@ -193,35 +193,18 @@ async function start() {
   });
 
   const messageQueues = new Map();
-  const messageWaiters = [];
-  const MAX_CONCURRENT_MESSAGES = 30;
-  let activeMessages = 0;
-
-  async function acquireMessageSlot() {
-    if (activeMessages >= MAX_CONCURRENT_MESSAGES) {
-      await new Promise(resolve => messageWaiters.push(resolve));
-    }
-    activeMessages++;
-  }
-
-  function releaseMessageSlot() {
-    activeMessages--;
-    const next = messageWaiters.shift();
-    if (next) next();
-  }
 
   function enqueueMessage(message) {
     if (!message.message || message.key.fromMe) return;
 
-    // Keep each player's commands in order, while allowing different players
-    // to be processed concurrently.
+    // Preserve order for each player, while allowing every distinct player's
+    // message queue to run independently without a global concurrency cap.
     const senderKey = message.key.participant || message.key.remoteJid || message.key.id;
     const previous = messageQueues.get(senderKey) || Promise.resolve();
 
     const task = previous.catch(() => {}).then(async () => {
-      await acquireMessageSlot();
+      if (closed || currentSocket !== sock) return;
       try {
-        if (closed || currentSocket !== sock) return;
         const content = message.message.ephemeralMessage?.message || message.message;
         const body = content?.conversation || content?.extendedTextMessage?.text || '';
         console.log('[message received]', {
@@ -233,8 +216,6 @@ async function start() {
         console.log('[message processed]');
       } catch (error) {
         console.error('Message handler failed:', error);
-      } finally {
-        releaseMessageSlot();
       }
     });
 
