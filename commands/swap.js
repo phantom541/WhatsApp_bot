@@ -21,6 +21,17 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
  if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <position 1-6> <position 1-6> to rearrange your party. During battle, '+prefix+'swap <position> switches your active dragon.');
  const r=await updateDatabase(db=>{
   const p=db.players[sender],group=groupId(message.key.remoteJid);if(!p)return {error:'Register first.'};if(group&&world(db).battles[group]?.player!==sender&&world(db).battles[group])return {error:'Another player is battling.'};
+  const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
+  if(pvpBattle){
+   if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active dragon faints.'};
+   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
+   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon. Choose another slot.'};
+   p.activeDragonId=id;
+   delete pvpBattle.pendingSwitch;
+   pvpBattle.turn=sender===pvpBattle.player?pvpBattle.opponent:pvpBattle.player;
+   pvpBattle.lastActionAt=Date.now();
+   return {pvp:true,species:d.species,next:pvpBattle.turn};
+  }
   if(!p.activeEncounter)return {error:'No active battle. Use '+prefix+'swap 1 2 to rearrange party positions.'};
   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon.'};
@@ -29,5 +40,6 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
   const enemy=enemyTurn(p,p.activeEncounter);if(enemy.lost&&group)endBattle(db,group);return {species:d.species,enemy};
  });
  if(r.error)return reply(r.error);
+ if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
  return reply('🔄 Swapped to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':'Enemy dealt '+r.enemy.damage+' damage.'));
 }};
