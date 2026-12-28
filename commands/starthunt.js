@@ -1,29 +1,61 @@
-import { STARTER_GUIDE, STARTER_ORDER } from '../lib/starter-guide.js';
+import { STARTER_GUIDE } from '../lib/starter-guide.js';
 import { sendStarterImage } from '../lib/starter-images.js';
 import { updateDatabase } from '../lib/database.js';
 import { hasStarter } from '../lib/eligibility.js';
-import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon } from '../lib/dragons.js';
+import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon, normalizeDragonName } from '../lib/dragons.js';
+
+const classKeyFor = input => {
+  const normalized = normalizeDragonName(input);
+  return Object.entries(DRAGON_CLASSES).find(([key, value]) =>
+    normalizeDragonName(key) === normalized || normalizeDragonName(value.label) === normalized
+  )?.[0] || null;
+};
+
 export default {
-  name: 'starthunt', description: 'Explore starter classes or preview a dragon with --name',
+  name: 'starthunt', description: 'Choose a starter class, browse its dragons, or preview a dragon with --name',
   async execute({ sender, reply, prefix, args, sock, message }) {
-    const requested = args.join(' ').trim();
+    const requested = args.join(' ').trim().replace(/^--/, '');
+    const classKey = requested ? classKeyFor(requested) : null;
     const preview = requested ? findStarterSpecies(requested) : null;
     const starterPreview = preview && STARTER_GUIDE[preview.species] ? preview : null;
-    if (requested && !starterPreview) return reply('Unknown dragon. Use *' + prefix + 'starthunt* to see all available species. Example: *' + prefix + 'starthunt --skrill*.');
+    if (requested && !classKey && !starterPreview) {
+      return reply('Unknown starter dragon or class. Use *' + prefix + 'starthunt* to view classes, or choose a dragon with *' + prefix + 'starthunt --night-terror*.');
+    }
+
     const result = await updateDatabase(db => {
       const player = db.players[sender];
       if (!player) return 'register';
       if (hasStarter(player) || player.starterClaimed) return 'owned';
       player.starterSelectionActive = true;
-      player.pendingStarter = preview?.species || null;
+      player.pendingStarter = starterPreview?.species || null;
       return 'ready';
     });
     if (result === 'register') return reply('Register first with *' + prefix + 'register*, then use *' + prefix + 'starthunt*.');
     if (result === 'owned') return reply('🐉 You already have a starter dragon. Use *' + prefix + 'dragons* to view it.');
+
+    if (classKey) {
+      const dragonClass = DRAGON_CLASSES[classKey];
+      const speciesList = STARTER_ROSTER[classKey] || [];
+      return reply([
+        '🐉 *COCO | ' + dragonClass.label.toUpperCase() + ' CLASS STARTERS*',
+        '━━━━━━━━━━━━━━━━━━━━',
+        dragonClass.emoji + ' *' + dragonClass.label + ' Class*',
+        '*Specialty:* ' + dragonClass.specialty,
+        '',
+        ...speciesList.map((species, index) =>
+          (index + 1) + '. *' + species + '*\n   ' + (STARTER_GUIDE[species]?.summary || 'A weak beginner dragon.') +
+          '\n   🔎 *' + prefix + 'starthunt --' + species.toLowerCase().replace(/\\s+/g, '-') + '*'
+        ),
+        '',
+        '📜 Preview a dragon with *' + prefix + 'starthunt --dragon-name*, then claim it with *' + prefix + 'starterdrgon --dragon-name-choose*.',
+        '⚠️ Starters begin at Level 5 and cannot be traded.'
+      ].join('\\n'));
+    }
+
     if (starterPreview) {
       const dragon = createStarter(starterPreview.species);
       const info = STARTER_GUIDE[starterPreview.species];
-      const slug = starterPreview.species.toLowerCase().replace(/\s+/g, '-');
+      const slug = starterPreview.species.toLowerCase().replace(/\\s+/g, '-');
       const caption = [
         '🐉 *COCO | STARTER DRAGON ENCYCLOPEDIA*',
         '━━━━━━━━━━━━━━━━━━━━',
@@ -55,31 +87,24 @@ export default {
         '✅ *CLAIM THIS DRAGON*',
         '*' + prefix + 'starterdrgon --' + slug + '-choose*',
         '',
-        '↩️ View all 28 starters: *' + prefix + 'starthunt*'
-      ].join('\n');
+        '↩️ Browse starter classes: *' + prefix + 'starthunt*'
+      ].join('\\n');
       return sendStarterImage(sock, message, starterPreview.species, caption, reply);
     }
-    const lineup=Object.entries(STARTER_ROSTER).flatMap(([key,speciesList])=>{
-      const dragonClass=DRAGON_CLASSES[key];
-      return [dragonClass.emoji+' *'+dragonClass.label.toUpperCase()+' CLASS*',...speciesList.map((species,index)=>{
-        const info=STARTER_GUIDE[species],slug=species.toLowerCase().replace(/\s+/g,'-');
-        return (index+1)+'. *'+species+'*\n   '+info.summary+'\n   🔎 *'+prefix+'starthunt --'+slug+'*';
-      }), ''];
-    });
-    return reply([
-      '🐉 *COCO | THE 28 WEAK STARTERS*',
-      '━━━━━━━━━━━━━━━━━━━━',
-      'Choose one of 28 very weak beginner dragons. COCO keeps the seven dragon classes; there are no regions.',
-      '',
-      ...lineup,
-      '━━━━━━━━━━━━━━━━━━━━',
-      '📜 *HOW TO CHOOSE*',
-      '1️⃣ Preview a dragon using *'+prefix+'starthunt --dragon-name*.',
-      '2️⃣ Inspect its image, details, and Level 5 starter stats.',
-      '3️⃣ Claim it with *'+prefix+'starterdrgon --dragon-name-choose*.',
-      '',
-      '⚠️ Only one gifted starter per rider. Starters begin at Level 5 and cannot be traded.'
-    ].join('\n'));
 
+    const classMenu = Object.entries(DRAGON_CLASSES).map(([key, dragonClass], index) =>
+      (index + 1) + '. ' + dragonClass.emoji + ' *' + dragonClass.label + ' Class* — ' +
+      STARTER_ROSTER[key].length + ' starter dragons\\n   Choose: *' + prefix + 'starthunt --' + key + '*'
+    );
+    return reply([
+      '🐉 *COCO | STARTER CLASSES*',
+      '━━━━━━━━━━━━━━━━━━━━',
+      'Choose a class to browse its beginner dragons. There are seven classes and no regions.',
+      '',
+      ...classMenu,
+      '',
+      '━━━━━━━━━━━━━━━━━━━━',
+      '⚠️ Only one gifted starter per rider. Starters begin at Level 5 and cannot be traded.'
+    ].join('\\n'));
   }
 };
