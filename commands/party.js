@@ -2,7 +2,7 @@ import {readDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
 import {ensureMoves,speciesMoves} from '../lib/moves.js';
 
-const safe=value=>String(value??'').replace(/[\\r\\n*_~`]/g,'').slice(0,80);
+const safe=value=>String(value??'').replace(/[\u0000-\u001F*_~`]/g,'').slice(0,80);
 const hpState=d=>{
  const hp=Number(d.hp??0),max=Math.max(1,Number(d.maxHp??hp??1));
  if(hp<=0)return 'Fainted';
