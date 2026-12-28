@@ -29,20 +29,20 @@ export default {
  async execute({phone,reply,args,prefix}){
   const target=phoneDigits(args[0]||'');
   if(target.length<8||target.length>15)return reply(
-   '♻️ *PLAYER RESET*\\n'+
-   prefix+'resetplayer NUMBER all\\n'+
-   prefix+'resetplayer NUMBER <section>\\n'+
-   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\\n'+
-   'Example: '+prefix+'resetplayer 267XXXXXXXX dragons\\n'+
+   '♻️ *PLAYER RESET*\n'+
+   prefix+'resetplayer NUMBER all\n'+
+   prefix+'resetplayer NUMBER <section>\n'+
+   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\n'+
+   'Example: '+prefix+'resetplayer 267XXXXXXXX dragons\n'+
    'Owner or Creator only. Use all for a complete fresh account reset.'
   );
   const action=(args[1]||'help').toLowerCase();
   if(action==='help'||!action)return reply(
-   '♻️ *PLAYER RESET OPTIONS*\\n'+
-   prefix+'resetplayer NUMBER all\\n'+
-   prefix+'resetplayer NUMBER <section>\\n'+
-   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\\n'+
-   'Example: '+prefix+'resetplayer 267XXXXXXXX pouch\\n'+
+   '♻️ *PLAYER RESET OPTIONS*\n'+
+   prefix+'resetplayer NUMBER all\n'+
+   prefix+'resetplayer NUMBER <section>\n'+
+   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\n'+
+   'Example: '+prefix+'resetplayer 267XXXXXXXX pouch\n'+
    'Owner or Creator only. WhatsApp identity and staff roles are preserved.'
   );
   const result=await updateDatabase(db=>{
@@ -53,7 +53,7 @@ export default {
     const fresh={...FRESH,whatsappName:p.whatsappName||'Player',phoneNumber:p.phoneNumber||null,playerId:p.playerId,createdAt:p.createdAt||new Date().toISOString()};
     db.players[found.jid]=fresh;
     logStaff(db,phone,'resetplayer-all',target);
-    return '♻️ *FULL PLAYER RESET COMPLETE*\\nPlayer restored to fresh registration with 100 Berries. Game progress cleared. Identity and staff role preserved.';
+    return '♻️ *FULL PLAYER RESET COMPLETE*\nPlayer restored to fresh registration with 100 Berries. Game progress cleared. Identity and staff role preserved.';
    }
    const reset=SECTIONS[action];
    if(!reset)return 'Unknown section. Use '+prefix+'resetplayer NUMBER help.';
