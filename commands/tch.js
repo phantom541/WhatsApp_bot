@@ -2,7 +2,7 @@ import {readDatabase,updateDatabase} from '../lib/database.js';
 import {groupId,world} from '../lib/world-events.js';
 import {randomInt} from 'node:crypto';
 
-const clean=s=>String(s||'').replace(/[\\r\\n*_~`]/g,'').slice(0,60);
+const clean=s=>String(s||'').replace(/[\\r\n*_~`]/g,'').slice(0,60);
 const tag=(jid,name)=>'@'+clean(name||jid?.split('@')[0]||'player');
 
 export default {name:'tch',description:'Tournament challenge: send, accept, reject or cancel',async execute({sender,reply,args,prefix,message}){
@@ -29,7 +29,7 @@ export default {name:'tch',description:'Tournament challenge: send, accept, reje
   const fourName=result.four===result.from?result.fromName:result.toName;
   const three=result.four===result.from?result.to:result.from;
   const threeName=three===result.from?result.fromName:result.toName;
-  return reply('🎲 *TOURNAMENT DRAW RESULTS!* 🎲\\n\\n🥇 First turn: '+tag(result.first,firstName)+'\\n🔁 Switch draw: '+tag(result.four,fourName)+' gets 4 switches, '+tag(three,threeName)+' gets 3.\\n\\n⚔️ The match may begin. '+tag(result.first,firstName)+' starts!');
+  return reply('🎲 *TOURNAMENT DRAW RESULTS!* 🎲\n\n🥇 First turn: '+tag(result.first,firstName)+'\n🔁 Switch draw: '+tag(result.four,fourName)+' gets 4 switches, '+tag(three,threeName)+' gets 3.\n\n⚔️ The match may begin. '+tag(result.first,firstName)+' starts!');
  }
  if(action==='--reject'||action==='reject'){
   const r=await updateDatabase(data=>{const i=data.tournamentChallenges?.[group];if(!i||i.expiresAt<=Date.now()){if(i)delete data.tournamentChallenges[group];return {error:'No active tournament challenge.'}}if(i.to!==sender)return {error:'Only the challenged player may reject.'};delete data.tournamentChallenges[group];return {ok:true,from:i.from,fromName:i.fromName}});
@@ -54,5 +54,5 @@ export default {name:'tch',description:'Tournament challenge: send, accept, reje
  });
  if(result.error)return reply(result.error);
  const opponent=tag(result.to,result.toName),challenger=tag(sender,p.whatsappName||p.username);
- return reply('🏆 *Tournament Challenge!* 🏆\\n\\n⚔️ '+challenger+' has challenged '+opponent+' to a tournament match!\\n🎲 _Lucky draw will decide turn order & switches (4 vs 3) on accept._\\n\\n👉 '+opponent+' use *'+prefix+'tch --accept* or *'+prefix+'tch --reject*.\\n_[Cancel with '+prefix+'tch --cancel]_');
+ return reply('🏆 *Tournament Challenge!* 🏆\n\n⚔️ '+challenger+' has challenged '+opponent+' to a tournament match!\n🎲 _Lucky draw will decide turn order & switches (4 vs 3) on accept._\n\n👉 '+opponent+' use *'+prefix+'tch --accept* or *'+prefix+'tch --reject*.\n_[Cancel with '+prefix+'tch --cancel]_');
 }};
