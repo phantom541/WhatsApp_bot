@@ -21,7 +21,7 @@ async function artworkFor(species,bestiaryId){
 }
 
 async function renderCard(dragon,meta,owned){
- const moves=(Array.isArray(dragon.moves)&&dragon.moves.length?dragon.moves:speciesMoves(dragon)).slice(0,6);
+ const moves=(Array.isArray(dragon.moves)&&dragon.moves.length?dragon.moves:speciesMoves(dragon)).slice(0,4);
  let art=null;
  try{art=await artworkFor(dragon.species,meta.bestiaryId);if(art)art=await sharp(art).png().toBuffer();}catch(error){console.error('Dragon card artwork read failed:',error?.message||error);art=null;}
  const artMarkup=art?'<image href="data:image/png;base64,'+art.toString('base64')+'" x="58" y="250" width="500" height="650" preserveAspectRatio="xMidYMid meet"/>':'<text x="308" y="560" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" fill="#c4b5fd">ARTWORK NOT UPLOADED</text>';
