@@ -192,43 +192,32 @@ async function start() {
     }
   });
 
-  const messageQueues = new Map();
-
-  function enqueueMessage(message) {
+  async function processMessage(message) {
     if (!message.message || message.key.fromMe) return;
+    if (closed || currentSocket !== sock) return;
 
-    // Preserve order for each player, while allowing every distinct player's
-    // message queue to run independently without a global concurrency cap.
-    const senderKey = message.key.participant || message.key.remoteJid || message.key.id;
-    const previous = messageQueues.get(senderKey) || Promise.resolve();
-
-    const task = previous.catch(() => {}).then(async () => {
-      if (closed || currentSocket !== sock) return;
-      try {
-        const content = message.message.ephemeralMessage?.message || message.message;
-        const body = content?.conversation || content?.extendedTextMessage?.text || '';
-        console.log('[message received]', {
-          chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct',
-          text: body.slice(0, 80),
-          commandPrefixMatch: body.startsWith(config.prefix)
-        });
-        await handleMessage(sock, message);
-        console.log('[message processed]');
-      } catch (error) {
-        console.error('Message handler failed:', error);
-      }
-    });
-
-    messageQueues.set(senderKey, task);
-    void task.finally(() => {
-      if (messageQueues.get(senderKey) === task) messageQueues.delete(senderKey);
-    });
+    try {
+      const content = message.message.ephemeralMessage?.message || message.message;
+      const body = content?.conversation || content?.extendedTextMessage?.text || '';
+      console.log('[message received]', {
+        chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct',
+        text: body.slice(0, 80),
+        commandPrefixMatch: body.startsWith(config.prefix)
+      });
+      await handleMessage(sock, message);
+      console.log('[message processed]');
+    } catch (error) {
+      console.error('Message handler failed:', error);
+    }
   }
 
+  // Process every incoming message immediately, with no global or per-player queue.
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (closed || currentSocket !== sock) return;
     console.log('[messages.upsert]', { type, count: messages?.length ?? 0 });
-    for (const message of messages || []) enqueueMessage(message);
+    for (const message of messages || []) {
+      void processMessage(message);
+    }
   });
 }
 
