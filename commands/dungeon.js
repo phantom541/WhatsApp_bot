@@ -27,23 +27,23 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  const action=(args[0]||'').toLowerCase(),group=groupId(message.key.remoteJid);
  if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*200:0;p.coins=(p.coins||0)+reward;p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
  if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return reply([
- '╔══════ ⟡ DUNGEON GATE ⟡ ══════╗',
+ '✧ ═══ ◈ 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐁𝐑𝐄𝐀𝐂𝐇 ◈ ═══ ✧',
  '🔷 *'+DUNGEONS[key].name.toUpperCase()+'*',
  '╚══════════════════════════════╝',
  '',
- '┌─ *HUNTER SYSTEM: ENTRY* ──────┐',
+ '🌀 *GATE LINK ESTABLISHED*',
  '│ 🚪 Status: *ENTRY CONFIRMED*',
  '│ 📍 Depth: *FLOOR 01 / 10*',
  '│ ⚠️ Threat: *UNKNOWN*',
  '│ 🎯 Mission: Clear all 10 floors',
  '│ 💠 Gate Core: *UNDETECTED*',
- '└───────────────────────────────┘',
+ '⌬ ENTRY PROTOCOL COMPLETE',
  '',
  '🔮 _'+DUNGEONS[key].scry+'_',
  '',
  '_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
  '',
- '⚔️ *READY TO PROCEED?*',
+ '⚔️ *MISSION LINK ACTIVE*',
  '➤ *'+prefix+'dungeon next*'
 ].join('\n'));}
  if(action==='next'||action==='fight'){
