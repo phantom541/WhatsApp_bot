@@ -44,5 +44,5 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- return reply('🐉 *A wild '+e.species+' appeared!*\\nUse *'+prefix+'catch* to catch this dragon.');
+ return reply('🐉 *A wild '+e.species+' appeared!*\nUse *'+prefix+'catch* to catch this dragon.');
 }};
