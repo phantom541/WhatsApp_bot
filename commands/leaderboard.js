@@ -5,6 +5,7 @@ const safe = s => String(s || 'Rider').replace(/[\r\n*_`~]/g, '').slice(0, 26);
 const levelOf = p => Math.max(1, Math.min(RIDER_LEVEL_CAP, Number(p.riderLevel) || 1));
 export default {
   name: 'leaderboard',
+  aliases: ['lb'],
   description: 'Solo rankings for engagement, wins, coins, dragons, rider levels and titles',
   async execute({ reply, args }) {
     const db = await readDatabase();
