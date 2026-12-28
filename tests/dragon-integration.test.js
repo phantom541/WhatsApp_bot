@@ -66,10 +66,10 @@ test('level milestones queue new moves while keeping four equipped',()=>{
  assert.ok(d.pendingMoveLearn?.move?.name);
  assert.ok(d.pendingMoveQueue.length>0);
 });
-test('every Colossus has exactly four selectable moves',()=>{
+test('every Colossus has twelve available moves and four equipped at once',()=>{
  for(let i=0;i<COLOSSI.length;i++){
   const beast=createColossus(i);
-  assert.equal(colossusMoves(beast).length,4,beast.species);
+  assert.equal(colossusMoves(beast).length,12,beast.species);
   ensureMoves(beast);
   assert.equal(beast.moves.length,4,beast.species);
  }
