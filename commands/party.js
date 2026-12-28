@@ -1,5 +1,5 @@
 import {readDatabase} from '../lib/database.js';
-import {ensureCollection} from '../lib/collection.js';
+import {ensureCollection,activeDragon} from '../lib/collection.js';
 import {ensureMoves,speciesMoves} from '../lib/moves.js';
 
 const safe=value=>String(value??'').replace(/[\u0000-\u001F*_~`]/g,'').slice(0,80);
@@ -13,7 +13,7 @@ const hpState=d=>{
 };
 const isColossus=d=>Boolean(d.isColossus||d.rarity==='Colossus');
 const moveDescription=m=>m.description||('A '+String(m.type||'mystic')+' technique that strikes the opponent with focused force.');
-const moveBlock=(m,i,prefix)=>'*#'+(i+1)+'*\n❓ *Move:* '+safe(m.name)+'\n〽 *PP:* '+(m.pp??m.ppMax??15)+' / '+(m.ppMax??15)+'\n🎗 *Type:* '+safe(m.type||'Unknown')+'\n🎃 *Power:* '+(m.power??'—')+'\n🎐 *Accuracy:* '+(m.accuracy??100)+'%\n🧧 *Description:* '+moveDescription(m)+'\nUse *'+prefix+'battlefight '+(i+1)+'* to use this move.';
+const hpBar=d=>{const max=Math.max(1,Number(d.maxHp??d.hp??1)),ratio=Math.max(0,Math.min(1,Number(d.hp??0)/max));const filled=Math.round(ratio*10);return '▰'.repeat(filled)+'▱'.repeat(10-filled)};
 
 function dragonDetails(d,index,prefix,allMoves=false){
  ensureMoves(d);
@@ -53,12 +53,15 @@ export default {
    const d=p.dragons.find(x=>x.id===id);if(!d)return reply('That creature could not be found in your collection.');
    return reply(dragonDetails(d,slot-1,prefix,args.includes('--moves')));
   }
+  const lead=activeDragon(p);
   const rows=p.party.slice(0,6).map((id,i)=>{
    const d=p.dragons.find(x=>x.id===id);
-   if(!d)return '*'+(i+1)+'.* Empty slot';
-   return '*'+(i+1)+'. '+(isColossus(d)?'🌌 ':'🐉 ')+safe(d.species)+'* 〔Lv. '+(Number(d.level)||1)+'〕\n🔋 HP: '+(Number(d.hp)||0)+' / '+(Number(d.maxHp)||Number(d.hp)||1)+'  •  ♻️ '+hpState(d);
+   if(!d)return '╭─ SLOT '+String(i+1).padStart(2,'0')+' ───────────────\\n│ EMPTY POSITION\\n╰────────────────────────';
+   const hp=Number(d.hp)||0,max=Math.max(1,Number(d.maxHp)||hp||1);
+   const label=isColossus(d)?'COLOSSUS':'DRAGON';
+   const marker=lead?.id===d.id?' ◀ ACTIVE':'';
+   return '╭─ '+label+' / POSITION '+String(i+1).padStart(2,'0')+' ───────\\n│ '+safe(d.species)+marker+'\\n│ LV '+(Number(d.level)||1)+'  •  XP '+(Number(d.xp)||0).toLocaleString('en-US')+'\\n│ HP '+hp.toLocaleString('en-US')+'/'+max.toLocaleString('en-US')+'  '+hpBar(d)+'\\n│ STATUS: '+hpState(d).toUpperCase()+'\\n╰────────────────────────';
   });
-  while(rows.length<6)rows.push('*'+(rows.length+1)+'.* Empty slot');
-  return reply(['🐉🌌 *RIDER PARTY*','🏮 *Username:* '+safe(p.whatsappName||p.username||sender.split('@')[0]),'📦 *Party:* '+p.party.length+'/6','━━━━━━━━━━━━━━━━━━',...rows,'━━━━━━━━━━━━━━━━━━','🔎 Inspect a member: '+prefix+'party <1-6>','♟️ View move details: '+prefix+'party <1-6> --moves'].join('\n\n'));
- }
-};
+  while(rows.length<6)rows.push('╭─ SLOT '+String(rows.length+1).padStart(2,'0')+' ───────────────\\n│ EMPTY POSITION\\n╰────────────────────────');
+  const count=p.party.filter(id=>p.dragons.some(d=>d.id===id)).length;
+  return reply(['╔═══════ 🐉 RIDER FORMATION ═══════╗','RIDER  /  '+safe(p.whatsappName||p.username||sender.split('@')[0]),'FORMATION CAPACITY  '+count+' OF 6','ACTIVE LEAD  /  '+(lead?safe(lead.species):'NONE SELECTED'),'╚══════════════════════════════════╝',...rows,'┌─ FIELD MANUAL ─────────────────','Inspect: '+prefix+'party <1-6>','Move data: '+prefix+'party <1-6> --moves','A fainted dragon cannot lead a battle.','└────────────────────────────────'].join('\\n\\n'));
