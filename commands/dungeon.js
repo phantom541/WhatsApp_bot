@@ -8,7 +8,6 @@ import {BESTIARY,BOSS_MOVES,dungeonEnemy} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
-const assets=join(root,'dungeons');
 const bossImages=join(root,'dungeon_bosses');
 const monsterImages=join(root,'dungeon_monsters');
 const BOSS_FILES=Object.freeze({blue:'glacior.png',orange:'ignarok.png',red:'varkhaz.png',purple:'nyxara.png',black:'morvath.png','purple-black':'xalthor.png'});
@@ -87,9 +86,9 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
   }
   const card=await makeMonsterCard(r.enemy,r.floor,prefix,artworkBuffer);
   const scanMoves=(r.enemy.boss?BOSS_MOVES[r.enemy.dungeonKey]:MONSTER_MOVES[r.enemy.species])||[];
-  return sock.sendMessage(message.key.remoteJid,{image:card},{quoted:message});
+  return sock.sendMessage(message.key.remoteJid,{image:card,caption},{quoted:message});
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 10 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
- const caption=dungeonCaption(key,prefix);try{const image=await readFile(join(assets,DUNGEONS[key].image));return sock.sendMessage(message.key.remoteJid,{image,caption},{quoted:message})}catch(error){if(error.code!=='ENOENT')throw error;return reply(caption+'\n(Gate image missing on server.)')}
+ return reply(dungeonCaption(key,prefix));
 }};
