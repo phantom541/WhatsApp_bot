@@ -2,7 +2,7 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff,targetPlayer,safeAmount} from '../lib/admin.js';
-const SELF_GRANT_PER_USE=2000,SELF_GRANT_DAILY=5000,SELF_GRANT_COUNT=3;
+const SELF_GRANT_WEEKLY_COUNT=7;
 export default {name:'grant',description:'Bot staff grant Berries to a registered rider',async execute({phone,reply,args,prefix}){
  const target=args[0]==='me'?phone:phoneDigits(args[0]),amount=safeAmount(args[1],1000000),self=args[0]==='me'||(phoneDigits(phone)===target);
  if(target.length<8||!amount)return reply('Usage: '+prefix+'grant 267XXXXXXXX 500 (or '+prefix+'grant me 500)');
@@ -17,7 +17,7 @@ export default {name:'grant',description:'Bot staff grant Berries to a registere
   record.count++;record.total+=amount;db.staffSelfGrants[key]=record;
  }
  found.player.coins=(found.player.coins||0)+amount;
- logStaff(db,phone,'grant',target+' +'+amount+(self?' [SELF-LIMITED]':''));
- return '🪙 Granted '+amount+' Berries. New balance: '+found.player.coins+(self?'\nSelf-grant today: '+db.staffSelfGrants[phoneDigits(phone)].total+'/'+SELF_GRANT_DAILY:'');
+ logStaff(db,phone,'grant',target+' +'+amount+(self?' [SELF-GRANT WEEKLY USE '+db.staffSelfGrants[phoneDigits(phone)].count+'/'+SELF_GRANT_WEEKLY_COUNT+']':''));
+ return '🪙 Granted '+amount+' Berries. New balance: '+found.player.coins+(self?'\nWeekly self-grant uses: '+db.staffSelfGrants[phoneDigits(phone)].count+'/'+SELF_GRANT_WEEKLY_COUNT:'');
  });return reply(result);
 }};
