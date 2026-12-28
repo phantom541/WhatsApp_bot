@@ -16,7 +16,7 @@ export default {name:'colossus',requiresStarter:true,description:'Seven Colossi 
   if(index<0)return reply('Colossus not found. Use '+prefix+'colossus list to see all seven.');
   const base=COLOSSI[index],beast={...base,colossusId:base.id,species:base.name,level:100,maxHp:base.hp,isColossus:true,rarity:'Colossus'};
   const eye=SEA_EYES.find(item=>item.beastId===base.id);
-  const caption='🌌 *COLOSSUS ARCHIVE*\\n*'+base.name+'*\\nType: '+base.type+'\\nHP: '+base.hp+'\\nAttack: '+base.attack+'\\nDefense: '+base.defense+'\\nSpeed: '+base.speed+'\\n👁️ Linked Sea Eye: '+(eye?'Eye of '+eye.name+' ('+eye.power+')':'Unassigned');
+  const caption='🌌 *COLOSSUS ARCHIVE*\n*'+base.name+'*\nType: '+base.type+'\nHP: '+base.hp+'\nAttack: '+base.attack+'\nDefense: '+base.defense+'\nSpeed: '+base.speed+'\n👁️ Linked Sea Eye: '+(eye?'Eye of '+eye.name+' ('+eye.power+')':'Unassigned');
   return sendColossusMessage(sock,message.key.remoteJid,beast,caption);
  }
  if(action==='list')return reply('🌌 *Seven Colossi & Their Sea Eyes*\n'+COLOSSI.map((b,i)=>{const eye=SEA_EYES.find(item=>item.beastId===b.id);return (i+1)+'. '+b.name+' → Eye of '+(eye?.name||'Unassigned')+' ('+(eye?.power||'Unknown')+')'}).join('\n')+'\n\nDefeat and capture a Colossus to earn its linked Eye. Each Colossus awards its Eye only once per rider.');
