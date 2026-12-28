@@ -4,7 +4,7 @@ import { updateDatabase } from '../lib/database.js';
 import { hasStarter } from '../lib/eligibility.js';
 import { DRAGON_CLASSES, STARTER_ROSTER, findStarterSpecies, createStarter, describeDragon, normalizeDragonName } from '../lib/dragons.js';
 
-const classKeyFor = input => {
+const CLASS_TRAITS = {\n  strike: 'Fast, agile flyers with sharp reflexes and quick-hit attacks.',\n  stoker: 'Fire-focused dragons built around flame, heat, and pressure.',\n  boulder: 'Heavy, sturdy dragons with strong defense and earth-shaking power.',\n  mystery: 'Unusual dragons that rely on stealth, tricks, and special abilities.',\n  tidal: 'Water-adapted dragons with strong swimming, aquatic defense, and sonic attacks.',\n  sharp: 'Precise attackers with blades, spikes, and piercing strikes.',\n  tracker: 'Hunters with keen senses, strong tracking instincts, and pursuit skills.'\n};\n\nconst classKeyFor = input => {
   const normalized = normalizeDragonName(input);
   return Object.entries(DRAGON_CLASSES).find(([key, value]) =>
     normalizeDragonName(key) === normalized || normalizeDragonName(value.label) === normalized
