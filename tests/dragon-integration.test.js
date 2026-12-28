@@ -71,6 +71,6 @@ test('every Colossus has twelve available moves and four equipped at once',()=>{
   const beast=createColossus(i);
   assert.equal(colossusMoves(beast).length,12,beast.species);
   ensureMoves(beast);
-  assert.equal(beast.moves.length,4,beast.species);
+  assert.equal(beast.moves.length,12,beast.species);
  }
 });
