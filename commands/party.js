@@ -22,24 +22,35 @@ const hpBar=d=>{
 function dragonDetails(d,index,prefix,allMoves=false){
  ensureMoves(d);
  const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?speciesMoves(d):d.moves.slice(0,4);
+ const colossus=isColossus(d),title=colossus?'🌌 *SHANGRI-LA FRONTIER | COLOSSUS*':'🐉 *HUNTER SYSTEM | DRAGON*';
+ const hp=Number(d.hp)||0,atk=Number(d.attack)||0,def=Number(d.defense)||0,spd=Number(d.speed)||0;
+ const bar=hpBar(d);
  return [
-  isColossus(d)?'🌌 *COLOSSUS DOSSIER*':'🐉 *DRAGON DOSSIER*',
-  '━━━━━━━━━━━━━━━━━━',
-  'IDENTITY  /  '+safe(d.species),
-  'CLASS  /  '+safe(d.types?.join?.(' • ')||d.combatType||d.dragonClass||'Unclassified'),
-  'LEVEL  /  '+(Number(d.level)||1)+'     XP  /  '+(Number(d.xp)||0).toLocaleString('en-US'),
-  'VITALS  /  '+(Number(d.hp)||0)+' of '+maxHp+' HP',
-  'CONDITION  /  '+hpState(d).toUpperCase(),
-  'ATTACK  /  '+(d.attack??'—')+'     DEFENCE  /  '+(d.defense??'—'),
-  'SPEED  /  '+(d.speed??'—'),
-  'GENDER  /  '+safe(d.gender||'Unknown'),
-  'GIGANTAMAX  /  '+(d.gigantamaxFactor||d.gigantamax?'YES':'NO'),
+  '╔══════ ⟡ '+(colossus?'UNIQUE MONSTER':'HUNTER STATUS')+' ⟡ ══════╗',
+  title,
+  '╚══════════════════════════════╝',
   '',
-  'EQUIPPED TECHNIQUES',
-  ...d.moves.slice(0,4).map((m,i)=>(i+1)+'. '+safe(m.name)),
-  allMoves?'\nAVAILABLE SPECIES MOVES\n'+moves.map((m,i)=>(i+1)+'. '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' / PWR '+(m.power??'—')+' / ACC '+(m.accuracy??100)+'%]').join('\n'):'',
+  '◈ *IDENTIFICATION*',
+  '『 '+safe(d.species)+' 』',
+  'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.combatType||d.dragonClass|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
+  'THREAT  ▸ '+(colossus?'UNIQUE • LV.100':'LV.'+(Number(d.level)||1)),
+  'EXPERIENCE  ▸ '+(Number(d.xp)||0).toLocaleString('en-US')+' XP',
   '',
-  'RETURN TO FORMATION  /  '+prefix+'party'
+  '◈ *VITALS / COMBAT DATA*',
+  '❤️ HP  '+hp.toLocaleString('en-US')+' / '+maxHp.toLocaleString('en-US'),
+  bar+'  '+hpState(d).toUpperCase(),
+  '⚔️ ATK  '+atk.toLocaleString('en-US')+'   🛡️ DEF  '+def.toLocaleString('en-US'),
+  '⚡ SPD  '+spd.toLocaleString('en-US'),
+  'CONDITION  ▸ '+hpState(d).toUpperCase(),
+  '',
+  '◈ *EQUIPPED SKILLS*',
+  ...d.moves.slice(0,4).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+'  '+safe(m.name)),
+  allMoves?'\n◈ *SKILL ARCHIVE*\n'+moves.map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
+  '',
+  '━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  '⌬ FORMATION LINK  ▸ '+prefix+'party',
+  '⌬ SKILL DETAILS  ▸ '+prefix+'party '+(index+1)+' --moves',
+  '_The System has recorded this entity._'
  ].join('\n');
 }
 
