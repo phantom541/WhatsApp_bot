@@ -45,7 +45,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- const caption='🐉 *A WILD '+e.species.toUpperCase()+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n\nUse *'+prefix+'catch* to catch this dragon.';
+ const caption='🐉 *A WILD '+e.species+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n\nUse *'+prefix+'catch* to catch this dragon.';
  try{const artwork=await getDragonArtwork(e);return await sock.sendMessage(message.key.remoteJid,{image:artwork,caption},{quoted:message});}
  catch(error){console.error('[dragon-artwork] Spawn image failed:',error?.message||error);return reply(caption+'\n\n_(Artwork unavailable. Check the OpenAI API configuration.)_');}
 }};
