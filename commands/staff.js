@@ -9,7 +9,7 @@ export default {name:'staff',description:'Manage bot staff roles by authority le
    staffState(db);ensureRoles(db);
    if(!['creator','officer','owner','mod'].includes(roleOf(db,phone)))return '⛔ Staff list is restricted to bot staff.';
    const lines=['👑 *COCO STAFF ROLE LIST*','', '*CREATOR*','• 26778838817','', '*OWNERS*',...(db.botOwners.length?db.botOwners.map(n=>'• '+n):['• None']),'', '*OFFICERS*',...(db.botOfficers.length?db.botOfficers.map(n=>'• '+n):['• None']),'', '*MODS*',...(db.botMods.length?db.botMods.map(n=>'• '+n):['• None'])];
-   return lines.join('\\n');
+   return lines.join('\n');
   });return reply(result);
  }
  if(!['add','remove'].includes(action)||!['officer','mod','owner'].includes(kind)||target.length<8||target.length>15)return reply('Usage: '+prefix+'staff list | '+prefix+'staff add|remove officer|mod|owner <country-code+number>');
