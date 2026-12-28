@@ -30,7 +30,7 @@ export function lookupDragon(player,query){
  }
  const partyDisplay=partyPositions.length?partyPositions.map(position=>'Party • Slot '+position+'/6').join(', '):'Non';
  const denDisplay=denPositions.length?denPositions.map(position=>'Den • Position '+position).join(', '):'Non';
- const result=['🐉 *DRAGON ARCHIVE*','━━━━━━━━━━━━━━━━'];
+ const result=['✧ ═══ ◈ 𝐃𝐑𝐀𝐆𝐎𝐍 𝐀𝐑𝐂𝐇𝐈𝐕𝐄 ◈ ═══ ✧','','🌌 BESTIARY  /  ASTRAL DATABASE',''];
  if(catalog)result.push('📖 Bestiary #'+catalog.bestiaryId+' / '+ALL_DRAGON_SPECIES.length);
  if(d)result.push(describeDragon(d));
  else result.push('🐉 *'+clean(catalog.species)+'*','Class: '+clean(catalog.dragonClass),'Rarity: '+clean(catalog.rarity),'Power tier: '+catalog.powerTier+'/5');
@@ -43,7 +43,7 @@ export function lookupDragon(player,query){
  else result.push('✨ Evolution: Base form');
  const lore=speciesLore(catalog?.baseSpecies||catalog?.species);
  if(lore)result.push('🌍 Habitat: '+lore.habitat,'⚔️ Attack style: '+lore.combat,'🔎 Trait: '+lore.trait);
- result.push('━━━━━━━━━━━━━━━━');
+ result.push('','','━━━━━━━━━━ ✦ ━━━━━━━━━━','','⌬ DOSSIER SCAN  /  COMPLETE');
  return {text:result.join('\n')};
 }
 export default {
