@@ -14,9 +14,27 @@ function memberGuild(db,sender){return findGuild(db,db.players?.[sender]?.guildI
 function role(guild,sender){return sender===guild.leader?'leader':guild.officers?.includes(sender)?'officer':guild.members?.includes(sender)?'member':null;}
 function roster(db,guild){return (guild.members||[]).map(id=>({id,player:db.players?.[id]||{},role:role(guild,id)}));}
 function guildCard(db,guild){
- const members=roster(db,guild).sort((a,b)=>({leader:0,officer:1,member:2}[a.role]-({leader:0,officer:1,member:2}[b.role]))||display(a.player).localeCompare(display(b.player)));
+ const order={leader:0,officer:1,member:2};
+ const members=roster(db,guild).sort((a,b)=>(order[a.role]??3)-(order[b.role]??3)||display(a.player).localeCompare(display(b.player)));
  const total=members.reduce((sum,m)=>sum+points(m.player),0);
- return '✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐃𝐎𝐒𝐒𝐈𝐄𝐑 ◈ ═══ ✧\n\n🏰 *'+guild.name+'*\n🔖 ID  /  '+guild.id.slice(0,8).toUpperCase()+'\n👥 MEMBERS  /  '+members.length+' / '+MAX_MEMBERS+'\n💠 COMBINED RIDER SCORE  /  '+total.toLocaleString('en-US')+'\n\n✦ *GUILD ROSTER*\n'+members.slice(0,25).map((m,i)=>({leader:'👑',officer:'🛡️',member:'🐉'}[m.role]+' '+String(i+1).padStart(2,'0')+'  /  '+display(m.player)+(m.role==='leader'?'  • LEADER':m.role==='officer'?'  • OFFICER':'' )).join('\n')+'\n\n⌬ ESTABLISHED  /  '+new Date(guild.createdAt||Date.now()).toISOString().slice(0,10);
+ const lines=members.slice(0,MAX_MEMBERS).map((m,i)=>{
+  const icon=m.role==='leader'?'👑':m.role==='officer'?'🛡️':'🐉';
+  const suffix=m.role==='leader'?'  • LEADER':m.role==='officer'?'  • OFFICER':'';
+  return icon+' '+String(i+1).padStart(2,'0')+'  /  '+display(m.player)+suffix;
+ });
+ return [
+  '✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐃𝐎𝐒𝐒𝐈𝐄𝐑 ◈ ═══ ✧',
+  '',
+  '🏰 *'+guild.name+'*',
+  '🔖 ID  /  '+guild.id.slice(0,8).toUpperCase(),
+  '👥 MEMBERS  /  '+members.length+' / '+MAX_MEMBERS,
+  '💠 COMBINED RIDER SCORE  /  '+total.toLocaleString('en-US'),
+  '',
+  '✦ *GUILD ROSTER*',
+  lines.join('\n'),
+  '',
+  '⌬ ESTABLISHED  /  '+new Date(guild.createdAt||Date.now()).toISOString().slice(0,10)
+ ].join('\n');
 }
 export default {name:'guild',aliases:['g'],description:'Create and manage rider guilds',async execute({sender,reply,args,prefix}){
  const action=String(args[0]||'help').toLowerCase(),tail=args.slice(1);
