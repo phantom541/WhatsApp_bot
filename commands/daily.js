@@ -5,7 +5,7 @@ export default {name:'daily',requiresStarter:true,description:'Claim daily Berri
  const p=db.players[sender],today=new Date().toISOString().slice(0,10);
  if(p.lastDaily===today)return {error:'Already claimed today.'};
  const Berries={player:50,officer:55,mod:65,owner:80,creator:100}[roleOf(db,phone)];
- p.coins=(p.coins||0)+coins;p.lastDaily=today;return {coins};
+ p.coins=(p.coins||0)+Berries;p.lastDaily=today;return {coins:Berries};
  });
  return reply(r.error||'🎁 Daily Berries: +'+r.coins);
 }};
