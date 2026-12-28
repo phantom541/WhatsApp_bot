@@ -1,5 +1,6 @@
 const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
+ 'guilds & alliances':['guild'],
  'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
  'realms & travel':['regions','travel'],
@@ -12,6 +13,7 @@ const CATEGORIES={
 };
 const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
 const META={
+ guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers, manage membership and compete on guild rankings.'},
  creator:{aliases:['console'],category:'Staff & Management',cooldown:'None',description:'Creator-only player asset console. Inspect riders, set gold/bank/XP, adjust dragon levels, grant dragons and items.'},
  eval:{aliases:['exec'],category:'Staff & Management',usage:'<JavaScript code>',cooldown:'None',description:'Run JavaScript in COCO runtime. Creator or explicitly granted eval users only; private chat only.'},
  evalgrant:{aliases:['grant-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only grant of eval access to a trusted player.'},
