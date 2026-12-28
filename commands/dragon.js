@@ -28,14 +28,15 @@ export function lookupDragon(player,query){
   const id=player.den[index];
   if(ownedIds.has(id)&&!placedIds.has(id)){denPositions.push(index+1);placedIds.add(id);}
  }
- const positions=values=>values.length?values.join(', '):'Non';
+ const partyDisplay=partyPositions.length?partyPositions.map(position=>'Party • Slot '+position+'/6').join(', '):'Non';
+ const denDisplay=denPositions.length?denPositions.map(position=>'Den • Position '+position).join(', '):'Non';
  const result=['🐉 *DRAGON ARCHIVE*','━━━━━━━━━━━━━━━━'];
  if(catalog)result.push('📖 Bestiary #'+catalog.bestiaryId+' / '+ALL_DRAGON_SPECIES.length);
  if(d)result.push(describeDragon(d));
  else result.push('🐉 *'+clean(catalog.species)+'*','Class: '+clean(catalog.dragonClass),'Rarity: '+clean(catalog.rarity),'Power tier: '+catalog.powerTier+'/5');
  result.push('📦 Owned: '+(ownedDragons.length?String(ownedDragons.length):'Non'));
- result.push('🏮 Party: '+positions(partyPositions));
- result.push('🛖 Den: '+positions(denPositions));
+ result.push('🏮 '+partyDisplay);
+ result.push('🛖 '+denDisplay);
  if(d)result.push('🔢 Collection ID: '+(owned.i+1));
  if(catalog?.evolutionStage)result.push('✨ Evolution: '+catalog.evolutionStage+'/3 | Base: '+clean(catalog.baseSpecies));
  else result.push('✨ Evolution: Base form');
