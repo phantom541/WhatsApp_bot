@@ -4,7 +4,7 @@ import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff} from '../lib/admin.js';
 export default {name:'addmod',aliases:['mod'],description:'Officer or Creator appoints a Mod for this bot instance',async execute({phone,reply,args,prefix}){
  const target=phoneDigits(args.filter(x=>x!=='|')[0]||''),flags=args.slice(1).map(x=>x.toLowerCase()),override=flags.includes('override'),withheld=flags.includes('banwitheld');
- if(target.length<8||target.length>15)return reply('Usage: '+prefix+'addmod 267XXXXXXXX [banwitheld override]');
+ if(target.length<8||target.length>15)return reply('Usage: '+prefix+'addmod <country-code+number> [banwitheld override]');
  const result=await updateDatabase(db=>{
   staffState(db);const actor=roleOf(db,phone);
   if(!['officer','creator'].includes(actor))return 'Only an Officer or Creator can appoint Mods. Mods cannot promote anyone; Owners do not appoint Mods through this command.';
