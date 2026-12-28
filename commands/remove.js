@@ -16,6 +16,7 @@ export default {
    const pending=dragon.pendingMoveLearn;
    if(pending.expiresAt&&pending.expiresAt<=Date.now()){
     delete dragon.pendingMoveLearn;
+    promoteMoveLearn(dragon);
     return {error:'⌛ The move-learning choice expired and was cancelled.'};
    }
    ensureMoves(dragon);
