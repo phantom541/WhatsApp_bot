@@ -14,7 +14,7 @@ export default {
       const player = db.players[sender];
       if (!player) return { error: 'Register first with *' + prefix + 'register*.' };
       if (!Array.isArray(player.dragons)) player.dragons = [];
-      if (player.starterClaimed || player.dragons.some(d => !d.creatorBound)) return { error: 'You have already claimed your starter dragon.' };
+      if (player.dragons.some(d => d && !d.creatorBound && (d.isStarter === true || d.starterGrowth === true || d.starterOrigin)) || (player.starterDragonId && player.dragons.some(d => d && d.id === player.starterDragonId && !d.creatorBound))) return { error: 'You have already claimed your starter dragon.' };
       if (!player.starterSelectionActive || !player.pendingStarter) return { error: 'First preview a dragon with *' + prefix + 'starthunt --' + name + '*.' };
       if (normalizeDragonName(player.pendingStarter) !== normalizeDragonName(found.species)) return { error: 'You previewed *' + player.pendingStarter + '*. Preview *' + found.species + '* before choosing it.' };
       const dragon = createStarter(found.species);
