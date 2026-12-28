@@ -37,7 +37,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
   });
   if(r.error)return reply(r.error);
   if(r.existing)return reply('⚔️ Battle already active against *'+r.enemy.species+'*. The encounter images were already shown. Use '+prefix+'battlefight 1-4 or '+prefix+'dungeon status.');
-  const dbNow=await readDatabase();const active=dbNow.players[sender]?.dragons?.find(d=>dbNow.players[sender]?.party?.includes(d.id)&&d.hp>0);const caption='⚔️ *DUNGEON BATTLE INITIATED* ⚔️\\n━━━━━━━━━━━━━━━━━━\\n🏰 Floor '+r.floor+'/10\\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\\n🆚 *Opponent:* '+r.enemy.species+(r.enemy.boss?' 👑 BOSS':'')+'\\n❤️ Enemy HP: '+r.enemy.hp+' | Level '+r.enemy.level+'\\n━━━━━━━━━━━━━━━━━━\\nUse '+prefix+'battlefight 1-4 to attack.';
+  const dbNow=await readDatabase();const active=dbNow.players[sender]?.dragons?.find(d=>dbNow.players[sender]?.party?.includes(d.id)&&d.hp>0);const caption='⚔️ *DUNGEON BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🏰 Floor '+r.floor+'/10\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Opponent:* '+r.enemy.species+(r.enemy.boss?' 👑 BOSS':'')+'\n❤️ Enemy HP: '+r.enemy.hp+' | Level '+r.enemy.level+'\n━━━━━━━━━━━━━━━━━━\nUse '+prefix+'battlefight 1-4 to attack.';
   const key=r.enemy.dungeonKey||(await readDatabase()).players[sender]?.activeDungeon;
   const file=r.enemy.boss?BOSS_FILES[key]:r.enemy.species.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.png';
   const folder=r.enemy.boss?bossImages:join(monsterImages,key||'');
@@ -46,7 +46,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
    await sock.sendMessage(message.key.remoteJid,{image,caption},{quoted:message});
   }catch(error){
    if(error.code!=='ENOENT')throw error;
-   await reply(caption+'\\n(Monster artwork is not installed yet.)');
+   await reply(caption+'\n(Monster artwork is not installed yet.)');
   }
   const card=await makeMonsterCard(r.enemy,r.floor,prefix);
   return sock.sendMessage(message.key.remoteJid,{image:card,caption:'📊 *'+r.enemy.species+' | STATS & MOVE CARD*'},{quoted:message});
