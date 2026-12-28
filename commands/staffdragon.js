@@ -2,7 +2,7 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
-import {createStarter} from '../lib/dragons.js';
+import {dragonSpeciesInfo} from '../lib/dragons.js';
 import {addDragon} from '../lib/collection.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
 import {speciesMoves} from '../lib/moves.js';
