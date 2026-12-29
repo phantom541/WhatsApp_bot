@@ -7,7 +7,7 @@ import {BESTIARY,BOSS_MOVES,dungeonEnemy} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
-const bossImages=join(root,'dungeon_monsters','dungeon_bosses');
+const bossImages=join(root,'dungeon_boss_cards');
 const monsterImages=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
