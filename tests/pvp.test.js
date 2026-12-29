@@ -39,4 +39,16 @@ test('a fainted PvP dragon requires an explicit switch and never auto-switches',
  assert.match(pvpMove(db,groupBattle,b,1,1003).error,/dragon fainted/i);
  assert.equal(battle.pendingSwitch,b);
 });
-\ntest('PvP victory awards winner and loser progression and closes the duel',()=>{\n const db=setup();challenge(db,group,a,b,1000);accept(db,group,b,1001);\n const battle=world(db).battles[group];battle.turn=a;\n db.players[b].dragons[0].hp=1;\n let result;\n for(let i=0;i<40;i++){result=pvpMove(db,group,a,1,1002+i*2);if(result.finished)break;if(result.miss)pvpMove(db,group,b,1,1003+i*2);battle.turn=a;}\n assert.equal(result.finished,true);\n assert.equal(result.winner,a);\n assert.ok(result.winnerDragonLevels);\n assert.ok(result.loserDragonXp>=100);\n assert.equal(world(db).battles[group],undefined);\n});\n
+
+test('PvP victory awards winner and loser progression and closes the duel',()=>{
+ const db=setup();challenge(db,group,a,b,1000);accept(db,group,b,1001);
+ const battle=world(db).battles[group];battle.turn=a;
+ db.players[b].dragons[0].hp=1;
+ let result;
+ for(let i=0;i<40;i++){result=pvpMove(db,group,a,1,1002+i*2);if(result.finished)break;if(result.miss)pvpMove(db,group,b,1,1003+i*2);battle.turn=a;}
+ assert.equal(result.finished,true);
+ assert.equal(result.winner,a);
+ assert.ok(result.winnerDragonLevels);
+ assert.ok(result.loserDragonXp>=100);
+ assert.equal(world(db).battles[group],undefined);
+});
