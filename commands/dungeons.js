@@ -11,13 +11,17 @@ const GATE_STYLE=Object.freeze({
  silver:{icon:'⚪',title:'THE MOONFORGED KEEP',type:'SPECTRAL GATE',warning:'Frozen fortress • Ghostly hostiles detected'},
  gold:{icon:'🟡',title:'THE ETERNAL VAULT',type:'RELIC GATE',warning:'Ancient treasure • Guardian activity detected'},
  teal:{icon:'🌊',title:'THE TIDAL TRENCH',type:'OCEAN GATE',warning:'Crushing pressure • Deep-sea threats detected'},
- crimson:{icon:'🔴',title:'THE RIFTBLOOD DOMAIN',type:'ENDGAME GATE',warning:'Extreme threat • Hunter party recommended'}
+ crimson:{icon:'🔴',title:'THE RIFTBLOOD DOMAIN',type:'ENDGAME GATE',warning:'Extreme threat • Hunter party recommended'},
+white:{icon:'⚪',title:'THE PALE SERAPHIM',type:'LIGHT GATE',warning:'Sacred frost • Seraphic guardians detected'},
+azure:{icon:'🔹',title:'THE STORM CROWN',type:'STORM GATE',warning:'Lightning surge • Sky predators detected'},
+bronze:{icon:'🟤',title:'THE ANCIENT ARENA',type:'RELIC GATE',warning:'Armored hostiles • Ancient battle magic detected'},
+rose:{icon:'🌹',title:'THE CURSED GARDEN',type:'CURSED NATURE GATE',warning:'Toxic bloom • Thorned enemies detected'}
 });
 
 export default {
  name:'dungeons',
  requiresStarter:true,
- description:'Hunter System: view all eleven dungeon gates',
+ description:'Hunter System: view all fifteen dungeon gates',
  async execute({reply,prefix}) {
   const lines=Object.entries(DUNGEONS).map(([key,d],i)=>{
    const gate=GATE_STYLE[key]||{icon:'🌀',title:d.name.toUpperCase(),type:'UNKNOWN GATE',warning:'Threat assessment unavailable'};
@@ -40,7 +44,7 @@ export default {
    '',
    '           🌀 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐑𝐈𝐅𝐓𝐒',
    '',
-   '⚠️ Eleven gate signatures detected.',
+   '⚠️ Fifteen gate signatures detected.',
    '🌌 Mana activity confirmed beyond each threshold.',
    '',
    '⌬ HUNTER, SELECT YOUR DESTINATION',
