@@ -48,15 +48,15 @@ async function rankCard(player, avatarBuffer) {
     <rect width="934" height="282" fill="#14171F"/>
     <rect x="24" y="24" width="886" height="234" rx="20" fill="#1E2330"/>
     ${avatarMarkup}
-    <circle cx="142" cy="141" r="84" fill="none" stroke="#1C7503" stroke-width="7"/>
+    <circle cx="142" cy="141" r="84" fill="none" stroke="#4C8DFF" stroke-width="7"/>
     <text x="260" y="76" fill="#FFFFFF" font-size="32" font-weight="700" font-family="Arial, sans-serif">${escapeXml(name)}</text>
     <text x="260" y="106" fill="#9AA3B2" font-size="22" font-weight="400" font-family="Arial, sans-serif">${escapeXml(tag)}</text>
-    <text x="878" y="76" text-anchor="end" fill="#168000" font-size="30" font-weight="700" font-family="Arial, sans-serif">LVL ${level}</text>
+    <text x="878" y="76" text-anchor="end" fill="#4C8DFF" font-size="30" font-weight="700" font-family="Arial, sans-serif">LVL ${level}</text>
     <text x="260" y="143" fill="#9AA3B2" font-size="20" font-weight="700" font-family="Arial, sans-serif">◆</text>
     <text x="286" y="143" fill="#9AA3B2" font-size="21" font-weight="700" letter-spacing="2" font-family="Arial, sans-serif">${escapeXml(rank)}</text>
     <text x="878" y="143" text-anchor="end" fill="#CBD2DF" font-size="22" font-weight="500" font-family="Arial, sans-serif">${escapeXml(xpLabel)}</text>
     <rect x="260" y="163" width="618" height="27" rx="14" fill="#2D3446"/>
-    <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#1C7503"/>
+    <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#4C8DFF"/>
   </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
