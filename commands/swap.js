@@ -1,6 +1,6 @@
 import {groupId,world,touchBattle,endBattle} from '../lib/world-events.js';
 import {updateDatabase} from '../lib/database.js';
-import {activeDragon,ensureCollection,partyDragon} from '../lib/collection.js';
+import {activeDragon,ensureCollection,partyDragon,resumeDungeonWithPartyMember} from '../lib/collection.js';
 import {enemyTurn} from '../lib/combat.js';
 export default {name:'swap',requiresStarter:true,description:'Switch active party member or rearrange formation',async execute({sender,reply,args,prefix,message}){
  const first=Number(args[0]),second=Number(args[1]);
@@ -35,11 +35,11 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
    return {pvp:true,species:d.species,next:pvpBattle.turn};
   }
   if(p.dungeonBattle){
-   p.activeDragonId=id;
-   if(group)touchBattle(db,group,sender);
    const resumed=Boolean(p.pendingBattleSwitch);
-   delete p.pendingBattleSwitch;
-   return {dungeon:true,resumed,species:d.species};
+   const selection=resumeDungeonWithPartyMember(p,first);
+   if(selection.error)return {error:selection.error};
+   if(group)touchBattle(db,group,sender);
+   return {dungeon:true,resumed,species:selection.dragon.species};
   }
   if(!p.activeEncounter){p.activeDragonId=id;return {selected:true,species:d.species};}
   const current=activeDragon(p);
