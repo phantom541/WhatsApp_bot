@@ -33,4 +33,10 @@ test('shared progression can process multiple level-ups in one XP award',()=>{
  assert.equal(d.xp,0);
  assert.equal(levels.length,MOVE_LEVELS.length);
 });
-\ntest('XP requirements scale smoothly and reduce late-game grind',()=>{\n assert.equal(xpNeeded(1),30);\n assert.equal(xpNeeded(10),120);\n assert.equal(xpNeeded(50),520);\n assert.equal(xpNeeded(99),1010);\n});\n
+
+test('XP requirements scale smoothly and reduce late-game grind',()=>{
+ assert.equal(xpNeeded(1),30);
+ assert.equal(xpNeeded(10),120);
+ assert.equal(xpNeeded(50),520);
+ assert.equal(xpNeeded(99),1010);
+});
