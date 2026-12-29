@@ -26,7 +26,8 @@ export default {
    ensureCollection(giver);ensureCollection(receiver);
    if(!hasStarter(receiver))return {error:'The recipient must start their hunt and claim a starter dragon before receiving dragons.'};
    if(giver.activeEncounter||receiver.activeEncounter||giver.pendingRecruit||receiver.pendingRecruit)return {error:'Dragon gifting is blocked during active encounters or recruitment.'};
-   if(group&&world(db).battles[group])return {error:'Finish the active battle first. Dragon gifting is disabled during PvP and dungeon battles.'};
+   const activePvp=Object.values(db.worldEvents?.battles||{}).some(b=>b?.kind==='pvp'&&[b.player,b.opponent].some(id=>id===sender||id===target));
+   if(activePvp||group&&world(db).battles[group])return {error:'Finish the active battle first. Dragon gifting is disabled during PvP and dungeon battles.'};
    if(giver.party.length<=1)return {error:'Keep at least one dragon in your party. You cannot gift your last party dragon.'};
    let id;
    if(requestedSlot){id=giver.party[requestedSlot-1];if(!id)return {error:'No dragon in party slot '+requestedSlot+'.'};}
