@@ -1,4 +1,4 @@
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join,dirname} from 'node:path';
 import {readDatabase,updateDatabase} from '../lib/database.js';
@@ -67,11 +67,25 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   const artworkFile=r.enemy.boss?BOSS_FILES[key]+'.png':safeName+'.png';
   const cardPath=r.enemy.boss?join(bossCards,cardFile):join(monsterCards,key||'',cardFile);
   const artworkPath=r.enemy.boss?join(bossArtwork,artworkFile):join(monsterArtwork,key||'',artworkFile);
-  let artworkBuffer=null,usedCard=false;
-  try{artworkBuffer=await readFile(cardPath);usedCard=true;}
-  catch(error){if(error.code!=='ENOENT')throw error;try{artworkBuffer=await readFile(artworkPath);}catch(fallbackError){if(fallbackError.code!=='ENOENT')throw fallbackError;}}
+  let artworkBuffer=null;
+  try{artworkBuffer=await readFile(cardPath);}
+  catch(error){if(error.code!=='ENOENT')throw error;}
+  if(!artworkBuffer){try{artworkBuffer=await readFile(artworkPath);}
+  catch(error){if(error.code!=='ENOENT')throw error;}}
+  // New gates and later-floor monsters may not have individual art yet.
+  // Reuse existing art from this gate first, then any committed dungeon monster image.
+  if(!artworkBuffer){
+   const folders=[key,...Object.keys(DUNGEONS).filter(g=>g!==key)];
+   for(const folder of folders){
+    let files=[];try{files=(await readdir(join(monsterArtwork,folder))).filter(file=>file.toLowerCase().endsWith('.png')).sort();}
+    catch(error){if(error.code!=='ENOENT')throw error;}
+    if(!files.length)continue;
+    try{artworkBuffer=await readFile(join(monsterArtwork,folder,files[0]));break;}
+    catch(error){if(error.code!=='ENOENT')throw error;}
+   }
+  }
   if(artworkBuffer)return sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
-  return reply(caption+'\n🖼️ Image missing. Expected card: '+(r.enemy.boss?'assets/dungeon_boss_cards/':'assets/monster_cards/'+(key||'')+'/')+cardFile+'; fallback artwork: '+(r.enemy.boss?'assets/dungeon_bosses/':'assets/dungeon_monsters/'+(key||'')+'/')+artworkFile);
+  return reply(caption+'\\n🖼️ Dungeon artwork is not available in assets yet.');
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/15\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 15 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
