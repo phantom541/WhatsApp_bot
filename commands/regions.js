@@ -1,5 +1,38 @@
 import {REGIONS} from '../lib/regions.js';
-export default {name:'regions',requiresStarter:true,description:'Explore seven hunting regions',async execute({reply,prefix}){
- const names={berk:'🏔️ Berk Cliffs (berk) | Lv 17-28',forest:'🌲 Whispering Forest (forest)',volcano:'🌋 Volcanic Ridge (volcano)',ocean:'🌊 Tidal Depths (ocean)',storm:'⚡ Storm Peaks (storm)',ruins:'🏛️ Ancient Ruins (ruins)',sanctuary:'🌿 Hidden Sanctuary (sanctuary)'};
- return reply('✧ ═══ 🗺️ 𝐇𝐔𝐍𝐓𝐈𝐍𝐆 𝐑𝐄𝐆𝐈𝐎𝐍𝐒 🗺️ ═══ ✧\\n\\n'+Object.keys(REGIONS).map(key=>'✦ '+names[key]).join('\\n')+'\\n\\n━━━━━━━━━━━━━━━━━━\\n🌿 Normal hunts choose a random region.\\n🧭 All riders can travel to any region with '+prefix+'travel <region>.\\n🎲 Use '+prefix+'travel random to return to random-region hunts.\\n🐉 Each region has its own dragon habitat and spawn pool.'); 
-}};
+
+const REGION_ICONS={
+ berk:'🏔️',
+ forest:'🌲',
+ volcano:'🌋',
+ ocean:'🌊',
+ storm:'⚡',
+ ruins:'🏛️',
+ sanctuary:'🌿'
+};
+
+export default {
+ name:'regions',
+ requiresStarter:true,
+ description:'Explore the seven hunting regions',
+ async execute({reply,prefix}){
+  const entries=Object.entries(REGIONS).map(([key,region])=>
+   REGION_ICONS[key]+' *'+region.name+'*\n   '+key+'  •  Levels '+region.minLevel+'-'+region.maxLevel
+  );
+
+  const message=`✧ ═══ 🗺️ 𝐇𝐔𝐍𝐓𝐈𝐍𝐆 𝐑𝐄𝐆𝐈𝐎𝐍𝐒 🗺️ ═══ ✧
+          𝐄𝐗𝐏𝐋𝐎𝐑𝐄 𝐓𝐇𝐄 𝐖𝐈𝐋𝐃
+━━━━━━━━━━━━━━━━━━
+
+${entries.join('\n\n')}
+
+━━━━━━━━━━━━━━━━━━
+🧭 *TRAVEL*
+• ${prefix}travel <region>  | Choose a destination
+• ${prefix}travel random  | Random-region hunts
+
+🌿 Normal hunts select a random region unless you choose one.
+🐉 Each region has its own dragon habitat and spawn pool.`;
+
+  return reply(message);
+ }
+};
