@@ -31,7 +31,7 @@ export default {
   const requested=slug(args[0]);
   let categoryIndex=0;
   if(requested){
-   const found=owned.findIndex(category=>slug(category.title)===requested||category.entries.some(item=>slug(item.name)===requested));
+   const found=owned.findIndex(category=>slug(category.title)===requested||(category.title==='Dungeon Rewards'&&['dungeon','dungeonrewards','rewards'].includes(requested))||category.entries.some(item=>slug(item.name)===requested));
    if(found>=0)categoryIndex=found;
    else if(/^\\d+$/.test(String(args[0])))categoryIndex=Math.max(0,Math.min(owned.length-1,Number(args[0])-1));
    else return reply('Category not found.\n'+owned.map((category,i)=>(i+1)+'. '+category.title).join('\n')+'\n\nUse '+prefix+'bag <category>.');
