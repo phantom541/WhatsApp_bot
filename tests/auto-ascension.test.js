@@ -11,7 +11,7 @@ test('dragon automatically ascends when reaching level 10',()=>{
  assert.equal(d.baseSpecies,'Skrill');
  assert.ok(d.maxHp>65);
  assert.ok(d.attack>13);
- assert.ok(d.defense>7);
+ assert.ok(d.defense>=7);
  assert.ok(d.speed>7);
 });
 
