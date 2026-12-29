@@ -1,4 +1,5 @@
 import {REGIONS} from '../lib/regions.js';
 export default {name:'regions',requiresStarter:true,description:'Explore seven hunting regions',async execute({reply,prefix}){
- return reply('🗺️ *Hunting Regions*\n'+Object.entries(REGIONS).map(([key,r])=>'• '+r.name+' ('+key+') | Lv '+r.minLevel+'-'+r.maxLevel).join('\n')+'\n\nNormal hunts select a random region. All players may travel to any region with '+prefix+'travel <region> or '+prefix+'travel random. Dragons encountered will belong to the selected region.');
+ const names={berk:'🏔️ Berk Cliffs (berk) | Lv 17-28',forest:'🌲 Whispering Forest (forest)',volcano:'🌋 Volcanic Ridge (volcano)',ocean:'🌊 Tidal Depths (ocean)',storm:'⚡ Storm Peaks (storm)',ruins:'🏛️ Ancient Ruins (ruins)',sanctuary:'🌿 Hidden Sanctuary (sanctuary)'};
+ return reply('✧ ═══ 🗺️ 𝐇𝐔𝐍𝐓𝐈𝐍𝐆 𝐑𝐄𝐆𝐈𝐎𝐍𝐒 🗺️ ═══ ✧\\n\\n'+Object.keys(REGIONS).map(key=>'✦ '+names[key]).join('\\n')+'\\n\\n━━━━━━━━━━━━━━━━━━\\n🌿 Normal hunts choose a random region.\\n🧭 All riders can travel to any region with '+prefix+'travel <region>.\\n🎲 Use '+prefix+'travel random to return to random-region hunts.\\n🐉 Each region has its own dragon habitat and spawn pool.'); 
 }};
