@@ -1,14 +1,18 @@
 import {speciesLore} from '../lib/species-lore.js';
 import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,searchDragonCatalog} from '../lib/dragons.js';
+import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,50);
 export default {
  name:'species',description:'Browse 500+ dragons by class, rarity, or name',
  async execute({args,reply,prefix}){
   const first=(args[0]||'').toLowerCase();
-  if(!first)return reply('🐉 *DRAGON BESTIARY*\n'+ALL_DRAGON_SPECIES.length+' species across seven classes.\nUse '+prefix+'species strike, '+prefix+'species rare 2, or '+prefix+'species Night Fury.');
+  if(!first)return reply('🐉 *DRAGON BESTIARY*\n'+(ALL_DRAGON_SPECIES.length+COLOSSAL_ARCHIVE_SPECIES.length)+' catalog entries.\nUse '+prefix+'species strike, '+prefix+'species rare 2, '+prefix+'species colossal, or '+prefix+'species Night Fury.');
   let entries,heading,page=1;
   if(DRAGON_CLASSES[first]){
    entries=ALL_DRAGON_SPECIES.filter(d=>d.dragonClass===first);heading=DRAGON_CLASSES[first].label+' Class';
+   page=Number(args[1]||1);
+  }else if(['colossal','archive'].includes(first)){
+   entries=COLOSSAL_ARCHIVE_SPECIES;heading='Colossal Archive';
    page=Number(args[1]||1);
   }else if(['common','uncommon','rare','epic','legendary'].includes(first)){
    entries=ALL_DRAGON_SPECIES.filter(d=>d.rarity.toLowerCase()===first);heading=first+' Dragons';
