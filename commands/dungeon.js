@@ -14,8 +14,11 @@ const monsterArtwork=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
- try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
- catch(error){if(error.code!=='ENOENT')throw error;return sock.sendMessage(message.key.remoteJid,{text:caption+'\n\n🖼️ Gate image missing: assets/dungeon_gates/'+GATE_FILES[key]},{quoted:message});}
+ for(const path of [join(gateImages,key,'gate.png'),join(gateImages,GATE_FILES[key])]){
+  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(path),caption},{quoted:message});}
+  catch(error){if(error.code!=='ENOENT')throw error;}
+ }
+ return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Add this gate image at assets/dungeon_gates/'+key+'/gate.png'},{quoted:message});
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
@@ -65,13 +68,13 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   const safeName=r.enemy.species.toLowerCase().replace(/[^a-z0-9]+/g,'_');
   const cardFile=r.enemy.boss?BOSS_FILES[key]+'_card.png':safeName+'_card.png';
   const artworkFile=r.enemy.boss?BOSS_FILES[key]+'.png':safeName+'.png';
-  const cardPath=r.enemy.boss?join(bossCards,cardFile):join(monsterCards,key||'',cardFile);
-  const artworkPath=r.enemy.boss?join(bossArtwork,artworkFile):join(monsterArtwork,key||'',artworkFile);
+  const cardPaths=r.enemy.boss?[join(bossCards,key,'boss_card.png'),join(bossCards,cardFile)]:[join(monsterCards,key||'',cardFile)];
+  const artworkPaths=r.enemy.boss?[join(bossArtwork,key,'boss.png'),join(bossArtwork,artworkFile)]:[join(monsterArtwork,key||'',artworkFile)];
   let artworkBuffer=null;
-  try{artworkBuffer=await readFile(cardPath);}
-  catch(error){if(error.code!=='ENOENT')throw error;}
-  if(!artworkBuffer){try{artworkBuffer=await readFile(artworkPath);}
-  catch(error){if(error.code!=='ENOENT')throw error;}}
+  for(const path of [...cardPaths,...artworkPaths]){
+   try{artworkBuffer=await readFile(path);break;}
+   catch(error){if(error.code!=='ENOENT')throw error;}
+  }
   // New gates and later-floor monsters may not have individual art yet.
   // Reuse existing art from this gate first, then any committed dungeon monster image.
   if(!artworkBuffer){
