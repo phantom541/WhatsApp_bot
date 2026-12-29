@@ -6,7 +6,7 @@ import {DUNGEONS,dungeonKey,dungeonCaption} from '../lib/dungeons.js';
 import {BESTIARY,BOSS_MOVES,dungeonEnemy} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
-import {findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
+import {findCustomGateImage,findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossCards=join(root,'dungeon_boss_cards');
 const bossArtwork=join(root,'dungeon_bosses');
@@ -15,16 +15,8 @@ const monsterArtwork=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
- const folder=join(gateImages,key);
- let files=[];
- try{files=(await readdir(folder)).filter(file=>/\.(png|jpe?g|webp)$/i.test(file)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));}
- catch(error){if(error.code!=='ENOENT')throw error;}
- const preferred=['gate.png','gate.jpg','gate.jpeg','gate.webp'];
- const ordered=[...preferred.filter(file=>files.includes(file)),...files.filter(file=>!preferred.includes(file))];
- for(const file of ordered){
-  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(folder,file)),caption},{quoted:message});}
-  catch(error){if(error.code!=='ENOENT')throw error;}
- }
+ const custom=await findCustomGateImage(key,root);
+ if(custom)return sock.sendMessage(message.key.remoteJid,{image:custom,caption},{quoted:message});
  // Only the original six gates may use their original shared gate artwork.
  const legacyGates=new Set(['blue','orange','red','purple','black','purple-black']);
  if(legacyGates.has(key)){
