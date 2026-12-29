@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {activeDragon,setBattleLead,hasHealthyPartyMember} from '../lib/collection.js';
 import {enemyTurn,useMove} from '../lib/combat.js';
+import {dungeonFight} from '../lib/dungeon-combat.js';
 import {createColossus} from '../lib/colossi.js';
 import {colossusMoves,isColossusEntity} from '../lib/colossus-moves.js';
 import {ensureMoves} from '../lib/moves.js';
@@ -45,4 +46,27 @@ test('legacy Colossus records without colossusId still receive six canonical mov
  const result=useMove(p,6);
  assert.equal(result.error,undefined);
  assert.equal(result.move,colossusMoves(legacy)[5].name);
+});
+
+test('all seven Colossi can use move slots five and six in wild and dungeon battles',()=>{
+ for(let index=0;index<7;index++){
+  const beast=createColossus(index);
+  beast.hp=1_000_000;beast.maxHp=1_000_000;beast.speed=100_000;
+  const p={dragons:[beast],party:[beast.id],activeDragonId:beast.id,activeEncounter:{species:'Training Target',level:1,hp:10_000_000,maxHp:10_000_000,attack:1,defense:0,speed:1}};
+  const expected=colossusMoves(beast);
+  for(const slot of [5,6]){
+   const result=useMove(p,slot);
+   assert.equal(result.error,undefined,beast.species+' wild slot '+slot);
+   assert.equal(result.move,expected[slot-1].name);
+  }
+  const dungeonBeast=createColossus(index);
+  dungeonBeast.hp=1_000_000;dungeonBeast.maxHp=1_000_000;
+  const dungeonPlayer={dragons:[dungeonBeast],party:[dungeonBeast.id],activeDragonId:dungeonBeast.id,dungeonBattle:{enemy:{species:'Training Dungeon Mob',level:1,hp:10_000_000,maxHp:10_000_000,attack:1,defense:0,speed:1,dungeonKey:'green'}}};
+  const dungeonMoves=colossusMoves(dungeonBeast);
+  for(const slot of [5,6]){
+   const result=dungeonFight(dungeonPlayer,slot);
+   assert.equal(result.error,undefined,dungeonBeast.species+' dungeon slot '+slot);
+   assert.equal(result.move,dungeonMoves[slot-1].name);
+  }
+ }
 });
