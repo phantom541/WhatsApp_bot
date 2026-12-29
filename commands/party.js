@@ -92,7 +92,7 @@ export default {
    ...rows,
    '🔮 𝐅𝐎𝐑𝐌𝐀𝐓𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
    'Inspect: '+prefix+'party <1-6>',
-   'Techniques: '+prefix+'party <1-6> --moves',
+   'Techniques: '+prefix+'party <1-6> --moves',\n   'Transfer to den: '+prefix+'transfer <party position> den',
    '⌬ END OF FORMATION SIGNAL ⌬'
   ].join('\n\n'));
  }
