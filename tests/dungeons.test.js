@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 import {DUNGEONS,dungeonKey,dungeonCaption} from '../lib/dungeons.js';
-test('exactly six distinct portals have images and atmospheric captions',async()=>{
- assert.deepEqual(Object.keys(DUNGEONS),['blue','orange','red','purple','black','purple-black']);
+test('all fifteen distinct portals have images and atmospheric captions',async()=>{
+ assert.deepEqual(Object.keys(DUNGEONS),['blue','orange','red','purple','black','purple-black','green','silver','gold','teal','crimson','white','azure','bronze','rose']);
  for(const [key,gate] of Object.entries(DUNGEONS)){
   assert.ok(gate.image);
   const image=await readFile(join(dirname(fileURLToPath(import.meta.url)),'..','assets','dungeon_gates',gate.image));
