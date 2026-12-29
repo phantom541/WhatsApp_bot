@@ -1,5 +1,6 @@
 import {speciesLore} from '../lib/species-lore.js';
-import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,dragonSpeciesInfo} from '../lib/dragons.js';
+import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,dragonSpeciesInfo,normalizeDragonName} from '../lib/dragons.js';
+import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,50);
 export default {
  name:'species',description:'Browse 500+ dragons by class, rarity, or name',
@@ -14,9 +15,9 @@ export default {
    entries=ALL_DRAGON_SPECIES.filter(d=>d.rarity.toLowerCase()===first);heading=first+' Dragons';
    page=Number(args[1]||1);
   }else{
-   const found=dragonSpeciesInfo(args.join(' '));
+   const query=args.join(' ');\n   const found=dragonSpeciesInfo(query)||COLOSSAL_ARCHIVE_SPECIES.find(d=>normalizeDragonName(d.species)===normalizeDragonName(query));
    if(!found)return reply('Species not found. Use '+prefix+'species to browse.');
-   const lore=speciesLore(found.baseSpecies||found.species);
+   const lore=speciesLore(found.baseSpecies||found.species);\n   if(found.archiveOnly)return reply('🐉 *'+clean(found.species)+'*\\nClass: '+clean(found.dragonClass)+'\\nRarity: '+found.rarity+'\\nPower tier: '+found.powerTier+'/5\\nOrigin: '+clean(found.origin)+'\\nStatus: Archive entry only\\n'+clean(found.description));
    return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:''));
   }
   const pages=Math.ceil(entries.length/12);
