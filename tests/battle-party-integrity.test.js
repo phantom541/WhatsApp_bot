@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activeDragon,setBattleLead,hasHealthyPartyMember,ensureCollection,partyDragon} from '../lib/collection.js';
+import {activeDragon,setBattleLead,hasHealthyPartyMember,ensureCollection,partyDragon,resumeDungeonWithPartyMember} from '../lib/collection.js';
 import {enemyTurn,useMove} from '../lib/combat.js';
 import {dungeonFight} from '../lib/dungeon-combat.js';
 import {createColossus} from '../lib/colossi.js';
@@ -94,4 +94,49 @@ test('legacy party object references are normalized and slot three resolves its 
  p.activeDragonId=wethermon.id;
  assert.equal(activeDragon(p),wethermon);
  assert.equal(hasHealthyPartyMember(p),true);
+});
+
+
+test('dungeon faint -> swap selects the exact healthy replacement and resumes with it',()=>{
+ const fainted=dragon('razorwhip','Razorwhip',1);
+ const replacement=createColossus(2);
+ replacement.hp=1_000_000;
+ replacement.maxHp=1_000_000;
+ const p={
+  dragons:[fainted,replacement],
+  party:[fainted.id,replacement.id],
+  activeDragonId:fainted.id,
+  activeDungeon:'green',
+  dungeonFloor:3,
+  dungeonBattle:{enemy:{species:'Test Dungeon Enemy',level:20,hp:1_000_000_000,maxHp:1_000_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
+ };
+ const faintResult=dungeonFight(p,1);
+ assert.equal(faintResult.needsSwitch,true);
+ assert.equal(fainted.hp,0);
+ assert.equal(p.pendingBattleSwitch.dragonId,fainted.id);
+ assert.equal(activeDragon(p),null);
+
+ const switched=resumeDungeonWithPartyMember(p,2);
+ assert.equal(switched.error,undefined);
+ assert.equal(switched.dragon.id,replacement.id);
+ assert.equal(p.activeDragonId,replacement.id);
+ assert.equal(p.pendingBattleSwitch,undefined);
+
+ const attackResult=dungeonFight(p,1);
+ assert.equal(attackResult.error,undefined);
+ assert.equal(attackResult.needsSwitch,undefined);
+ assert.equal(attackResult.dragonSpecies,replacement.species);
+ assert.equal(replacement.hp>0,true);
+ assert.equal(fainted.hp,0);
+ assert.ok(p.dungeonBattle,'The same dungeon encounter must remain active');
+});
+
+test('dungeon replacement rejects a fainted slot without changing the active fighter',()=>{
+ const fainted=dragon('fainted','Razorwhip',0);
+ const reserve=createColossus(3);
+ const p={dragons:[fainted,reserve],party:[fainted.id,reserve.id],activeDragonId:fainted.id,dungeonBattle:{enemy:{species:'Test',hp:1000,maxHp:1000,level:1,attack:1,defense:1,speed:1,dungeonKey:'green'}},pendingBattleSwitch:{dungeon:true,dragonId:fainted.id}};
+ const result=resumeDungeonWithPartyMember(p,1);
+ assert.match(result.error,/no healthy/i);
+ assert.equal(p.activeDragonId,fainted.id);
+ assert.ok(p.pendingBattleSwitch);
 });
