@@ -41,7 +41,9 @@ export default {
         [c('guild create Eclipse'), 'Found a new guild'],
         [c('guild invite'), 'Create a member invitation'],
         [c('guild info'), 'View your guild dossier'],
-        [c('guild top'), 'View the guild rankings']
+        [c('guild top'), 'View the guild rankings'],
+        [c('guildwar help'), 'Guild War challenge, score and rules'],
+        [c('guildwar status'), 'View active Guild War scores']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
         [c('dragons'), 'View your collection'],
