@@ -56,7 +56,7 @@ export default {
    // Expose the actual Node process, filesystem, module loader and command registry.
    const run=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','githubWriteFile','code',
     "const execute=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','githubWriteFile','return (async()=>{'+code+'})()');"+
-    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile);");
+    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,githubWriteFile);");
    const result=await run(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,githubWriteFile,code);
    const output=result===undefined?'undefined':typeof result==='string'?result:JSON.stringify(result);
    return reply('🧪 *Privileged eval result*\n'+String(output??'null').slice(0,3500));
