@@ -37,6 +37,8 @@ google-services.json
 # Dragon Bot runtime secrets and local state
 node_modules/
 auth/
+auth*/
+backups_audit/
 data/
 .env
 .env.*
