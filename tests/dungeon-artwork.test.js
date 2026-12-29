@@ -14,7 +14,7 @@ test('uploaded boss artwork is discoverable across the nine custom gate folders'
   const image=await findCustomBossImage(gate,assets);
   if(image){assert.ok(image.length>1000,gate+' boss image is empty');found++;}
  }
- assert.ok(found>=8,'Expected the eight uploaded boss images to be readable');
+ assert.equal(found,9,'All nine custom dungeon boss images must be readable');
 });
 
 test('custom monster artwork matches its numbered floor, including gate-prefixed filenames',async()=>{
