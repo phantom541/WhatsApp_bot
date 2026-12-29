@@ -1,6 +1,6 @@
 import {groupId,world,touchBattle,endBattle} from '../lib/world-events.js';
 import {updateDatabase} from '../lib/database.js';
-import {activeDragon,ensureCollection,hasHealthyPartyMember} from '../lib/collection.js';
+import {activeDragon,ensureCollection,partyDragon} from '../lib/collection.js';
 import {enemyTurn} from '../lib/combat.js';
 export default {name:'swap',requiresStarter:true,description:'Switch active party member or rearrange formation',async execute({sender,reply,args,prefix,message}){
  const first=Number(args[0]),second=Number(args[1]);
@@ -24,13 +24,13 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
   if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
   ensureCollection(p);
   const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
-  const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
+  const d=partyDragon(p,first),id=d?.id;
   if(!d||!(Number(d.hp)>0))return {error:'That party slot has no healthy dragon or Colossus. Choose another slot.'};
   if(pvpBattle){
    if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active party member faints.'};
    p.activeDragonId=id;
    delete pvpBattle.pendingSwitch;
-   pvpBattle.turn=sender===pvpBattle.player?pvpBattle.opponent:pvpBattle.player;
+   pvpBattle.turn=sender;
    pvpBattle.lastActionAt=Date.now();
    return {pvp:true,species:d.species,next:pvpBattle.turn};
   }
