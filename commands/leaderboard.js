@@ -1,8 +1,21 @@
 import {readDatabase} from '../lib/database.js';
-import {riderRank,riderScore} from '../lib/rider-progression.js';
+import {riderRank,riderPhase,riderPhaseCount,riderXpNeeded} from '../lib/rider-progression.js';
 
 const safe=s=>String(s||'Rider').replace(/[\u0000-\u001F*_~]/g,'').slice(0,42);
 const fmt=n=>Math.max(0,Number(n)||0).toLocaleString('en-US');
+
+function totalRiderXp(player){
+ const level=Math.max(1,Math.min(12,Math.floor(Number(player.riderLevel)||1)));
+ const phase=riderPhase(player);
+ let total=0;
+ for(let l=1;l<level;l++){
+  for(let ph=1;ph<=riderPhaseCount(l);ph++)total+=riderXpNeeded(l,ph);
+ }
+ for(let ph=1;ph<phase;ph++)total+=riderXpNeeded(level,ph);
+ total+=Math.max(0,Number(player.riderXp)||0);
+ if(level===12&&phase===riderPhaseCount(level))total+=Math.max(0,Number(player.ascensionXp)||0);
+ return total;
+}
 
 export default {
  name:'leaderboard',
@@ -19,8 +32,7 @@ export default {
    const pouch=Math.max(0,Number(p.coins)||0),bank=Math.max(0,Number(p.bank)||0);
    return {
     name:safe(p.whatsappName||p.username||'Rider'),
-    riderPoints:riderScore(p),
-    riderXp:Math.max(0,Number(p.riderXp)||0),
+    riderXp:totalRiderXp(p),
     rank:riderRank(p),
     wealth:pouch+bank,
     dragons:Array.isArray(p.dragons)?p.dragons.length:0,
@@ -28,13 +40,13 @@ export default {
     quiz:Math.max(0,Number(p.triviaStats?.correct)||0)
    };
   });
-  const key=metric==='rider'?'riderPoints':metric==='coins'?'wealth':metric;
-  rows.sort((a,b)=>b[key]-a[key]||b.riderXp-a.riderXp||a.name.localeCompare(b.name));
+  const key=metric==='rider'?'riderXp':metric==='coins'?'wealth':metric;
+  rows.sort((a,b)=>b[key]-a[key]||a.name.localeCompare(b.name));
   const top=rows.slice(0,10);
   if(!top.length)return reply('🌌 𝐍𝐄𝐗𝐔𝐒 𝐒𝐘𝐒𝐓𝐄𝐌\n\nNo registered riders detected.\n\n⌬ Awaiting first soul-link.');
 
-  const label=metric==='rider'?'RIDER RANK':metric==='coins'?'TOTAL WEALTH':metric==='dragons'?'DRAGON COLLECTION':metric==='wins'?'BATTLE VICTORIES':'QUIZ RECORD';
-  const value=p=>metric==='rider'?p.rank+'  ✦  '+fmt(p.riderXp)+' XP':fmt(p[key])+' '+metric.toUpperCase();
+  const label=metric==='rider'?'TOTAL RIDER XP':metric==='coins'?'TOTAL WEALTH':metric==='dragons'?'DRAGON COLLECTION':metric==='wins'?'BATTLE VICTORIES':'QUIZ RECORD';
+  const value=p=>metric==='rider'?p.rank+'  ✦  '+fmt(p.riderXp)+' TOTAL XP':fmt(p[key])+' '+metric.toUpperCase();
   const medals=['🥇','🥈','🥉'];
   const podium=top.slice(0,3).map((p,i)=>'✧ '+medals[i]+'  0'+(i+1)+'  /  '+(i===0?'APEX':i===1?'ASCENDANT':'ELITE')+'\n\n*'+p.name+'*\n🐉 '+p.rank+'\n💠 '+value(p)).join('\n\n◈ ─────── ◈\n\n');
   const rest=top.slice(3).map((p,i)=>'〔 '+String(i+4).padStart(2,'0')+' 〕  *'+p.name+'*\n\n✦ '+value(p)+'\n🐲 '+p.dragons+' Dragon Links').join('\n\n');
@@ -62,7 +74,7 @@ export default {
    '⌬ '+prefix+'lb rider  /  coins  /  dragons',
    '⌬ '+prefix+'lb wins   /  quiz',
    '',
-   '🌠 RIDER = progression score',
+   '🌠 RIDER = total accumulated progression XP',
    '🪙 COINS = pouch + bank'
   ].filter(Boolean).join('\n'));
  }
