@@ -7,7 +7,7 @@ import capture from './capture.js';
 import swapCommand from './swap.js';
 const safe=s=>String(s||'Unknown').replace(/[\u0000-\u001F*_~`]/g,'');
 const description=m=>m.description||('A '+String(m.type||'mystic')+' technique that channels its element into a focused attack.');
-const moveLine=(m,i,prefix)=>'╭─ [ '+(i+1)+' ] '+safe(m.name)+'\n│ TYPE  '+safe(m.type||'Unknown')+'\n│ POWER '+(m.power??'—')+'   /   ACC '+(m.accuracy??100)+'%\n╰─ SELECT  '+prefix+'battlefight '+(i+1);
+const TYPE_ICON={shadow:'🌑',metal:'⚙️',tide:'🌊',storm:'⚡',stone:'🪨',ember:'🔥',bloom:'🌿',frost:'❄️',venom:'☠️',mystic:'✨'};\nconst moveLine=(m,i,prefix)=>`${i+1}. ${TYPE_ICON[String(m.type||'mystic').toLowerCase()]||'✨'} *${safe(m.name)}*  •  ${safe(m.type||'mystic')}\n   💥 ${m.power??'—'} PWR  🎯 ${m.accuracy??100}%  🔋 ${m.pp??m.maxPP??10}/${m.maxPP??m.pp??10} PP\n   ➜ ${prefix}battlefight ${i+1}`;
 export default {name:'battle',requiresStarter:true,description:'Show battle actions or moves/items',async execute({sender,reply,args,prefix,message}){
  const db=await readDatabase(),p=db.players[sender],group=groupId(message?.key?.remoteJid),battle=group&&world(db).battles[group],pvp=battle?.kind==='pvp'&&[battle.player,battle.opponent].includes(sender);
  if(!p)return reply('Register first with '+prefix+'register.');
@@ -28,7 +28,7 @@ export default {name:'battle',requiresStarter:true,description:'Show battle acti
   if(!d)return reply('No healthy party dragon. Use '+prefix+'flee then '+prefix+'rest.');
   const colossus=colossusMoves(d);
   const moves=colossus|| (ensureMoves(d),d.moves);
-  return reply('╔═══ ⚔️ TACTICAL CONSOLE ═══╗\nUNIT  /  '+safe(d.species)+'\nLOADOUT  /  '+moves.length+' EQUIPPED TECHNIQUES\n╚═══════════════════════════╝\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n\nINPUT  /  '+prefix+'battlefight <1-'+moves.length+'>\nChoose one technique to commit your turn.');
+  return reply('⚔️ *'+safe(d.species)+' | MOVE MENU*\n❤️ HP '+(d.hp??'?')+'/'+(d.maxHp??'?')+'  •  🐉 '+moves.length+' moves\n━━━━━━━━━━━━━━━━━━\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n━━━━━━━━━━━━━━━━━━\n🎮 Choose a move number to attack.\n🔋 PP runs out when a move is used.');
  }
  return reply('⚔️ *BATTLE COMMANDS*\n'+prefix+'battle fight - view available moves\n'+prefix+'battle item - view usable items\n'+prefix+'flee - leave the battle\n'+(pvp?prefix+'battle switch 2 - replace a fainted dragon in PvP\n':'')+prefix+'swap 2 - switch/rearrange party dragon');
 }};
