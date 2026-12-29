@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ALL_DRAGON_SPECIES,dragonSpeciesInfo,normalizeDragonName} from '../lib/dragons.js';
-import {FRANCHISE_DRAGONS,FRANCHISE_SOURCE} from '../lib/franchise-species.js';
+import {FRANCHISE_DRAGONS,FRANCHISE_SOURCE,COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 import {ORIGINAL_DRAGONS} from '../lib/dragon-species.js';
 import {generateWild,REGIONS,RARITIES} from '../lib/regions.js';
 import {ensureMoves,signatureMove} from '../lib/moves.js';
@@ -36,4 +36,12 @@ test('each dragon receives four moves with a signature move',()=>{
   assert.equal(dragon.moves.length,4,d.species);
   assert.equal(dragon.moves[3].name,signatureMove(dragon).name);
  }
+});
+
+test('Bewilderbeast is searchable in the archive without entering wild spawn pools',()=>{
+ const entry=COLOSSAL_ARCHIVE_SPECIES.find(d=>normalizeDragonName(d.species)==='bewilderbeast');
+ assert.ok(entry);
+ assert.equal(entry.archiveOnly,true);
+ assert.equal(dragonSpeciesInfo('Bewilderbeast'),null);
+ assert.ok(!ALL_DRAGON_SPECIES.some(d=>normalizeDragonName(d.species)==='bewilderbeast'));
 });
