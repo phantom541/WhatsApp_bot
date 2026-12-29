@@ -11,9 +11,8 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
    const p=db.players[sender];if(!p)return {error:'Register first.'};
    ensureCollection(p);
    if(first>p.party.length||second>p.party.length)return {error:'Your party has '+p.party.length+' member(s). Choose two occupied positions from 1 to '+p.party.length+'.'};
-   const a=first-1,b=second-1;
-   [p.party[a],p.party[b]]=[p.party[b],p.party[a]];
-   return {first,second,aId:p.party[a]||null,bId:p.party[b]||null};
+   [p.party[first-1],p.party[second-1]]=[p.party[second-1],p.party[first-1]];
+   return {first,second};
   });
   if(r.error)return reply(r.error);
   return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Use '+prefix+'party to view your new lineup.');
