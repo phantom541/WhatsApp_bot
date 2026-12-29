@@ -6,7 +6,7 @@ import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 test('every dungeon monster has five distinct named attacks',()=>{
  const all=Object.values(BESTIARY).flatMap(d=>d.mobs);
  assert.equal(all.length,210);
- assert.equal(new Set(all).size,30);
+ assert.equal(new Set(all).size,210);
  assert.equal(Object.keys(MONSTER_MOVES).length,210);
  const names=[];
  for(const species of all){
