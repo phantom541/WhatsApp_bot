@@ -25,7 +25,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
   ensureCollection(p);
   const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
-  if(!d||Number(d.hp)<=0)return {error:'That party slot has no healthy dragon or Colossus. Choose another slot.'};
+  if(!d||!(Number(d.hp)>0))return {error:'That party slot has no healthy dragon or Colossus. Choose another slot.'};
   if(pvpBattle){
    if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active party member faints.'};
    p.activeDragonId=id;
