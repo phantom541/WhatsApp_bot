@@ -2,9 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {challenge,accept,decline,expireInvites,PVP_INVITE_MS,pvpMove,cancelPvp} from '../lib/pvp.js';
 import {expireWorld,world,BATTLE_IDLE} from '../lib/world-events.js';
+import {createColossus} from '../lib/colossi.js';
 const group='duel@g.us',a='a@s.whatsapp.net',b='b@s.whatsapp.net';
 const dragon=id=>({id,species:'Night Fury',dragonClass:'strike',hp:150,maxHp:150,attack:30,defense:12,speed:30,level:10});
 const setup=()=>({players:{[a]:{dragons:[dragon('a1')],party:['a1']},[b]:{dragons:[dragon('b1')],party:['b1']}}});
+test('PvP Colossus can select move slots five and six',()=>{
+ const db=setup(),beast=createColossus(0);
+ beast.hp=100000;beast.maxHp=100000;beast.speed=100000;
+ db.players[a].dragons=[beast];db.players[a].party=[beast.id];
+ db.players[b].dragons[0].hp=100000;db.players[b].dragons[0].maxHp=100000;
+ challenge(db,group,a,b,1000);accept(db,group,b,1001);
+ const fifth=pvpMove(db,group,a,5,1002);
+ assert.equal(fifth.error,undefined);
+ assert.equal(fifth.move,beast.moves?.[4]?.name||'Lunar Ambush');
+ assert.equal(world(db).battles[group].turn,b);
+ pvpMove(db,group,b,1,1003);
+ const sixth=pvpMove(db,group,a,6,1004);
+ assert.equal(sixth.error,undefined);
+ assert.equal(sixth.move,'Shadowstep Claw');
+});
+
 test('PvP invitation accepts only the challenged player',()=>{const db=setup();assert.equal(challenge(db,group,a,b,1000).ok,true);assert.match(accept(db,group,a,1001).error,/Only/);assert.equal(accept(db,group,b,1002).ok,true);assert.equal(world(db).battles[group].kind,'pvp');});
 test('PvP turn order prevents unauthorized attacks',()=>{const db=setup();challenge(db,group,a,b,1000);accept(db,group,b,1001);assert.match(pvpMove(db,group,b,1,1002).error,/not your turn/);const first=pvpMove(db,group,a,1,1003);assert.equal(first.miss===true||first.damage>0,true);assert.equal(world(db).battles[group].turn,b);});
 test('PvP cancels after two idle minutes',()=>{const db=setup();challenge(db,group,a,b,1000);accept(db,group,b,1001);const events=expireWorld(db,1001+BATTLE_IDLE);assert.match(events[0].text,/PvP battle cancelled/);assert.equal(world(db).battles[group],undefined);});
