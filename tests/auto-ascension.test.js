@@ -4,7 +4,7 @@ import {awardXp} from '../lib/progression.js';
 
 test('dragon automatically ascends when reaching level 10',()=>{
  const d={id:'auto-one',species:'Skrill',dragonClass:'Strike',level:9,xp:0,hp:50,maxHp:50,attack:10,defense:5,speed:6};
- awardXp(d,270);
+ awardXp(d,230);
  assert.equal(d.level,10);
  assert.equal(d.species,'Ascended Skrill');
  assert.equal(d.evolutionStage,1);
