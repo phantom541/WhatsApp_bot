@@ -15,20 +15,23 @@ const monsterArtwork=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
- const preferred=[join(gateImages,key,'gate.png'),join(gateImages,GATE_FILES[key])];
- for(const path of preferred){
-  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(path),caption},{quoted:message});}
-  catch(error){if(error.code!=='ENOENT')throw error;}
- }
- // Uploaded gate artwork may have its original/random filename. Find an image in that gate folder.
+ const folder=join(gateImages,key);
  let files=[];
- try{files=(await readdir(join(gateImages,key))).filter(file=>/\\.(png|jpe?g|webp)$/i.test(file)).sort();}
+ try{files=(await readdir(folder)).filter(file=>/\.(png|jpe?g|webp)$/i.test(file)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));}
  catch(error){if(error.code!=='ENOENT')throw error;}
- for(const file of files){
-  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,key,file)),caption},{quoted:message});}
+ const preferred=['gate.png','gate.jpg','gate.jpeg','gate.webp'];
+ const ordered=[...preferred.filter(file=>files.includes(file)),...files.filter(file=>!preferred.includes(file))];
+ for(const file of ordered){
+  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(folder,file)),caption},{quoted:message});}
   catch(error){if(error.code!=='ENOENT')throw error;}
  }
- return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Add a gate image at assets/dungeon_gates/'+key+'/'},{quoted:message});
+ // Only the original six gates may use their original shared gate artwork.
+ const legacyGates=new Set(['blue','orange','red','purple','black','purple-black']);
+ if(legacyGates.has(key)){
+  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
+  catch(error){if(error.code!=='ENOENT')throw error;}
+ }
+ return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ This gate has no uploaded artwork yet: assets/dungeon_gates/'+key+'/'},{quoted:message});
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
@@ -85,18 +88,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
    try{artworkBuffer=await readFile(path);break;}
    catch(error){if(error.code!=='ENOENT')throw error;}
   }
-  // New gates and later-floor monsters may not have individual art yet.
-  // Reuse existing art from this gate first, then any committed dungeon monster image.
-  if(!artworkBuffer&&!r.enemy.boss){
-   const folders=[key,...Object.keys(DUNGEONS).filter(g=>g!==key)];
-   for(const folder of folders){
-    let files=[];try{files=(await readdir(join(monsterArtwork,folder))).filter(file=>file.toLowerCase().endsWith('.png')).sort();}
-    catch(error){if(error.code!=='ENOENT')throw error;}
-    if(!files.length)continue;
-    try{artworkBuffer=await readFile(join(monsterArtwork,folder,files[0]));break;}
-    catch(error){if(error.code!=='ENOENT')throw error;}
-   }
-  }
+  // Never substitute artwork from another gate. Missing custom art stays missing.
   if(artworkBuffer)return sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
   return reply(caption+'\\n🖼️ Dungeon artwork is not available in assets yet.');
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/15\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
