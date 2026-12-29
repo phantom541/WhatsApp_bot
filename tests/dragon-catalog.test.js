@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ALL_DRAGON_SPECIES,dragonSpeciesInfo,normalizeDragonName} from '../lib/dragons.js';
+import {ALL_DRAGON_SPECIES,dragonSpeciesInfo,normalizeDragonName,searchDragonCatalog} from '../lib/dragons.js';
 import {FRANCHISE_DRAGONS,FRANCHISE_SOURCE,COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 import {ORIGINAL_DRAGONS} from '../lib/dragon-species.js';
 import {generateWild,REGIONS,RARITIES} from '../lib/regions.js';
@@ -38,10 +38,11 @@ test('each dragon receives four moves with a signature move',()=>{
  }
 });
 
-test('Bewilderbeast is searchable in the archive without entering wild spawn pools',()=>{
- const entry=COLOSSAL_ARCHIVE_SPECIES.find(d=>normalizeDragonName(d.species)==='bewilderbeast');
- assert.ok(entry);
- assert.equal(entry.archiveOnly,true);
- assert.equal(dragonSpeciesInfo('Bewilderbeast'),null);
+test('global bestiary search finds every catalog species and archive-only Colossi',()=>{
+ for(const entry of ALL_DRAGON_SPECIES)assert.equal(searchDragonCatalog(entry.species)[0]?.species,entry.species);
+ const bewilder=searchDragonCatalog('Bewilderbeast')[0];
+ assert.equal(bewilder?.archiveOnly,true);
+ assert.equal(bewilder?.species,'Bewilderbeast');
+ assert.ok(searchDragonCatalog('Woolly').some(d=>d.species==='Woolly Howl'));
  assert.ok(!ALL_DRAGON_SPECIES.some(d=>normalizeDragonName(d.species)==='bewilderbeast'));
 });
