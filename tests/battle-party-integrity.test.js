@@ -48,6 +48,20 @@ test('legacy Colossus records without colossusId still receive six canonical mov
  assert.equal(result.move,colossusMoves(legacy)[5].name);
 });
 
+test('legacy Colossus records with a generic species label still resolve six moves',()=>{
+ const beast=createColossus(1);
+ const legacy={...beast,colossusId:undefined,species:'Colossus',name:beast.species,isColossus:true,moves:[]};
+ assert.equal(isColossusEntity(legacy),true);
+ ensureMoves(legacy);
+ assert.equal(legacy.moves.length,6);
+ const p={dragons:[legacy],party:[legacy.id],activeDragonId:legacy.id,activeEncounter:{species:'Training Target',level:1,hp:999999,maxHp:999999,attack:1,defense:1,speed:1}};
+ for(const slot of [5,6]){
+  const result=useMove(p,slot);
+  assert.equal(result.error,undefined,'legacy Colossus slot '+slot);
+  assert.equal(result.move,colossusMoves(legacy)[slot-1].name);
+ }
+});
+
 test('all seven Colossi can use move slots five and six in wild and dungeon battles',()=>{
  for(let index=0;index<7;index++){
   const beast=createColossus(index);
