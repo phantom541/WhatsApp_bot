@@ -1,10 +1,10 @@
-# Silver Dungeon Custom Monsters
+# Dungeon Silver Monster Images
 
-Place your five custom monster card images here:
-- monster_01.png
-- monster_02.png
-- monster_03.png
-- monster_04.png
-- monster_05.png
+Put all five monster images directly in this single folder. Use these filenames so they can be identified easily:
+- monster_1.png
+- monster_2.png
+- monster_3.png
+- monster_4.png
+- monster_5.png
 
-This folder is reserved for user-added content. Existing dungeon monsters remain unchanged.
+JPG, JPEG, WEBP, or PNG are fine; keep the base names monster_1 through monster_5.
