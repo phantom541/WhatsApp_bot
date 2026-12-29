@@ -36,6 +36,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
   }
   if(p.dungeonBattle){
    p.activeDragonId=id;
+   if(group)touchBattle(db,group,sender);
    const resumed=Boolean(p.pendingBattleSwitch);
    delete p.pendingBattleSwitch;
    return {dungeon:true,resumed,species:d.species};
