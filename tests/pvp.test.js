@@ -25,7 +25,14 @@ test('a fainted PvP dragon requires an explicit switch and never auto-switches',
  const replacement=dragon('b2');db.players[b].dragons.push(replacement);db.players[b].party.push(replacement.id);
  db.players[b].dragons.find(d=>d.id==='b1').hp=1;
  battle.turn=a;
- const hit=pvpMove(db,groupBattle,a,1,1002);
+ let hit;
+ // PvP moves can miss; retry the same attack turn until the low-HP target is hit.
+ for(let attempt=0;attempt<30;attempt++){
+  hit=pvpMove(db,groupBattle,a,1,1002+attempt*2);
+  if(hit.needsSwap)break;
+  assert.equal(hit.miss,true);
+  pvpMove(db,groupBattle,b,1,1003+attempt*2);
+ }
  assert.equal(hit.needsSwap,true);
  assert.equal(battle.pendingSwitch,b);
  assert.equal(battle.turn,b);
