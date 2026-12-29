@@ -1,11 +1,20 @@
 import {updateDatabase} from '../lib/database.js';
 import {REGIONS} from '../lib/regions.js';
+import {randomInt} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const regionImages=join(dirname(fileURLToPath(import.meta.url)),'..','assets','regions');
 const imageExtensions=new Set(['.png','.jpg','.jpeg','.webp']);
+
+async function findRegionImage(key){
+ const folder=join(regionImages,key);
+ const files=await readdir(folder);
+ const imageName=files.find(name=>name.toLowerCase()==='region.png')
+  ||files.filter(name=>imageExtensions.has(name.slice(name.lastIndexOf('.')).toLowerCase())).sort()[0];
+ return imageName?readFile(join(folder,imageName)):null;
+}
 
 export default {
  name:'travel',
@@ -15,29 +24,30 @@ export default {
   const key=(args[0]||'').toLowerCase();
   if(key!=='random'&&!REGIONS[key])return reply('Use '+prefix+'travel random or a region key shown in '+prefix+'regions.');
 
+  const destinationKey=key==='random'
+   ?Object.keys(REGIONS)[randomInt(Object.keys(REGIONS).length)]
+   :key;
+  const destination=REGIONS[destinationKey];
+
   const result=await updateDatabase(db=>{
    const p=db.players[sender];
-   if(!p)return 'Register first with '+prefix+'register.';
-   if(p.activeEncounter||p.pendingRecruit)return 'Finish the current encounter first.';
+   if(!p)return {error:'Register first with '+prefix+'register.'};
+   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish the current encounter first.'};
    p.region=key==='random'?null:key;
-   return key==='random'
-    ?'🎲 Your hunts now choose a random region.'
-    :'🗺️ You travelled to '+REGIONS[key].name+'. Your future hunts will use this region. Change region anytime with '+prefix+'travel <region> or '+prefix+'travel random.';
+   const caption=key==='random'
+    ?'🎲 *Random travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🧭 Your hunts will continue choosing a random region each time.'
+    :'🗺️ *Travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🐉 Your future hunts will use this region.\n\nChange destination anytime with '+prefix+'travel <region> or return to random hunts with '+prefix+'travel random.';
+   return {caption};
   });
 
-  if(key==='random')return reply(result);
+  if(result.error)return reply(result.error);
 
   try{
-   const folder=join(regionImages,key);
-   const files=await readdir(folder);
-   const imageName=files.find(name=>name.toLowerCase()==='region.png')
-    ||files.find(name=>imageExtensions.has(name.slice(name.lastIndexOf('.')).toLowerCase()));
-   if(!imageName)return reply(result+'\n\n🖼️ No region image found in assets/regions/'+key+'/');
-   const image=await readFile(join(folder,imageName));
-   return sock.sendMessage(message.key.remoteJid,{image,caption:result},{quoted:message});
+   const image=await findRegionImage(destinationKey);
+   if(image)return sock.sendMessage(message.key.remoteJid,{image,caption:result.caption},{quoted:message});
   }catch(error){
-   if(error.code==='ENOENT')return reply(result+'\n\n🖼️ No region image found in assets/regions/'+key+'/');
-   throw error;
+   if(error.code!=='ENOENT')throw error;
   }
+  return reply(result.caption+'\n\n🖼️ Region artwork is not available yet.');
  }
 };
