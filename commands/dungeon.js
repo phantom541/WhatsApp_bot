@@ -14,11 +14,20 @@ const monsterArtwork=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
- for(const path of [join(gateImages,key,'gate.png'),join(gateImages,GATE_FILES[key])]){
+ const preferred=[join(gateImages,key,'gate.png'),join(gateImages,GATE_FILES[key])];
+ for(const path of preferred){
   try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(path),caption},{quoted:message});}
   catch(error){if(error.code!=='ENOENT')throw error;}
  }
- return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Add this gate image at assets/dungeon_gates/'+key+'/gate.png'},{quoted:message});
+ // Uploaded gate artwork may have its original/random filename. Find an image in that gate folder.
+ let files=[];
+ try{files=(await readdir(join(gateImages,key))).filter(file=>/\\.(png|jpe?g|webp)$/i.test(file)).sort();}
+ catch(error){if(error.code!=='ENOENT')throw error;}
+ for(const file of files){
+  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,key,file)),caption},{quoted:message});}
+  catch(error){if(error.code!=='ENOENT')throw error;}
+ }
+ return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Add a gate image at assets/dungeon_gates/'+key+'/'},{quoted:message});
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
