@@ -11,7 +11,7 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossImages=join(root,'dungeon_bosses');
 const monsterImages=join(root,'dungeon_monsters');
 const gateImages=join(root,'dungeon_gates');
-const GATE_FILES=Object.freeze({blue:'blue.png',orange:'orange.png',red:'red.png',purple:'purple.png',black:'black.png','purple-black':'purple-black.png'});
+const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
  catch(error){if(error.code!=='ENOENT')throw error;return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Gate image missing: assets/dungeon_gates/'+GATE_FILES[key]},{quoted:message});}
@@ -59,9 +59,9 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  '',
  '🔮 _'+DUNGEONS[key].scry+'_',
  '',
- '\n_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
+ '_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
  '',
- '\n⚔️ *MISSION LINK ACTIVE*',
+ '⚔️ *MISSION LINK ACTIVE*',
  '➤ *'+prefix+'dungeon next*'
 ].join('\n'));}
  if(action==='next'||action==='fight'){
