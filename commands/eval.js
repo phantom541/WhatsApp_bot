@@ -28,7 +28,7 @@ export default {
   const db=await readDatabase();
   if(!hasEvalAccess(db,phone))return reply('⛔ Eval access denied. Only the Creator or a player explicitly granted access can use this command.');
   const code=args.join(' ').trim();
-  if(!code)return reply('⚠️ *Privileged live eval*\nUsage: '+prefix+'eval <JavaScript>\nThis has full bot-process and file access. Source edits save to disk but loaded modules may need reloading or a restart.\nGrant: '+prefix+'evalgrant @player\nRevoke: '+prefix+'evalrevoke @player');
+  if(!code)return reply('⚠️ *Privileged live eval*\nUsage: '+prefix+'eval <JavaScript>\nFull process and filesystem access. Helpers: writeFile(file,content), editFile(file,search,replacement). Paths resolve from bot root. Changes persist on disk; restart/reload may be needed for loaded modules.\nGrant: '+prefix+'evalgrant @player\nRevoke: '+prefix+'evalrevoke @player');
   try{
    // This is deliberately NOT a sandbox. Eval-authorized users are trusted code administrators.
    // Expose the actual Node process, filesystem, module loader and command registry.
