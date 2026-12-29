@@ -1,17 +1,17 @@
 import { updateDatabase } from '../lib/database.js';
 import { roleOf } from '../lib/roles.js';
-import { targetPlayer, logStaff } from '../lib/admin.js';
+import { targetPlayer, logStaff, targetFromMessage } from '../lib/admin.js';
 import { phoneDigits } from '../lib/identity.js';
 import { grantSeaEye } from '../lib/sea-eyes.js';
 
 export default {
   name: 'grant-eye',
   description: 'Creator-only grant of a Sea Eye to a registered player',
-  async execute({ phone, reply, args, prefix }) {
-    const target = phoneDigits(args[0]);
-    const eyeId = String(args[1] || '').toLowerCase();
-    if (target.length < 8 || !eyeId) {
-      return reply('Usage: ' + prefix + 'grant-eye NUMBER blazz\nEyes: blazz, sino, dezer, aeria, beru, vapir, zite');
+  async execute({ phone, reply, args, prefix, message }) {
+    const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
+    const eyeId = String(rest[0] || '').toLowerCase();
+    if (!target || !eyeId) {
+      return reply('Usage: ' + prefix + 'grant-eye NUMBER blazz, tag a player, or reply to their message with '+prefix+'grant-eye blazz.\nEyes: blazz, sino, dezer, aeria, beru, vapir, zite');
     }
     const result = await updateDatabase(db => {
       if (roleOf(db, phone) !== 'creator') return { error: '⛔ Only the Creator can grant a Sea Eye.' };
