@@ -30,6 +30,20 @@ async function sendGateImage(sock,message,key,caption){
  return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Add a gate image at assets/dungeon_gates/'+key+'/'},{quoted:message});
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
+const customMonsterArtwork=join(root,'custom_dungeon_content');
+async function findCustomMonsterImage(key,enemy,floor){
+ if(enemy.boss)return null;
+ const folder=join(customMonsterArtwork,key,'monsters');
+ let files=[];
+ try{files=(await readdir(folder)).filter(file=>/\\.(png|jpe?g|webp)$/i.test(file)).sort();}
+ catch(error){if(error.code!=='ENOENT')throw error;}
+ if(!files.length)return null;
+ const normalized=String(enemy.species||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+ const exact=files.find(file=>file.toLowerCase().replace(/\\.(png|jpe?g|webp)$/i,'').replace(/^\\d+_/,'').toLowerCase()===normalized);
+ const selected=exact||files[Math.max(0,((Number(floor)||1)-1)%files.length)];
+ try{return await readFile(join(folder,selected));}
+ catch(error){if(error.code!=='ENOENT')throw error;return null;}
+}
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
  const action=(args[0]||'').toLowerCase(),group=groupId(message.key.remoteJid);
  if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*200:0;p.coins=(p.coins||0)+reward;p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
