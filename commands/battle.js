@@ -28,7 +28,7 @@ export default {name:'battle',requiresStarter:true,description:'Show battle acti
   const d=activeDragon(p);
   if(!d)return reply('No healthy party dragon. Use '+prefix+'flee then '+prefix+'rest.');
   ensureMoves(d);
-  const moves=d.moves;
+  const moves=colossusMoves(d)||d.moves;
   return reply('⚔️ *'+safe(d.species)+' | MOVE MENU*\n❤️ HP '+(d.hp??'?')+'/'+(d.maxHp??'?')+'  •  🐉 '+moves.length+' moves\n━━━━━━━━━━━━━━━━━━\n'+moves.map((m,i)=>moveLine(m,i,prefix)).join('\n')+'\n━━━━━━━━━━━━━━━━━━\n⚡ *Choose your move!*\n🔋 PP is spent when a move is used.');
  }
  return reply('⚔️ *BATTLE COMMANDS*\n'+prefix+'battle fight - view available moves\n'+prefix+'battle item - view usable items\n'+prefix+'flee - leave the battle\n'+(pvp?prefix+'battle switch 2 - replace a fainted dragon in PvP\n':'')+prefix+'swap 2 - switch/rearrange party dragon');
