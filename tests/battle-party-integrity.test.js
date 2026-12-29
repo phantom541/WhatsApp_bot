@@ -10,8 +10,8 @@ import {ensureMoves} from '../lib/moves.js';
 const dragon=(id,species='Timberjack',hp=120)=>({id,species,hp,maxHp:120,attack:35,defense:5,speed:20,level:20,moves:[]});
 
 test('party slot one always becomes the lead when a new battle starts',()=>{
- const lead=dragon('timberjack','Timberjack'),beast=createColossus(0);
- const p={dragons:[lead,beast],party:[lead.id,beast.id],activeDragonId:beast.id};
+ const lead=dragon('timberjack','Timberjack'),reserves=[dragon('r2','Night Fury'),dragon('r3','Gronckle'),dragon('r4','Skrill'),dragon('r5','Razorwhip')],beast=createColossus(0);
+ const roster=[lead,...reserves,beast],p={dragons:roster,party:roster.map(d=>d.id),activeDragonId:beast.id};
  assert.equal(setBattleLead(p),lead);
  assert.equal(activeDragon(p),lead);
  assert.equal(p.activeDragonId,lead.id);
