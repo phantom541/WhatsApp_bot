@@ -20,7 +20,6 @@ Follow these stages in order and test each before advancing.
 
 ## Phase 3: Multiplayer
 - [ ] PvP and trading
-- [x] Rider guilds (create, invite, join, officer roles, member management, leadership transfer, disband, and rankings)
 - [x] Dragon, dungeon-monster, dungeon-boss, and Colossus visual cards
 
 ## Phase 4: World
