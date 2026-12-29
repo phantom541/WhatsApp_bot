@@ -5,6 +5,7 @@ import {
   riderPhase,
   riderPhaseCount,
   riderXpNeeded,
+  riderScore,
   RIDER_LEVEL_CAP
 } from '../lib/rider-progression.js';
 import sharp from 'sharp';
@@ -19,6 +20,36 @@ const escapeXml = value => String(value ?? '')
 const safeText = value => String(value ?? '')
   .replace(/[\r\n*_~`]/g, '')
   .slice(0, 42);
+
+const fmt = value => Math.max(0, Number(value) || 0).toLocaleString('en-US');
+
+function totalRiderXp(player) {
+  const level = Math.max(1, Math.min(RIDER_LEVEL_CAP, Math.floor(Number(player.riderLevel) || 1)));
+  const phase = riderPhase(player);
+  let total = 0;
+  for (let current = 1; current < level; current++) {
+    for (let step = 1; step <= riderPhaseCount(current); step++) total += riderXpNeeded(current, step);
+  }
+  for (let step = 1; step < phase; step++) total += riderXpNeeded(level, step);
+  total += Math.max(0, Number(player.riderXp) || 0);
+  if (level === RIDER_LEVEL_CAP && phase === riderPhaseCount(level)) {
+    total += Math.max(0, Number(player.ascensionXp) || 0);
+  }
+  return total;
+}
+
+function nextRank(player) {
+  const level = Math.max(1, Math.min(RIDER_LEVEL_CAP, Math.floor(Number(player.riderLevel) || 1)));
+  const phase = riderPhase(player);
+  if (level === RIDER_LEVEL_CAP && phase === riderPhaseCount(level)) return null;
+  const next = {...player};
+  if (phase < riderPhaseCount(level)) next.riderPhase = phase + 1;
+  else {
+    next.riderLevel = level + 1;
+    next.riderPhase = 1;
+  }
+  return riderRank(next);
+}
 
 async function rankCard(player, avatarBuffer, liveName) {
   const level = Math.max(1, Math.min(RIDER_LEVEL_CAP, Number(player.riderLevel) || 1));
@@ -70,6 +101,30 @@ export default {
     const player = db.players?.[sender];
     if (!player) return reply('Register first with ' + prefix + 'register.');
 
+    const players = Object.values(db.players || {}).filter(Boolean);
+    const sorted = [...players].sort((a, b) =>
+      riderScore(b) - riderScore(a) ||
+      totalRiderXp(b) - totalRiderXp(a) ||
+      String(a.whatsappName || '').localeCompare(String(b.whatsappName || ''))
+    );
+    const standing = Math.max(1, sorted.findIndex(p => p === player || (
+      p.phoneNumber && player.phoneNumber && p.phoneNumber === player.phoneNumber
+    )) + 1);
+    const level = Math.max(1, Math.min(RIDER_LEVEL_CAP, Math.floor(Number(player.riderLevel) || 1)));
+    const phase = riderPhase(player);
+    const maxPhase = riderPhaseCount(level);
+    const ascended = level === RIDER_LEVEL_CAP && phase === maxPhase;
+    const currentXp = Math.max(0, Number(ascended ? player.ascensionXp : player.riderXp) || 0);
+    const neededXp = ascended ? currentXp : riderXpNeeded(level, phase);
+    const percent = ascended ? 100 : Math.max(0, Math.min(100, Math.floor(currentXp / Math.max(1, neededXp) * 100)));
+    const barLength = 10;
+    const filled = ascended ? barLength : Math.round(percent / 100 * barLength);
+    const bar = '▰'.repeat(filled) + '▱'.repeat(barLength - filled);
+    const upcoming = nextRank(player);
+    const nextText = upcoming
+      ? '➡️ *Next Rank:* ' + upcoming + ' _(' + fmt(Math.max(0, neededXp - currentXp)) + ' XP away)_'
+      : '➡️ *Next Rank:* ✨ Ascended Rider _(Max rank reached)_';
+
     let avatarBuffer = null;
     try {
       const url = await sock.profilePictureUrl(sender, 'image');
@@ -82,9 +137,15 @@ export default {
     }
 
     const image = await rankCard(player, avatarBuffer, message.pushName);
-    return sock.sendMessage(message.key.remoteJid, {
-      image,
-      caption: '✧ 𝐑𝐈𝐃𝐄𝐑 𝐀𝐒𝐂𝐄𝐍𝐒𝐈𝐎𝐍 ✧\n\n🏆 *' + safeText(riderRank(player)) + '*\n💠 Soul progression synchronized\n\n⌬ COCO / ASTRAL RANK SYSTEM'
-    }, {quoted: message});
+    const caption = [
+      '━━━━━━━━━━━━━━',
+      '🏮 *Dragon Rider:* ' + safeText(message.pushName || player.whatsappName || 'Dragon Rider') + '  #' + safeText(player.playerId || playerTag(player.whatsappName, player.phoneNumber)),
+      '🎖️ *Rank:* *' + safeText(riderRank(player)) + '* _(Phase ' + phase + '/' + maxPhase + ' | Lv.' + level + '/' + RIDER_LEVEL_CAP + ')_',
+      '🎏 *Experience:* ' + fmt(currentXp) + ' / ' + (ascended ? 'MAX XP' : fmt(neededXp)),
+      '📊 `' + bar + '` (' + percent + '%)',
+      '🏆 *Standing:* #' + standing + ' of ' + players.length,
+      nextText
+    ].join('\n');
+    return sock.sendMessage(message.key.remoteJid, {image, caption}, {quoted: message});
   }
 };
