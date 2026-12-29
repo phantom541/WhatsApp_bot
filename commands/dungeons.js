@@ -6,13 +6,13 @@ const GATE_STYLE=Object.freeze({
  red:{icon:'🔴',title:'THE BLOODFALL SANCTUM',type:'RED GATE',warning:'Crimson zone • Survival not guaranteed'},
  purple:{icon:'🟣',title:'THE VEILED DIMENSION',type:'ANOMALOUS GATE',warning:'Spatial distortion • Reality unstable'},
  black:{icon:'⚫',title:'THE OBSIDIAN NIGHTMARE',type:'ABYSSAL GATE',warning:'Dark zone • Proceed with caution'},
- 'purple-black':{icon:'☯️',title:'THE ECLIPSE DOMAIN',type:'UNKNOWN GATE',warning:'Mana signature unclassified • Extreme caution'}
+ 'purple-black':{icon:'☯️',title:'THE ECLIPSE DOMAIN',type:'UNKNOWN GATE',warning:'Mana signature unclassified • Extreme caution'},\n green:{icon:'🟢',title:'THE VERDANT WILDS',type:'NATURE GATE',warning:'Living dungeon • Rooted predators detected'},\n silver:{icon:'⚪',title:'THE MOONFORGED KEEP',type:'SPECTRAL GATE',warning:'Frozen fortress • Ghostly hostiles detected'},\n gold:{icon:'🟡',title:'THE ETERNAL VAULT',type:'RELIC GATE',warning:'Ancient treasure • Guardian activity detected'},\n teal:{icon:'🌊',title:'THE TIDAL TRENCH',type:'OCEAN GATE',warning:'Crushing pressure • Deep-sea threats detected'},\n crimson:{icon:'🔴',title:'THE RIFTBLOOD DOMAIN',type:'ENDGAME GATE',warning:'Extreme threat • Hunter party recommended'}
 });
 
 export default {
  name:'dungeons',
  requiresStarter:true,
- description:'Hunter System: view the six dungeon gates',
+ description:'Hunter System: view all eleven dungeon gates',
  async execute({reply,prefix}) {
   const lines=Object.entries(DUNGEONS).map(([key,d],i)=>{
    const gate=GATE_STYLE[key]||{icon:'🌀',title:d.name.toUpperCase(),type:'UNKNOWN GATE',warning:'Threat assessment unavailable'};
@@ -35,7 +35,7 @@ export default {
    '',
    '           🌀 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐑𝐈𝐅𝐓𝐒',
    '',
-   '⚠️ Six gate signatures detected.',
+   '⚠️ Eleven gate signatures detected.',
    '🌌 Mana activity confirmed beyond each threshold.',
    '',
    '⌬ HUNTER, SELECT YOUR DESTINATION',
