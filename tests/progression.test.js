@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveBattle} from '../lib/hunting.js';
-import {awardXp,MAX_LEVEL,MOVE_LEVELS} from '../lib/progression.js';
+import {awardXp,xpNeeded,MAX_LEVEL,MOVE_LEVELS} from '../lib/progression.js';
 
 function dragon(level=9,xp=269){
  return {id:'d1',species:'Deadly Nadder',dragonClass:'Sharp',level,xp,hp:50,maxHp:50,attack:100,defense:5,speed:5,moves:[]};
@@ -33,3 +33,4 @@ test('shared progression can process multiple level-ups in one XP award',()=>{
  assert.equal(d.xp,0);
  assert.equal(levels.length,MOVE_LEVELS.length);
 });
+\ntest('XP requirements scale smoothly and reduce late-game grind',()=>{\n assert.equal(xpNeeded(1),30);\n assert.equal(xpNeeded(10),120);\n assert.equal(xpNeeded(50),520);\n assert.equal(xpNeeded(99),1010);\n});\n
