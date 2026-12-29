@@ -7,6 +7,7 @@ import {BESTIARY,BOSS_MOVES,dungeonEnemy} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
 import {findCustomGateImage,findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
+import {setBattleLead} from '../lib/collection.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossCards=join(root,'dungeon_boss_cards');
 const bossArtwork=join(root,'dungeon_bosses');
@@ -59,6 +60,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
+   const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot must contain a healthy dragon or Colossus before starting a dungeon floor. Rearrange your party or recover with '+prefix+'rest.'};
    if(group&&world(db).spawns[group])return {error:'A wild dragon is already spawned in this group.'};
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
    if(group&&!beginBattle(db,group,sender,'dungeon'))return {error:'This group is busy.'};
