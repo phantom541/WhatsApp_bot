@@ -20,14 +20,14 @@ const safeText = value => String(value ?? '')
   .replace(/[\r\n*_~`]/g, '')
   .slice(0, 42);
 
-async function rankCard(player, avatarBuffer) {
+async function rankCard(player, avatarBuffer, liveName) {
   const level = Math.max(1, Math.min(RIDER_LEVEL_CAP, Number(player.riderLevel) || 1));
   const phase = riderPhase(player);
   const ascended = level === RIDER_LEVEL_CAP && phase === riderPhaseCount(level);
   const currentXp = Math.max(0, Number(ascended ? player.ascensionXp : player.riderXp) || 0);
   const requiredXp = ascended ? currentXp : riderXpNeeded(level, phase);
   const progress = ascended ? 1 : Math.max(0, Math.min(1, currentXp / Math.max(1, requiredXp)));
-  const name = safeText(player.whatsappName || 'Dragon Rider').slice(0, 28);
+  const name = safeText(liveName || player.whatsappName || 'Dragon Rider').slice(0, 28);
   const tag = safeText(player.playerId || playerTag(player.whatsappName, player.phoneNumber));
   const rank = safeText(riderRank(player)).toUpperCase();
   const xpLabel = ascended
@@ -48,15 +48,15 @@ async function rankCard(player, avatarBuffer) {
     <rect width="934" height="282" fill="#14171F"/>
     <rect x="24" y="24" width="886" height="234" rx="20" fill="#1E2330"/>
     ${avatarMarkup}
-    <circle cx="142" cy="141" r="84" fill="none" stroke="#4C8DFF" stroke-width="7"/>
+    <circle cx="142" cy="141" r="84" fill="none" stroke="#168000" stroke-width="7"/>
     <text x="260" y="76" fill="#FFFFFF" font-size="32" font-weight="700" font-family="Arial, sans-serif">${escapeXml(name)}</text>
     <text x="260" y="106" fill="#9AA3B2" font-size="22" font-weight="400" font-family="Arial, sans-serif">${escapeXml(tag)}</text>
-    <text x="878" y="76" text-anchor="end" fill="#4C8DFF" font-size="30" font-weight="700" font-family="Arial, sans-serif">LVL ${level}</text>
-    <text x="260" y="143" fill="#9AA3B2" font-size="20" font-weight="700" font-family="Arial, sans-serif">◆</text>
-    <text x="286" y="143" fill="#9AA3B2" font-size="21" font-weight="700" letter-spacing="2" font-family="Arial, sans-serif">${escapeXml(rank)}</text>
-    <text x="878" y="143" text-anchor="end" fill="#CBD2DF" font-size="22" font-weight="500" font-family="Arial, sans-serif">${escapeXml(xpLabel)}</text>
+    <text x="878" y="76" text-anchor="end" fill="#168000" font-size="30" font-weight="700" font-family="DejaVu Sans, Arial, sans-serif">LVL ${level}</text>
+    <text x="260" y="143" fill="#9AA3B2" font-size="20" font-weight="700" font-family="DejaVu Sans, Arial, sans-serif">◆</text>
+    <text x="286" y="143" fill="#9AA3B2" font-size="21" font-weight="700" letter-spacing="2" font-family="DejaVu Sans, Arial, sans-serif">${escapeXml(rank)}</text>
+    <text x="878" y="143" text-anchor="end" fill="#CBD2DF" font-size="22" font-weight="500" font-family="DejaVu Sans, Arial, sans-serif">${escapeXml(xpLabel)}</text>
     <rect x="260" y="163" width="618" height="27" rx="14" fill="#2D3446"/>
-    <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#4C8DFF"/>
+    <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#168000"/>
   </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
@@ -81,7 +81,7 @@ export default {
       console.warn('Rank avatar unavailable:', error?.message || error);
     }
 
-    const image = await rankCard(player, avatarBuffer);
+    const image = await rankCard(player, avatarBuffer, message.pushName);
     return sock.sendMessage(message.key.remoteJid, {
       image,
       caption: '✧ 𝐑𝐈𝐃𝐄𝐑 𝐀𝐒𝐂𝐄𝐍𝐒𝐈𝐎𝐍 ✧\n\n🏆 *' + safeText(riderRank(player)) + '*\n💠 Soul progression synchronized\n\n⌬ COCO / ASTRAL RANK SYSTEM'
