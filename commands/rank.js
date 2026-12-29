@@ -49,8 +49,8 @@ async function rankCard(player, avatarBuffer, liveName) {
     <rect x="24" y="24" width="886" height="234" rx="20" fill="#1E2330"/>
     ${avatarMarkup}
     <circle cx="142" cy="141" r="84" fill="none" stroke="#168000" stroke-width="7"/>
-    <text x="260" y="76" fill="#FFFFFF" font-size="32" font-weight="700" font-family="Arial, sans-serif">${escapeXml(name)}</text>
-    <text x="260" y="106" fill="#9AA3B2" font-size="22" font-weight="400" font-family="Arial, sans-serif">${escapeXml(tag)}</text>
+    <text x="250" y="108" fill="#FFFFFF" font-size="${Math.max(20, 32 - Math.max(0, name.length - 15) * 0.7)}" font-weight="700" font-family="DejaVu Sans, Arial, sans-serif">${escapeXml(name)}</text>
+    <text x="700" y="108" text-anchor="end" fill="#9AA3B2" font-size="22" font-weight="400" font-family="DejaVu Sans, Arial, sans-serif">#${escapeXml(tag)}</text>
     <text x="878" y="76" text-anchor="end" fill="#168000" font-size="30" font-weight="700" font-family="DejaVu Sans, Arial, sans-serif">LVL ${level}</text>
     <text x="260" y="143" fill="#9AA3B2" font-size="20" font-weight="700" font-family="DejaVu Sans, Arial, sans-serif">◆</text>
     <text x="286" y="143" fill="#9AA3B2" font-size="21" font-weight="700" letter-spacing="2" font-family="DejaVu Sans, Arial, sans-serif">${escapeXml(rank)}</text>
