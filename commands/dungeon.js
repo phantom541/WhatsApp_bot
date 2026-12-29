@@ -15,7 +15,7 @@ const gateImages=join(root,'dungeon_gates');
 const GATE_FILES=Object.freeze(Object.fromEntries(Object.entries(DUNGEONS).map(([key,gate])=>[key,gate.image])));
 async function sendGateImage(sock,message,key,caption){
  try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
- catch(error){if(error.code!=='ENOENT')throw error;return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ Gate image missing: assets/dungeon_gates/'+GATE_FILES[key]},{quoted:message});}
+ catch(error){if(error.code!=='ENOENT')throw error;return sock.sendMessage(message.key.remoteJid,{text:caption+'\n\n🖼️ Gate image missing: assets/dungeon_gates/'+GATE_FILES[key]},{quoted:message});}
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore ten-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
@@ -42,7 +42,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
  '',
  '⚔️ *MISSION LINK ACTIVE*',
  '➤ *'+prefix+'dungeon next*'
-].join('\\n'));}
+].join('\n'));}
  if(action==='next'||action==='fight'){
   const r=await updateDatabase(db=>{
    const p=db.players[sender];
@@ -56,8 +56,8 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
    return {enemy,floor:p.dungeonFloor};
   });
   if(r.error)return reply(r.error);
-  if(r.existing)return reply('⚔️ *BATTLE IN PROGRESS*\\n\\n👾 Target: *'+r.enemy.species+'*\\n\\n_Your current encounter is still active. Finish it before opening the next one._\\n\\n⚔️ Attack: '+prefix+'battlefight 1-4\\n📊 Status: '+prefix+'dungeon status');
-  const dbNow=await readDatabase();const active=dbNow.players[sender]?.dragons?.find(d=>dbNow.players[sender]?.party?.includes(d.id)&&d.hp>0);const caption='⚔️ *DUNGEON BATTLE INITIATED* ⚔️\\n━━━━━━━━━━━━━━━━━━\\n🏰 Floor '+r.floor+'/10\\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\\n🆚 *Opponent:* '+r.enemy.species+(r.enemy.boss?' 👑 BOSS':'')+'\\n❤️ Enemy HP: '+r.enemy.hp+' | Level '+r.enemy.level+'\\n━━━━━━━━━━━━━━━━━━\\nUse '+prefix+'battlefight 1-4 to attack.';
+  if(r.existing)return reply('⚔️ *BATTLE IN PROGRESS*\n\n👾 Target: *'+r.enemy.species+'*\n\n_Your current encounter is still active. Finish it before opening the next one._\n\n⚔️ Attack: '+prefix+'battlefight 1-4\n📊 Status: '+prefix+'dungeon status');
+  const dbNow=await readDatabase();const active=dbNow.players[sender]?.dragons?.find(d=>dbNow.players[sender]?.party?.includes(d.id)&&d.hp>0);const caption='⚔️ *DUNGEON BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🏰 Floor '+r.floor+'/10\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Opponent:* '+r.enemy.species+(r.enemy.boss?' 👑 BOSS':'')+'\n❤️ Enemy HP: '+r.enemy.hp+' | Level '+r.enemy.level+'\n━━━━━━━━━━━━━━━━━━\nUse '+prefix+'battlefight 1-4 to attack.';
   const key=r.enemy.dungeonKey||(await readDatabase()).players[sender]?.activeDungeon;
   const safeName=r.enemy.species.toLowerCase().replace(/[^a-z0-9]+/g,'_');
   const cardFile=r.enemy.boss?BOSS_FILES[key]+'_card.png':safeName+'_card.png';
@@ -68,9 +68,9 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore ten-flo
   try{artworkBuffer=await readFile(cardPath);usedCard=true;}
   catch(error){if(error.code!=='ENOENT')throw error;try{artworkBuffer=await readFile(artworkPath);}catch(fallbackError){if(fallbackError.code!=='ENOENT')throw fallbackError;}}
   if(artworkBuffer)return sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
-  return reply(caption+'\\n🖼️ Image missing. Expected card: '+(r.enemy.boss?'assets/dungeon_boss_cards/':'assets/monster_cards/'+(key||'')+'/')+cardFile+'; fallback artwork: '+(r.enemy.boss?'assets/dungeon_bosses/':'assets/dungeon_monsters/'+(key||'')+'/')+artworkFile);
- }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
- if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\\nMonsters: '+b.mobs.join(', ')+'\\nFloor 10 boss: '+b.boss)}
+  return reply(caption+'\n🖼️ Image missing. Expected card: '+(r.enemy.boss?'assets/dungeon_boss_cards/':'assets/monster_cards/'+(key||'')+'/')+cardFile+'; fallback artwork: '+(r.enemy.boss?'assets/dungeon_bosses/':'assets/dungeon_monsters/'+(key||'')+'/')+artworkFile);
+ }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/10\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
+ if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 10 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
  return sendGateImage(sock,message,key,dungeonCaption(key,prefix));
 }};
