@@ -134,7 +134,7 @@ _The creature dissolves into fading mana. The dungeon falls silent, but only for
 '+(r.levelUps?'📈 DRAGON LEVEL  /  '+(r.dragonLevel-r.levelUps)+' → '+r.dragonLevel+'  (+'+r.levelUps+')
 💪 STATS INCREASED  /  HP • ATK • DEF • SPD
 ':'🐉 DRAGON LEVEL  /  '+r.dragonLevel+'
-✨ LEVEL PROGRESS  /  '+r.dragonXp+' / '+(r.dragonLevel*30)+' XP  •  '+r.dragonXpToNext+' XP TO NEXT LEVEL
+✨ LEVEL PROGRESS  /  '+r.dragonXp+' / '+xpNeeded(r.dragonLevel)+' XP  •  '+r.dragonXpToNext+' XP TO NEXT LEVEL
 ')+(r.milestones.length?'
 📈 TECHNIQUE UNLOCK  /  LV '+r.milestones.join(', ')+'
 ':'')+'
