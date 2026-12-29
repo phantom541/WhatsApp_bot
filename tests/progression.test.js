@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {resolveBattle} from '../lib/hunting.js';
 import {awardXp,xpNeeded,MAX_LEVEL,MOVE_LEVELS} from '../lib/progression.js';
 
-function dragon(level=9,xp=269){
+function dragon(level=9,xp=109){
  return {id:'d1',species:'Deadly Nadder',dragonClass:'Sharp',level,xp,hp:50,maxHp:50,attack:100,defense:5,speed:5,moves:[]};
 }
 
