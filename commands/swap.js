@@ -1,8 +1,8 @@
 import {groupId,world,touchBattle,endBattle} from '../lib/world-events.js';
 import {updateDatabase} from '../lib/database.js';
-import {activeDragon,ensureCollection} from '../lib/collection.js';
+import {activeDragon,ensureCollection,hasHealthyPartyMember} from '../lib/collection.js';
 import {enemyTurn} from '../lib/combat.js';
-export default {name:'swap',requiresStarter:true,description:'Swap party positions or switch active battle dragon',async execute({sender,reply,args,prefix,message}){
+export default {name:'swap',requiresStarter:true,description:'Switch active party member or rearrange formation',async execute({sender,reply,args,prefix,message}){
  const first=Number(args[0]),second=Number(args[1]);
  if(args.length>=2){
   if(!Number.isInteger(first)||!Number.isInteger(second)||first<1||first>6||second<1||second>6)return reply('Usage: '+prefix+'swap <position 1-6> <position 1-6>. Example: '+prefix+'swap 1 2');
@@ -15,35 +15,50 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
    return {first,second};
   });
   if(r.error)return reply(r.error);
-  return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Use '+prefix+'party to view your new lineup.');
+  return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Position 1 will lead your next battle. Use '+prefix+'party to view your formation.');
  }
- if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <position 1-6> <position 1-6> to rearrange your party. During battle, '+prefix+'swap <position> switches your active dragon.');
+ if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <position 1-6> during battle to switch your active party member, or '+prefix+'swap <position 1-6> <position 1-6> to rearrange your formation.');
  const r=await updateDatabase(db=>{
-  const p=db.players[sender],group=groupId(message.key.remoteJid),currentBattle=group&&world(db).battles[group];if(!p)return {error:'Register first.'};if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
+  const p=db.players[sender],group=groupId(message.key.remoteJid),currentBattle=group&&world(db).battles[group];
+  if(!p)return {error:'Register first.'};
+  if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
+  ensureCollection(p);
   const pvpBattle=group&&world(db).battles[group]?.kind==='pvp'?world(db).battles[group]:null;
+  const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
+  if(!d||Number(d.hp)<=0)return {error:'That party slot has no healthy dragon or Colossus. Choose another slot.'};
   if(pvpBattle){
-   ensureCollection(p);
-   if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active dragon faints.'};
-   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
-   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon. Choose another slot.'};
+   if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active party member faints.'};
    p.activeDragonId=id;
    delete pvpBattle.pendingSwitch;
    pvpBattle.turn=sender===pvpBattle.player?pvpBattle.opponent:pvpBattle.player;
    pvpBattle.lastActionAt=Date.now();
    return {pvp:true,species:d.species,next:pvpBattle.turn};
   }
-  const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
-  if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon.'};
+  if(p.dungeonBattle){
+   p.activeDragonId=id;
+   const resumed=Boolean(p.pendingBattleSwitch);
+   delete p.pendingBattleSwitch;
+   return {dungeon:true,resumed,species:d.species};
+  }
   if(!p.activeEncounter){p.activeDragonId=id;return {selected:true,species:d.species};}
   const current=activeDragon(p);
-  if(!p.pendingBattleSwitch&&current?.id===id)return {error:'That dragon is already active.'};
+  if(!p.pendingBattleSwitch&&current?.id===id)return {error:'That party member is already active.'};
   p.activeDragonId=id;
-  if(p.pendingBattleSwitch){delete p.pendingBattleSwitch;if(group)touchBattle(db,group,sender);return {species:d.species,resumed:true};}
+  if(p.pendingBattleSwitch){
+   delete p.pendingBattleSwitch;
+   if(group)touchBattle(db,group,sender);
+   return {species:d.species,resumed:true};
+  }
   if(group)touchBattle(db,group,sender);
-  const enemy=enemyTurn(p,p.activeEncounter);if(enemy.lost&&group)endBattle(db,group);if(enemy.exhausted||enemy.needsSwitch)p.pendingBattleSwitch={encounterId:p.activeEncounter?.id,createdAt:Date.now()};return {species:d.species,enemy};
+  const enemy=enemyTurn(p,p.activeEncounter);
+  if(enemy.lost&&group)endBattle(db,group);
+  if(enemy.needsSwitch)p.pendingBattleSwitch={encounterId:p.activeEncounter?.id,createdAt:Date.now()};
+  return {species:d.species,enemy};
  });
  if(r.error)return reply(r.error);
- if(r.selected)return reply('🎯 *ACTIVE DRAGON SELECTED*\n🐉 Field leader / first battle dragon: *'+r.species+'*\nYour choice is saved.');
- if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
- return reply(r.resumed?'🔄 *BATTLE RESUMED*\n🐉 Active dragon: *'+r.species+'*\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.':'🔄 Swapped to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':r.enemy.exhausted?'🚨 Your dragon fainted. Choose a replacement with '+prefix+'swap <slot>.':'Enemy dealt '+r.enemy.damage+' damage.'));
+ if(r.selected)return reply('🎯 *ACTIVE PARTY MEMBER SELECTED*\n🐉 Field lead: *'+r.species+'*\nPosition 1 remains the automatic lead for your next battle.');
+ if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active party member: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
+ if(r.dungeon)return reply((r.resumed?'🔄 *DUNGEON BATTLE RESUMED*':'🔄 *DUNGEON PARTY SWITCHED*')+'\n🐉 Active party member: *'+r.species+'*\n⚔️ Use '+prefix+'battlefight 1-6 to continue.');
+ if(r.resumed)return reply('🔄 *BATTLE RESUMED*\n🐉 Active party member: *'+r.species+'*\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.');
+ return reply('🔄 Switched to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':r.enemy.needsSwitch?'🚨 Your active party member fainted. Choose a replacement with '+prefix+'swap <slot>.':'Enemy dealt '+r.enemy.damage+' damage. Your active member now has '+r.enemy.dragonHp+'/'+r.enemy.dragonMaxHp+' HP.'));
 }};
