@@ -53,7 +53,7 @@ test('PvP victory awards winner and loser progression and closes the duel',()=>{
  assert.equal(world(db).battles[group],undefined);
 });
 
-test('PvP replacement restores the switching player's turn',()=>{
+test("PvP replacement restores the switching player's turn",()=>{
  const db=setup();
  challenge(db,group,a,b,1000);
  accept(db,group,b,1001);
