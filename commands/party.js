@@ -1,6 +1,7 @@
 import {readDatabase} from '../lib/database.js';
 import {ensureCollection,activeDragon} from '../lib/collection.js';
 import {ensureMoves,speciesMoves} from '../lib/moves.js';
+import {isColossusEntity} from '../lib/colossus-moves.js';
 
 const safe=value=>String(value??'').replace(/[\u0000-\u001F*_~]/g,'').slice(0,80);
 const hpState=d=>{
@@ -11,7 +12,7 @@ const hpState=d=>{
  if(hp/max<=0.5)return 'Wounded';
  return 'Fine';
 };
-const isColossus=d=>Boolean(d.isColossus||d.rarity==='Colossus');
+const isColossus=d=>isColossusEntity(d);
 const hpBar=d=>{
  const max=Math.max(1,Number(d.maxHp??d.hp??1));
  const ratio=Math.max(0,Math.min(1,Number(d.hp??0)/max));
