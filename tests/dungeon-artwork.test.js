@@ -3,10 +3,31 @@ import assert from 'node:assert/strict';
 import {readdir} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
+import {findCustomGateImage,findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
 
 const assets=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const gates=['green','silver','gold','teal','crimson','white','azure','bronze','rose'];
+
+test('each of the nine later gates resolves its own uploaded gate image',async()=>{
+ for(const gate of gates){
+  const image=await findCustomGateImage(gate,assets);
+  assert.ok(image?.length>1000,gate+' gate image is missing');
+ }
+});
+
+test('uploaded monster images resolve only from their own gate and numbered floor',async()=>{
+ for(const gate of gates){
+  const folder=join(assets,'custom_dungeon_content',gate,'monsters');
+  const files=(await readdir(folder)).filter(file=>/\.(png|jpe?g|webp)$/i.test(file));
+  assert.ok(files.length>0,gate+' has no monster artwork');
+  for(const file of files){
+   const match=file.match(/^(?:gate\d+_)?0*(\d+)_/i);
+   assert.ok(match,gate+' filename has no floor number: '+file);
+   const image=await findCustomMonsterImage(gate,{species:'Floor artwork'},Number(match[1]),assets);
+   assert.ok(image?.length>1000,gate+' floor '+match[1]+' image was not resolved');
+  }
+ }
+});
 
 test('uploaded boss artwork is discoverable across the nine custom gate folders',async()=>{
  let found=0;
