@@ -22,7 +22,7 @@ export default {
    if(found.archiveOnly)return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+clean(found.origin)+'\nStatus: Archive entry only\n'+clean(found.description));
    const lore=speciesLore(found.baseSpecies||found.species);
    return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:''));
-
+  }
   const pages=Math.ceil(entries.length/12);
   if(!Number.isSafeInteger(page)||page<1||page>pages)return reply('Choose a page between 1 and '+pages+'.');
   const lines=entries.slice((page-1)*12,page*12).map(d=>'• '+clean(d.species)+' · '+d.rarity+' · Tier '+d.powerTier);
