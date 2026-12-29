@@ -1,11 +1,11 @@
 import {updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
-import {staffState,logStaff,targetPlayer,safeAmount} from '../lib/admin.js';
+import {staffState,logStaff,targetPlayer,safeAmount,targetFromMessage} from '../lib/admin.js';
 const SELF_GRANT_WEEKLY_COUNT=7;
-export default {name:'grant',description:'Bot staff grant Berries to a registered rider',async execute({phone,reply,args,prefix}){
- const target=args[0]==='me'?phone:phoneDigits(args[0]),amount=safeAmount(args[1],1000000),self=args[0]==='me'||(phoneDigits(phone)===target);
- if(target.length<8||!amount)return reply('Usage: '+prefix+'grant 267XXXXXXXX 500 (or '+prefix+'grant me 500)');
+export default {name:'grant',description:'Bot staff grant Berries to a registered rider',async execute({phone,reply,args,prefix,message}){
+ const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),amount=safeAmount(rest[0],1000000),self=String(target)==='me'||phoneDigits(phone)===phoneDigits(target);
+ if(!target||!amount)return reply('Usage: '+prefix+'grant NUMBER 500, tag a player, or reply to their message with '+prefix+'grant 500.');
  const result=await updateDatabase(db=>{
  staffState(db);if(roleRank(roleOf(db,phone))<1)return 'Bot moderator role required.';
  const found=targetPlayer(db,target);if(!found)return 'Target must be registered with a phone number.';
