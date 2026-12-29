@@ -29,53 +29,34 @@ async function rankCard(player, avatarBuffer) {
   const progress = ascended ? 1 : Math.max(0, Math.min(1, currentXp / Math.max(1, requiredXp)));
   const name = safeText(player.whatsappName || 'Dragon Rider').slice(0, 28);
   const tag = safeText(player.playerId || playerTag(player.whatsappName, player.phoneNumber));
-  const rank = safeText(riderRank(player));
+  const rank = safeText(riderRank(player)).toUpperCase();
   const xpLabel = ascended
-    ? currentXp.toLocaleString('en-US') + ' ASCENSION XP'
-    : currentXp.toLocaleString('en-US') + ' / ' + requiredXp.toLocaleString('en-US') + ' PHASE XP';
-
-  let avatarData = '';
-  if (avatarBuffer) {
-    const png = await sharp(avatarBuffer).resize(128, 128, {fit:'cover'}).png().toBuffer();
-    avatarData = 'data:image/png;base64,' + png.toString('base64');
-  }
+    ? currentXp.toLocaleString('en-US') + ' / MAX XP'
+    : currentXp.toLocaleString('en-US') + ' / ' + requiredXp.toLocaleString('en-US') + ' XP';
+  const avatarData = avatarBuffer
+    ? 'data:image/png;base64,' + (await sharp(avatarBuffer).resize(162, 162, {fit:'cover'}).png().toBuffer()).toString('base64')
+    : '';
 
   const avatarMarkup = avatarData
-    ? '<image href="' + avatarData + '" x="808" y="38" width="112" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar)"/>'
-    : '<circle cx="864" cy="94" r="55" fill="#1d3b63"/><path d="M830 120Q832 76 864 76Q896 76 898 120Z" fill="#8bd8e8"/><circle cx="864" cy="62" r="20" fill="#d9eef4"/>';
+    ? '<image href="' + avatarData + '" x="61" y="60" width="162" height="162" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar)"/>'
+    : '<circle cx="142" cy="141" r="81" fill="#283548"/><circle cx="142" cy="119" r="30" fill="#9AA3B2"/><path d="M84 200Q88 158 142 158Q196 158 200 200Z" fill="#9AA3B2"/>';
 
-  const svg = `<svg width="960" height="300" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
+  const svg = `<svg width="934" height="282" viewBox="0 0 934 282" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#10264f"/>
-        <stop offset="1" stop-color="#071326"/>
-      </linearGradient>
-      <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#16b8d4"/>
-        <stop offset="1" stop-color="#4b78ff"/>
-      </linearGradient>
-      <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#14b8a6"/>
-        <stop offset="1" stop-color="#55d6ff"/>
-      </linearGradient>
-      <clipPath id="avatar"><circle cx="864" cy="94" r="55"/></clipPath>
+      <clipPath id="avatar"><circle cx="142" cy="141" r="81"/></clipPath>
     </defs>
-    <rect width="960" height="300" fill="#070b20"/>
-    <rect x="16" y="16" width="928" height="268" rx="18" fill="url(#bg)" stroke="#9b7bea" stroke-width="2"/>
-    <path d="M16 16H944V24H16Z" fill="url(#accent)"/>
-    <text x="275" y="58" fill="#c4b5fd" font-size="17" font-weight="700" letter-spacing="2">🪪 RIDER ID  /  ${escapeXml(tag)}</text>
-    <text x="275" y="105" fill="#c4b5fd" font-size="16" font-weight="700" letter-spacing="3">✧ COCO / ASTRAL RANK ✧</text>
-    <text x="275" y="151" fill="#ffffff" font-size="34" font-weight="700">${escapeXml(name)}</text>
-    <text x="780" y="177" text-anchor="end" fill="#ffffff" font-size="22" font-weight="700">${escapeXml(rank)}</text>
-    <text x="275" y="198" fill="#e9d5ff" font-size="18" font-weight="600">💠 SOUL EXPERIENCE</text>
-    <text x="780" y="198" text-anchor="end" fill="#ffffff" font-size="18" font-weight="700">${escapeXml(xpLabel)}</text>
-    <rect x="275" y="216" width="505" height="23" rx="12" fill="#30264b"/>
-    <rect x="275" y="216" width="${Math.round(505 * progress)}" height="23" rx="12" fill="url(#bar)"/>
-    <text x="275" y="265" fill="#c4b5fd" font-size="14" letter-spacing="2">${ascended ? 'MAXIMUM RANK REACHED' : 'PHASE ' + phase + ' OF ' + riderPhaseCount(level) + '  •  ' + Math.round(progress * 100) + '%'}</text>
+    <rect width="934" height="282" fill="#14171F"/>
+    <rect x="24" y="24" width="886" height="234" rx="20" fill="#1E2330"/>
     ${avatarMarkup}
-    <circle cx="864" cy="94" r="59" fill="none" stroke="#b78cff" stroke-width="5"/>
-    <text x="864" y="178" text-anchor="middle" fill="#8ea9ca" font-size="12" letter-spacing="2">RIDER PROFILE</text>
-    <text x="780" y="265" text-anchor="end" fill="#8ea9ca" font-size="13" letter-spacing="2">NEXUS LINK  /  ACTIVE</text>
+    <circle cx="142" cy="141" r="84" fill="none" stroke="#1C7503" stroke-width="7"/>
+    <text x="260" y="76" fill="#FFFFFF" font-size="32" font-weight="700" font-family="Arial, sans-serif">${escapeXml(name)}</text>
+    <text x="260" y="106" fill="#9AA3B2" font-size="22" font-weight="400" font-family="Arial, sans-serif">${escapeXml(tag)}</text>
+    <text x="878" y="76" text-anchor="end" fill="#168000" font-size="30" font-weight="700" font-family="Arial, sans-serif">LVL ${level}</text>
+    <text x="260" y="143" fill="#9AA3B2" font-size="20" font-weight="700" font-family="Arial, sans-serif">◆</text>
+    <text x="286" y="143" fill="#9AA3B2" font-size="21" font-weight="700" letter-spacing="2" font-family="Arial, sans-serif">${escapeXml(rank)}</text>
+    <text x="878" y="143" text-anchor="end" fill="#CBD2DF" font-size="22" font-weight="500" font-family="Arial, sans-serif">${escapeXml(xpLabel)}</text>
+    <rect x="260" y="163" width="618" height="27" rx="14" fill="#2D3446"/>
+    <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#1C7503"/>
   </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
