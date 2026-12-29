@@ -1,9 +1,11 @@
 import {readDatabase} from '../lib/database.js';
-import {MART_PAGES,CHARMS} from '../lib/catalog.js';
+import {MART_PAGES,MART_ITEMS,CHARMS} from '../lib/catalog.js';
 import {inventoryCount} from '../lib/items.js';
 
+const DUNGEON_REWARDS=['oceanheart','volcanicore','furycrystal','dragonpearl','shadowstone','primalstone','rootcrystal','moonshard','auricore','tidalheart','riftblood','frostsigil','stormcore','bronzecrest','roseheart'];
 const CATEGORIES=[
  ...MART_PAGES,
+ {title:'Dungeon Rewards',items:DUNGEON_REWARDS.map(id=>MART_ITEMS[id]).filter(Boolean)},
  {title:'Charms',items:Object.values(CHARMS)}
 ];
 const clean=value=>String(value??'').replace(/[\\r\n*_~`]/g,'').trim().slice(0,48);
