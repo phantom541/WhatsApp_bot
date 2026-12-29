@@ -33,9 +33,9 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
    pvpBattle.lastActionAt=Date.now();
    return {pvp:true,species:d.species,next:pvpBattle.turn};
   }
-  if(!p.activeEncounter){p.activeDragonId=id;return {selected:true,species:d.species};}
   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon.'};
+  if(!p.activeEncounter){p.activeDragonId=id;return {selected:true,species:d.species};}
   const current=activeDragon(p);
   if(!p.pendingBattleSwitch&&current?.id===id)return {error:'That dragon is already active.'};
   p.activeDragonId=id;
