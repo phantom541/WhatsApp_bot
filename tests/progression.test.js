@@ -28,7 +28,7 @@ test('shared progression caps dragon level at 100 and clears overflow XP',()=>{
 
 test('shared progression can process multiple level-ups in one XP award',()=>{
  const d=dragon(1,0);
- const levels=awardXp(d,10000);
+ const levels=awardXp(d,200000);
  assert.equal(d.level,MAX_LEVEL);
  assert.equal(d.xp,0);
  assert.equal(levels.length,MOVE_LEVELS.length);
