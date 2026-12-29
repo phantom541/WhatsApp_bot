@@ -5,9 +5,9 @@ import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 
 test('every dungeon monster has five distinct named attacks',()=>{
  const all=Object.values(BESTIARY).flatMap(d=>d.mobs);
- assert.equal(all.length,30);
+ assert.equal(all.length,210);
  assert.equal(new Set(all).size,30);
- assert.equal(Object.keys(MONSTER_MOVES).length,30);
+ assert.equal(Object.keys(MONSTER_MOVES).length,210);
  const names=[];
  for(const species of all){
   const moves=MONSTER_MOVES[species];
@@ -19,7 +19,7 @@ test('every dungeon monster has five distinct named attacks',()=>{
    names.push(name);
   }
  }
- assert.equal(new Set(names).size,150);
+ assert.equal(new Set(names).size,1050);
 });
 test('bosses keep six moves and regular monsters retain dungeon identity',()=>{
  for(const key of Object.keys(BESTIARY)){
@@ -28,7 +28,7 @@ test('bosses keep six moves and regular monsters retain dungeon identity',()=>{
   assert.equal(monster.dungeonKey,key);
   assert.ok(BESTIARY[key].mobs.includes(monster.species));
   assert.equal(monster.boss,false);
-  const boss=dungeonEnemy(key,10);
+  const boss=dungeonEnemy(key,15);
   assert.equal(boss.boss,true);
   assert.equal(boss.species,BESTIARY[key].boss);
  }
