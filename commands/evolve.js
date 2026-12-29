@@ -11,5 +11,5 @@ export default {name:'evolve',requiresStarter:true,description:'Ascend dragons w
   return {message:result.message,dragon:structuredClone(player.dragons[slot-1])};
  });
  if(r.error)return reply(r.error);
- return reply('✨ *ASCENSION COMPLETE*\\n\\n'+r.message);
+ return reply('✨ *ASCENSION COMPLETE*\n\n'+r.message);
 }};
