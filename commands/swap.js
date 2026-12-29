@@ -33,7 +33,7 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
    pvpBattle.lastActionAt=Date.now();
    return {pvp:true,species:d.species,next:pvpBattle.turn};
   }
-  if(!p.activeEncounter)return {error:'No active battle. Use '+prefix+'swap 1 2 to rearrange party positions.'};
+  if(!p.activeEncounter){p.activeDragonId=id;return {selected:true,species:d.species};}
   const id=p.party?.[first-1],d=p.dragons.find(x=>x.id===id);
   if(!d||d.hp<=0)return {error:'That party slot has no healthy dragon.'};
   const current=activeDragon(p);
@@ -44,6 +44,6 @@ export default {name:'swap',requiresStarter:true,description:'Swap party positio
   const enemy=enemyTurn(p,p.activeEncounter);if(enemy.lost&&group)endBattle(db,group);if(enemy.exhausted||enemy.needsSwitch)p.pendingBattleSwitch={encounterId:p.activeEncounter?.id,createdAt:Date.now()};return {species:d.species,enemy};
  });
  if(r.error)return reply(r.error);
- if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
+ if(r.selected)return reply('🎯 *ACTIVE DRAGON SELECTED*\\n🐉 Field leader / first battle dragon: *'+r.species+'*\\nYour choice is saved.');\n if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active dragon: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
  return reply(r.resumed?'🔄 *BATTLE RESUMED*\n🐉 Active dragon: *'+r.species+'*\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.':'🔄 Swapped to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':r.enemy.exhausted?'🚨 Your dragon fainted. Choose a replacement with '+prefix+'swap <slot>.':'Enemy dealt '+r.enemy.damage+' damage.'));
 }};
