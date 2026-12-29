@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
-import {targetPlayer,logStaff} from '../lib/admin.js';
+import {targetPlayer,logStaff,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {dragonSpeciesInfo} from '../lib/dragons.js';
 import {addDragon} from '../lib/collection.js';
@@ -11,9 +11,9 @@ import {COLOSSI,createColossus} from '../lib/colossi.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
 import {randomInt} from 'node:crypto';
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=randomInt(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;};
-export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner or creator grant a dragon or Colossus at a chosen level',async execute({phone,reply,args,prefix}){
- const target=phoneDigits(args[0]),kind=(args[1]||'dragon').toLowerCase(),level=Number(args[2]),species=args.slice(3,-1).join(' ')||args.slice(3).join(' '),destination=(args.at(-1)||'party').toLowerCase();
- if(target.length<8||!['dragon','beast','colossus'].includes(kind)||!Number.isInteger(level)||level<1||level>100||!species||!['party','den'].includes(destination))return reply('Usage: '+prefix+'staffcreature NUMBER dragon|beast LEVEL <species name> party|den\nExample: '+prefix+'staffcreature 267XXXXXXXX dragon 45 Night Fury party');
+export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner or creator grant a dragon or Colossus at a chosen level',async execute({phone,reply,args,prefix,message}){
+ const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),kind=(rest[0]||'dragon').toLowerCase(),level=Number(rest[1]),species=rest.slice(2,-1).join(' ')||rest.slice(2).join(' '),destination=(rest.at(-1)||'party').toLowerCase();
+ if(!target||!['dragon','beast','colossus'].includes(kind)||!Number.isInteger(level)||level<1||level>100||!species||!['party','den'].includes(destination))return reply('Usage: '+prefix+'staffcreature NUMBER dragon|beast LEVEL <species name> party|den\nExample: '+prefix+'staffcreature 267XXXXXXXX dragon 45 Night Fury party');
  const r=await updateDatabase(db=>{
   if(roleRank(roleOf(db,phone))<2)return 'Bot owner or creator required.';
   const recipient=targetPlayer(db,target);if(!recipient)return 'Player not found.';
