@@ -4,7 +4,7 @@ import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff,targetPlayer,safeAmount,targetFromMessage} from '../lib/admin.js';
 const SELF_GRANT_WEEKLY_COUNT=7;
 export default {name:'grant',description:'Bot staff grant Berries to a registered rider',async execute({phone,reply,args,prefix,message}){
- const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),amount=safeAmount(rest[0],1000000),self=String(target)==='me'||phoneDigits(phone)===phoneDigits(target);
+ const resolved=targetFromMessage(message,args),target=args[0]==='me'?phone:resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),amount=safeAmount(rest[0],1000000),self=args[0]==='me'||phoneDigits(phone)===phoneDigits(target);
  if(!target||!amount)return reply('Usage: '+prefix+'grant NUMBER 500, tag a player, or reply to their message with '+prefix+'grant 500.');
  const result=await updateDatabase(db=>{
  staffState(db);if(roleRank(roleOf(db,phone))<1)return 'Bot moderator role required.';
