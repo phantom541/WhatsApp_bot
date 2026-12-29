@@ -5,7 +5,7 @@ import {phoneDigits} from '../lib/identity.js';
 
 const MAX_MEMBERS=25;
 const INVITE_LIFETIME=24*60*60*1000;
-const clean=value=>String(value||'').replace(/[\\r\n*_~`]/g,' ').replace(/\\s+/g,' ').trim().slice(0,28);
+const clean=(value,max=36)=>String(value||'').replace(/[\r\n*_~`]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 const display=player=>clean(player?.whatsappName||player?.username||'Rider')||'Rider';
 const points=player=>Math.max(0,Number(riderScore(player))||0);
 function ensure(db){db.guilds||={};db.guildInvites||={};}
@@ -58,7 +58,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '• Maximum 25 members',
   '• Invites expire after 24 hours',
   '• Guild creation is free'
- ].join('\\n'));
+ ].join('\n'));
  if(action==='create'){
   const name=clean(tail.join(' '));
   if(name.length<3)return reply('Give your guild a name of at least 3 characters. Usage: '+prefix+'guild create <name>');
