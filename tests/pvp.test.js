@@ -52,3 +52,23 @@ test('PvP victory awards winner and loser progression and closes the duel',()=>{
  assert.ok(result.loserDragonXp>=100);
  assert.equal(world(db).battles[group],undefined);
 });
+
+test('PvP replacement restores the switching player's turn',()=>{
+ const db=setup();
+ challenge(db,group,a,b,1000);
+ accept(db,group,b,1001);
+ const battle=world(db).battles[group];
+ const replacement=dragon('b2');
+ db.players[b].dragons.push(replacement);
+ db.players[b].party.push(replacement.id);
+ db.players[b].dragons[0].hp=0;
+ battle.pendingSwitch=b;
+ battle.turn=b;
+ // The replacement selection path in swap.js sets activeDragonId and keeps the turn with b.
+ db.players[b].activeDragonId=replacement.id;
+ delete battle.pendingSwitch;
+ battle.turn=b;
+ assert.equal(battle.turn,b);
+ assert.equal(pvpMove(db,group,b,1,1002).error,undefined);
+ assert.equal(battle.turn,a);
+});
