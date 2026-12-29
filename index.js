@@ -84,7 +84,7 @@ function startWorldMaintenance(sock) {
         if (tournament?.status === 'registration' && tournament.registrationEndsAt <= Date.now()) {
           tournament.status = 'closed';
           const groups = Object.keys(db.worldEvents?.knownGroups || {});
-          for (const group of groups) events.push({ group, text: '🏁 Tournament registration for *' + tournament.name + '* is now closed. Participants: ' + tournament.participants.length + '/' + tournament.maxParticipants + '. Use !tournament status for details.' });
+          for (const group of groups) events.push({ group, text: '🏁 Tournament registration for *' + tournament.name + '* is now closed. Participants: ' + tournament.participants.length + '/' + tournament.maxParticipants + '. Use '+config.prefix+'tournament status for details.' });
         }
         return events;
       });
