@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activeDragon,setBattleLead,hasHealthyPartyMember} from '../lib/collection.js';
+import {activeDragon,setBattleLead,hasHealthyPartyMember,ensureCollection,partyDragon} from '../lib/collection.js';
 import {enemyTurn,useMove} from '../lib/combat.js';
 import {dungeonFight} from '../lib/dungeon-combat.js';
 import {createColossus} from '../lib/colossi.js';
@@ -69,4 +69,15 @@ test('all seven Colossi can use move slots five and six in wild and dungeon batt
    assert.equal(result.move,dungeonMoves[slot-1].name);
   }
  }
+});
+
+test('legacy party object references are normalized and slot three resolves its Colossus',()=>{
+ const first=dragon('first','Timberjack'),second=dragon('second','Night Fury'),wethermon=createColossus(1);
+ const p={dragons:[first,second,wethermon],party:[{id:first.id},{id:second.id},{id:wethermon.id}]};
+ ensureCollection(p);
+ assert.deepEqual(p.party,[first.id,second.id,wethermon.id]);
+ assert.equal(partyDragon(p,3),wethermon);
+ p.activeDragonId=wethermon.id;
+ assert.equal(activeDragon(p),wethermon);
+ assert.equal(hasHealthyPartyMember(p),true);
 });
