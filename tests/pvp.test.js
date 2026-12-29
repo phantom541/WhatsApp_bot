@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {challenge,accept,decline,expireInvites,PVP_INVITE_MS,pvpMove,cancelPvp} from '../lib/pvp.js';
 import {expireWorld,world,BATTLE_IDLE} from '../lib/world-events.js';
 import {createColossus} from '../lib/colossi.js';
+import {colossusMoves} from '../lib/colossus-moves.js';
 const group='duel@g.us',a='a@s.whatsapp.net',b='b@s.whatsapp.net';
 const dragon=id=>({id,species:'Night Fury',dragonClass:'strike',hp:150,maxHp:150,attack:30,defense:12,speed:30,level:10});
 const setup=()=>({players:{[a]:{dragons:[dragon('a1')],party:['a1']},[b]:{dragons:[dragon('b1')],party:['b1']}}});
@@ -14,12 +15,12 @@ test('PvP Colossus can select move slots five and six',()=>{
  challenge(db,group,a,b,1000);accept(db,group,b,1001);
  const fifth=pvpMove(db,group,a,5,1002);
  assert.equal(fifth.error,undefined);
- assert.equal(fifth.move,beast.moves?.[4]?.name||'Lunar Ambush');
+ assert.equal(fifth.move,colossusMoves(beast)[4].name);
  assert.equal(world(db).battles[group].turn,b);
  pvpMove(db,group,b,1,1003);
  const sixth=pvpMove(db,group,a,6,1004);
  assert.equal(sixth.error,undefined);
- assert.equal(sixth.move,'Shadowstep Claw');
+ assert.equal(sixth.move,colossusMoves(beast)[5].name);
 });
 
 test('PvP invitation accepts only the challenged player',()=>{const db=setup();assert.equal(challenge(db,group,a,b,1000).ok,true);assert.match(accept(db,group,a,1001).error,/Only/);assert.equal(accept(db,group,b,1002).ok,true);assert.equal(world(db).battles[group].kind,'pvp');});
