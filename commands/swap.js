@@ -58,7 +58,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
  });
  if(r.error)return reply(r.error);
  if(r.selected)return reply('🎯 *ACTIVE PARTY MEMBER SELECTED*\n🐉 Field lead: *'+r.species+'*\nPosition 1 remains the automatic lead for your next battle.');
- if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active party member: *'+r.species+'*\n⚔️ Your opponent may now take their turn.');
+ if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active party member: *'+r.species+'*\n⚔️ Your turn is ready. Use '+prefix+'battlefight 1-6.');
  if(r.dungeon)return reply((r.resumed?'🔄 *DUNGEON BATTLE RESUMED*':'🔄 *DUNGEON PARTY SWITCHED*')+'\n🐉 Active party member: *'+r.species+'*\n⚔️ Use '+prefix+'battlefight 1-6 to continue.');
  if(r.resumed)return reply('🔄 *BATTLE RESUMED*\n🐉 Active party member: *'+r.species+'*\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.');
  return reply('🔄 Switched to '+r.species+'. Your turn ended. '+(r.enemy.lost?'Your team lost. +'+r.enemy.xp+' XP.':r.enemy.needsSwitch?'🚨 Your active party member fainted. Choose a replacement with '+prefix+'swap <slot>.':'Enemy dealt '+r.enemy.damage+' damage. Your active member now has '+r.enemy.dragonHp+'/'+r.enemy.dragonMaxHp+' HP.'));
