@@ -9,7 +9,7 @@ export default {
   const fullCatalog=[...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES];
   const listPageSize=25;
   let entries,heading,page=1;
-  if(!first||first==='all'||/^\\d+$/.test(first)){
+  if(!first||first==='all'||/^\d+$/.test(first)){
    entries=fullCatalog;heading='Complete Dragon Bestiary';
    page=Number(first&&first!=='all'?first:args[first==='all'?1:0]||1);
   }else if(DRAGON_CLASSES[first]){
@@ -37,6 +37,6 @@ export default {
   const offset=(page-1)*pageSize;
   const lines=entries.slice(offset,offset+pageSize).map((d,i)=>'№ '+(offset+i+1)+'. '+clean(d.species)+' · '+d.rarity+' · Tier '+d.powerTier);
   const nextCommand=heading==='Complete Dragon Bestiary'?prefix+'species '+(page+1):prefix+'species '+first+' '+(page+1);
-  return reply('📖 *'+heading.toUpperCase()+'*\\nPage '+page+'/'+pages+' | '+entries.length+' species\\n'+lines.join('\\n')+'\\nNext: '+nextCommand+'\\nSearch a species: '+prefix+'species Night Fury');
+  return reply('📖 *'+heading.toUpperCase()+'*\nPage '+page+'/'+pages+' | '+entries.length+' species\n'+lines.join('\n')+'\nNext: '+nextCommand+'\nSearch a species: '+prefix+'species Night Fury');
  }
 };
