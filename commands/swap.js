@@ -18,7 +18,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
    return {first,second};
   });
   if(r.error)return reply(r.error);
-  return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Position 1 will lead your next battle. Use '+prefix+'party to view your formation.');
+  return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Use '+prefix+'party to view your formation.');
  }
  if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <slot 1-6> during battle to switch fighters, or inside a dungeon lobby to move that healthy member into position 1. Use '+prefix+'swap <slot 1-6> <slot 1-6> to rearrange your formation.');
  const r=await updateDatabase(db=>{
@@ -66,7 +66,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
  });
  if(r.error)return reply(r.error);
  if(r.dungeonLead)return reply('🏰 *DUNGEON FIELD LEAD UPDATED*\n🐉 Lead: *'+r.species+'*\n✅ Moved into party position 1.\n⚔️ Use '+prefix+'dungeon next to start the floor.');
- if(r.selected)return reply('🎯 *ACTIVE PARTY MEMBER SELECTED*\n🐉 Active fighter: *'+r.species+'*\nParty position 1 remains the automatic lead for your next battle.');
+ if(r.selected)return reply('🎯 *ACTIVE PARTY MEMBER SELECTED*\n🐉 Field lead: *'+r.species+'*');
  if(r.pvp)return reply('🔄 *BATTLE SWITCH COMPLETE*\n🐉 Active party member: *'+r.species+'*\n⚔️ Your turn is ready. Use '+prefix+'battlefight 1-6.');
  if(r.dungeon)return reply((r.resumed?'🔄 *DUNGEON BATTLE RESUMED*':'🔄 *DUNGEON PARTY SWITCHED*')+'\n🐉 Active party member: *'+r.species+'*\n⚔️ Use '+prefix+'battlefight 1-6 to continue.');
  if(r.resumed)return reply('🔄 *BATTLE RESUMED*\n🐉 Active party member: *'+r.species+'*\n⌬ Your turn. Use '+prefix+'battle fight to choose a move.');
