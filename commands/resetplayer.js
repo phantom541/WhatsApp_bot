@@ -2,6 +2,7 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
+import {clearAllCooldowns} from '../lib/cooldowns.js';
 
 const SECTIONS={
  starter:p=>{p.starter=null;p.starterChosen=false;},
@@ -15,7 +16,7 @@ const SECTIONS={
  titles:p=>{p.titles=[];p.equippedTitle=null;},
  colossi:p=>{p.colossalBeasts=[];p.colossi=[];},
  eyes:p=>{p.seaEyes=0;p.eyes=[];},
- cooldowns:p=>{p.cooldowns={};for(const k of Object.keys(p))if(/At$/.test(k))p[k]=0;},
+ cooldowns:p=>clearAllCooldowns(p,Object.keys(p).filter(k=>/At$/.test(k))),
  engagement:p=>{delete p.engagement;},
  travel:p=>{p.region=null;p.location=null;p.travelHistory=[];},
 };
