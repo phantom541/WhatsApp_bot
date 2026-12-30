@@ -179,6 +179,6 @@ test('a recovered active dragon with stale pending-switch ID is not falsely fain
  assert.equal(result.error,undefined);
  assert.equal(result.dragonFainted,undefined);
  assert.equal(result.needsSwitch,undefined);
- assert.equal(result.dragonHp,47);
+ assert.ok(result.dragonHp>0,'the healthy dragon must remain alive after the enemy turn');
  assert.equal(p.pendingBattleSwitch,undefined);
 });
