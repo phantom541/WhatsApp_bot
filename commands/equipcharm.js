@@ -1,18 +1,21 @@
 import {updateDatabase} from '../lib/database.js';
 import {CHARMS} from '../lib/catalog.js';
 import {inventoryCount} from '../lib/items.js';
-export default {name:'equipcharm',requiresStarter:true,description:'Equip purchased charms on dragons',async execute({sender,reply,args,prefix}){
+import {ensureCollection,partyDragon} from '../lib/collection.js';
+export default {name:'equipcharm',requiresStarter:true,description:'Equip a charm on the first party dragon',async execute({sender,reply,args,prefix}){
  const n=Number(args[0]),key=(args[1]||'').toLowerCase();
- if(!Number.isInteger(n)||n<1||!(key in CHARMS)&&key!=='none')return reply('Usage: '+prefix+'equipcharm 1 powercharm (or none)');
+ if(n!==1||(!Object.hasOwn(CHARMS,key)&&key!=='none'))return reply('Charm effects are restricted to party position 1. Usage: '+prefix+'equipcharm 1 powercharm (or none)');
  const result=await updateDatabase(db=>{
-  const p=db.players[sender],d=p.dragons[n-1];
-  if(!d)return 'Dragon not found.';
-  if(key==='none'){d.equippedCharm=null;return 'Charm unequipped from '+d.species+'.';}
-  const owned=inventoryCount(p,key);
-  const used=p.dragons.filter(x=>x.id!==d.id&&x.equippedCharm===key).length;
-  if(owned<=used)return 'You need an unused '+CHARMS[key].name+' in your bag. Owned: '+owned+', equipped to other dragons: '+used+'.';
+  const p=db.players?.[sender];if(!p)return 'Register first with '+prefix+'register.';
+  ensureCollection(p);const d=partyDragon(p,1);if(!d)return 'Your party position 1 is empty. Place a dragon there first.';
+  if(key==='none'){const previous=d.equippedCharm;d.equippedCharm=null;return previous?'Charm unequipped from '+d.species+'.':'No charm is equipped on your party lead.';}
+  if(d.equippedCharm===key)return d.species+' already has '+CHARMS[key].name+' equipped.';
+  const previouslyEquipped=p.dragons.find(x=>x.equippedCharm===key);
+  if(!previouslyEquipped&&inventoryCount(p,key)<1)return 'You do not own '+CHARMS[key].name+'. Buy it first with '+prefix+'buy '+key+'.';
+  if(previouslyEquipped)previouslyEquipped.equippedCharm=null;
   d.equippedCharm=key;
-  return '✨ '+d.species+' equipped '+CHARMS[key].name+'.';
+  const stat=CHARMS[key].stat,bonus=CHARMS[key].bonus,value=stat==='xp'?'+10% battle XP':stat.toUpperCase()+' +'+Math.round(bonus*100)+'%';
+  return '✨ *CHARM EQUIPPED*\n🐉 '+d.species+' • Party position 1\n'+CHARMS[key].name+'\nEffect: '+value+'\nNo other party slot receives this bonus.';
  });
  return reply(result);
 }};
