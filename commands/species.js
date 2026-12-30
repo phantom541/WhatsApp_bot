@@ -12,8 +12,11 @@ export default {
   if(!first||first==='all'||/^\d+$/.test(first)){
    entries=fullCatalog;heading='Complete Dragon Bestiary';
    page=Number(first&&first!=='all'?first:args[first==='all'?1:0]||1);
+  }else if(first==='alpha'){
+   entries=ALL_DRAGON_SPECIES.filter(d=>d.classes?.includes('alpha'));heading=ALPHA_DRAGON_CLASS.label+' Class';
+   page=Number(args[1]||1);
   }else if(DRAGON_CLASSES[first]){
-   entries=ALL_DRAGON_SPECIES.filter(d=>d.dragonClass===first);heading=DRAGON_CLASSES[first].label+' Class';
+   entries=ALL_DRAGON_SPECIES.filter(d=>d.classes?.includes(first)||d.dragonClass===first);heading=DRAGON_CLASSES[first].label+' Class';
    page=Number(args[1]||1);
   }else if(['colossal','archive'].includes(first)){
    entries=COLOSSAL_ARCHIVE_SPECIES;heading='Colossal Archive';
