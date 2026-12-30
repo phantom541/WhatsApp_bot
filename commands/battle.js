@@ -8,7 +8,13 @@ import swapCommand from './swap.js';
 const safe=s=>String(s||'Unknown').replace(/[\u0000-\u001F*_~`]/g,'');
 const description=m=>m.description||('A '+String(m.type||'mystic')+' technique that channels its element into a focused attack.');
 const TYPE_ICON={shadow:'🌑',metal:'⚙️',tide:'🌊',storm:'⚡',stone:'🪨',ember:'🔥',bloom:'🌿',frost:'❄️',venom:'☠️',mystic:'✨'};
-const moveLine=(m,i,prefix)=>`${i+1}. ${TYPE_ICON[String(m.type||'mystic').toLowerCase()]||'✨'} *${safe(m.name)}*  •  ${safe(m.type||'mystic')}\n   💥 ${m.power??'—'} PWR  🎯 ${m.accuracy??100}%  🔋 ${m.pp??m.maxPP??10}/${m.maxPP??m.pp??10} PP\n   ➜ ${prefix}battlefight ${i+1}`;
+const ppLine=m=>{
+ const rawPP=Number(m?.pp),rawMax=Number(m?.maxPP);
+ const maxPP=Number.isFinite(rawMax)&&rawMax>0?Math.floor(rawMax):(Number.isFinite(rawPP)&&rawPP>0?Math.floor(rawPP):10);
+ const pp=Number.isFinite(rawPP)?Math.max(0,Math.min(maxPP,Math.floor(rawPP))):maxPP;
+ return pp+'/'+maxPP;
+};
+const moveLine=(m,i,prefix)=>`${i+1}. ${TYPE_ICON[String(m.type||'mystic').toLowerCase()]||'✨'} *${safe(m.name)}*  •  ${safe(m.type||'mystic')}\n   💥 ${m.power??'—'} PWR  🎯 ${m.accuracy??100}%  🔋 ${ppLine(m)} PP\n   ➜ ${prefix}battlefight ${i+1}`;
 export default {name:'battle',requiresStarter:true,description:'Show battle actions or moves/items',async execute({sender,reply,args,prefix,message}){
  const db=await readDatabase(),p=db.players[sender],group=groupId(message?.key?.remoteJid),battle=group&&world(db).battles[group],pvp=battle?.kind==='pvp'&&[battle.player,battle.opponent].includes(sender);
  if(!p)return reply('Register first with '+prefix+'register.');

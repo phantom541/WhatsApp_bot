@@ -2,7 +2,7 @@ import {roleOf,roleRank} from '../lib/roles.js';
 import {randomInt,randomUUID} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
-import {generateWild,REGIONS} from '../lib/regions.js';
+import {generateWild,REGIONS,speciesRegion} from '../lib/regions.js';
 import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
 import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/spawn-fee.js';
@@ -31,8 +31,9 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   if(selectedInfo){
    const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===selectedInfo.dragonClass||d.label.toLowerCase()===String(selectedInfo.dragonClass).toLowerCase());
    const dragonClass=classEntry?.[1];
+   const forcedRegion=speciesRegion(selectedInfo),encounterRegion=forcedRegion||region;
    const level=Math.max(1,Math.min(30,p.dragons?.[0]?.level||1)),hp=24+level*9;
-   encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:dragonClass?.label||selectedInfo.dragonClass||'Unknown',emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region,createdAt:now};
+   encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:dragonClass?.label||selectedInfo.dragonClass||'Unknown',emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region:encounterRegion,createdAt:now};
   }
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group is busy.'};}
   else p.activeEncounter=encounter;

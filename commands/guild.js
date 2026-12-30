@@ -12,10 +12,19 @@ function findGuild(db,id){return Object.values(db.guilds||{}).find(g=>g.id===id)
 function memberGuild(db,sender){return findGuild(db,db.players?.[sender]?.guildId);}
 function role(guild,sender){return sender===guild.leader?'leader':guild.officers?.includes(sender)?'officer':guild.members?.includes(sender)?'member':null;}
 function roster(db,guild){return (guild.members||[]).map(id=>({id,player:db.players?.[id]||{},role:role(guild,id)}));}
-function guildCard(db,guild){
+const safeAmount=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0;};
+export function guildAssets(db,guild){
+ return (guild.members||[]).reduce((sum,id)=>sum+safeAmount(db.players?.[id]?.coins)+safeAmount(db.players?.[id]?.bank),0);
+}
+export function guildRows(db){
+ ensure(db);
+ return Object.values(db.guilds).map(g=>({guild:g,count:(g.members||[]).length,score:(g.members||[]).reduce((n,id)=>n+points(db.players?.[id]||{}),0)})).sort((a,b)=>b.score-a.score||b.count-a.count||a.guild.name.localeCompare(b.guild.name));
+}
+export function guildCard(db,guild){
  const rank={leader:0,officer:1,member:2};
  const members=roster(db,guild).sort((a,b)=>(rank[a.role]??9)-(rank[b.role]??9)||display(a.player).localeCompare(display(b.player)));
  const total=members.reduce((sum,m)=>sum+points(m.player),0);
+ const dragonCount=members.reduce((sum,m)=>sum+(Array.isArray(m.player?.dragons)?m.player.dragons.length:0),0);
  const rosterLines=members.map((m,i)=>{
   const icon={leader:'👑',officer:'🛡️',member:'🐉'}[m.role]||'🐉';
   const suffix=m.role==='leader'?' · Leader':m.role==='officer'?' · Officer':'';
@@ -23,7 +32,10 @@ function guildCard(db,guild){
  });
  return [
   '🏰 *'+guild.name+'*',
+  '👑 Leader: '+display(db.players?.[guild.leader]),
   '👥 Members: '+members.length+' / Unlimited',
+  '💰 Assets: '+guildAssets(db,guild).toLocaleString('en-US')+' Berries',
+  '🐉 Guild dragons: '+dragonCount.toLocaleString('en-US'),
   '💠 Combined rider score: '+total.toLocaleString('en-US'),
   '',
   '*Guild members*',
@@ -35,11 +47,14 @@ function guildCard(db,guild){
 export function formatGuildList(db,rows,prefix='!'){
  const body=rows.length?rows.map((r,i)=>{
   const medal=['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕';
-  const members=(r.guild.members||[]).map(id=>display(db.players?.[id])).filter(Boolean);
-  const preview=members.length?members.slice(0,5).join(', ')+(members.length>5?' and '+(members.length-5)+' more':''):'No members registered';
-  return medal+' *'+r.guild.name+'*\n👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points\n👤 '+preview;
+  const leader=display(db.players?.[r.guild.leader]);
+  return medal+' *'+r.guild.name+'*\n👑 Leader: '+leader+'\n👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';
  }).join('\n\n'):'No guilds have been founded yet.';
- return '✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+body+'\n\n⌬ '+prefix+'guild info';
+ return '✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+body+'\n\n⌬ '+prefix+'guild info <number|name>';
+}
+export function formatGuildDirectory(db,rows,prefix='!'){
+ const body=rows.length?rows.map((r,i)=>String(i+1).padStart(2,'0')+'. '+r.guild.name).join('\n'):'No guilds have been founded yet.';
+ return '🏰 *GUILD DIRECTORY*\n\n'+body+(rows.length?'\n\nUse '+prefix+'guild info <number|name> for guild details.':'');
 }
 export default {name:'guild',aliases:['g'],description:'Create and manage rider guilds',async execute({sender,reply,args,prefix}){
  const action=String(args[0]||'help').toLowerCase(),tail=args.slice(1);
@@ -50,10 +65,11 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '• '+prefix+'guild create <name>  · Create a guild',
   '• '+prefix+'guild invite  · Generate an invite',
   '• '+prefix+'guild join <code>  · Join a guild',
-  '• '+prefix+'guild info  · View your guild',
-  '• '+prefix+'guild members  · View the roster',
-  '• '+prefix+'guild list  · View guild rankings',
-  '• '+prefix+'guild top  · View top guilds',
+  '• '+prefix+'guilds  · List all guild names',
+  '• '+prefix+'guild info [number|name]  · View assets, member count and full roster',
+  '• '+prefix+'guild members [number|name]  · View a guild roster',
+  '• '+prefix+'guild list  · View guild rankings (leader shown)',
+  '• '+prefix+'guild top  · View top guilds (leader shown)',
   '• '+prefix+'guild promote <number>  · Promote a member',
   '• '+prefix+'guild demote <number>  · Demote an officer',
   '• '+prefix+'guild kick <number>  · Remove a member',
@@ -93,13 +109,18 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   return reply(result.error||'🌌 You joined *'+result.name+'*. Use '+prefix+'guild info to inspect your new guild.');
  }
  if(action==='list'||action==='top'){
-  const db=await readDatabase();ensure(db);
-  const rows=Object.values(db.guilds).map(g=>({guild:g,count:(g.members||[]).length,score:(g.members||[]).reduce((n,id)=>n+points(db.players?.[id]||{}),0)})).sort((a,b)=>b.score-a.score||b.count-a.count||a.guild.name.localeCompare(b.guild.name)).slice(0,10);
-  return reply(formatGuildList(db,rows,prefix));
+  const db=await readDatabase();
+  return reply(formatGuildList(db,guildRows(db).slice(0,10),prefix));
  }
  if(action==='info'||action==='members'){
-  const db=await readDatabase(),guild=memberGuild(db,sender);
-  if(!guild)return reply('You are not in a guild. Create one or join with an invite code.');
+  const db=await readDatabase(),rows=guildRows(db),query=tail.join(' ').trim().toLowerCase();
+  let guild=null;
+  if(query){
+   if(/^\d+$/.test(query))guild=rows[Number(query)-1]?.guild||null;
+   if(!guild)guild=rows.find(r=>r.guild.name.toLowerCase()===query)?.guild||rows.find(r=>r.guild.name.toLowerCase().includes(query))?.guild||null;
+   if(!guild)return reply('Guild not found. Use '+prefix+'guilds to see guild names and numbers.');
+  }else guild=memberGuild(db,sender);
+  if(!guild)return reply('You are not in a guild. Use '+prefix+'guilds to browse names, then '+prefix+'guild info <number|name>.');
   return reply(guildCard(db,guild));
  }
  if(action==='invite'){

@@ -37,10 +37,11 @@ export default {
       ]],
       ['🏰 *GUILDS & ALLIANCES*', [
         [c('guild'), 'Guild command guide'],
+        [c('guilds'), 'List guild names only'],
         [c('guild create Eclipse'), 'Found a new guild'],
         [c('guild invite'), 'Create a member invitation'],
-        [c('guild info'), 'View your guild dossier'],
-        [c('guild top'), 'View guild rankings']
+        [c('guild info 1'), 'View guild assets, members and full roster'],
+        [c('guild top'), 'View guild rankings with leaders only']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
         [c('dragons'), 'View your collection'],

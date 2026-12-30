@@ -1,6 +1,6 @@
 const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
- 'guilds & alliances':['guild'],
+ 'guilds & alliances':['guild','guilds'],
  'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
  'realms & travel':['regions','travel'],
@@ -11,9 +11,10 @@ const CATEGORIES={
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
  'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval']
 };
-const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
+const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',guild:'gu',guilds:'gs',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
 const META={
- guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers, manage membership and compete on guild rankings.'},
+ guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info [number|name]|members [number|name]|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers and inspect guild assets, member count and full roster. Rankings show only the leader.'},
+ guilds:{aliases:['gs','guilddirectory'],category:'Guilds & Alliances',usage:'',cooldown:'None',description:'List all guild names only. Use guild info <number|name> to inspect a guild.'},
  creator:{aliases:['console'],category:'Staff & Management',cooldown:'None',description:'Creator-only player asset console. Inspect riders, set gold/bank/XP, adjust dragon levels, grant dragons and items.'},
  eval:{aliases:['exec'],category:'Staff & Management',usage:'<JavaScript code>',cooldown:'None',description:'Run JavaScript in COCO runtime. Creator or explicitly granted eval users only; private chat only.'},
  evalgrant:{aliases:['grant-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only grant of eval access to a trusted player.'},
@@ -21,7 +22,7 @@ const META={
  bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
- slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with a 45% chance of a winning spin. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
+ slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a weighted 3×3 slot machine with a 60% chance of a winning spin. Bet 100–20,000 gold; 🍒 pays 1x, 🍀 pays 3x and 💰 pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven premium-priced pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
  shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms, premium pricing.'},
  rest:{category:'Dragon Sanctuary',cooldown:'5m for Players and Officers; Mods and above bypass'},

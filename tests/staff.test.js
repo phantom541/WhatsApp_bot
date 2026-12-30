@@ -55,7 +55,9 @@ test('Mods can grant coins and items',async()=>{
  assert.equal((await readDatabase()).players[jid(player)].coins,510);
  assert.match(await execute(grant,mod,['me','100']),/Granted/);
  assert.match(await execute(grantitem,mod,[player,'potion','2']),/Granted/);
- assert.equal((await readDatabase()).players[jid(player)].inventory.length,2);
+ const granted=(await readDatabase()).players[jid(player)].inventory;
+ assert.equal(granted.length,1);
+ assert.equal(granted[0].quantity,2);
 });
 test('timed bans enforce hierarchy and can be lifted',async()=>{
  assert.match(await execute(ban,mod,[creator,'test','7d']),/equal or higher staff authority/);

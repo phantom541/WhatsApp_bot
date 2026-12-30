@@ -30,7 +30,20 @@ test('item grants reject invalid quantities without partial mutation',()=>{
  assert.equal(giveItem(player,'',1),false);
  assert.equal(canGiveItem(player,'potion',2),true);
  assert.equal(giveItem(player,'potion',2),true);
- assert.deepEqual(player.inventory,['potion','potion','potion']);
+ assert.deepEqual(player.inventory,[{id:'potion',quantity:3}]);
+ assert.equal(inventoryCount(player,'potion'),3);
+});
+
+test('item grants reject malformed inventory containers and stack legacy entries',()=>{
+ const malformed={inventory:{}};
+ assert.equal(canGiveItem(malformed,'potion',1),false);
+ assert.equal(giveItem(malformed,'potion',1),false);
+ assert.deepEqual(malformed.inventory,{});
+ const player={inventory:['Potion']};
+ assert.equal(giveItem(player,'potion',2),true);
+ assert.equal(player.inventory.length,1);
+ assert.equal(inventoryCount(player,'potion'),3);
+ assert.equal(canGiveItem({inventory:[{id:'potion',quantity:Number.MAX_SAFE_INTEGER}]},'potion',1),false);
 });
 
 test('malformed inventory entries cannot create phantom item counts',()=>{

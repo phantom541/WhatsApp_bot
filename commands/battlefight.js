@@ -6,7 +6,7 @@ import {activeDragon} from '../lib/collection.js';
 import {xpNeeded} from '../lib/progression.js';
 import {ensureMoves} from '../lib/moves.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
-import {groupId,world,touchBattleAfterAction,endBattle} from '../lib/world-events.js';
+import {groupId,world,touchBattle,touchBattleAfterAction,endBattle} from '../lib/world-events.js';
 import {sendSeaEyeImage} from '../lib/sea-eye-images.js';
 const clean=s=>String(s||'Unknown').replace(/[\u0000-\u001F*_~`]/g,'');
 const hpBar=(hp,max)=>{const n=Math.max(0,Math.min(10,Math.round((Number(hp)||0)/Math.max(1,Number(max)||1)*10)));return '▰'.repeat(n)+'▱'.repeat(10-n)};
