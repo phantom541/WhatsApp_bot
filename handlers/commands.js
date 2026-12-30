@@ -99,7 +99,6 @@ import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
-import {consumeCooldownStore} from '../lib/cooldowns.js';
 import {reportError} from '../lib/error-handler.js';
 
 const commandList=[restart,announce,group,join,leave,guild,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
@@ -115,10 +114,6 @@ for(const c of commandList){
 }
 
 const moveLearnTimers=new Map();
-const STAFF_COMMAND_COOLDOWN_MS=10_000;
-const staffCommandCooldowns=new Map();
-// Keep battle and encounter commands responsive, without global staff throttling.
-const BATTLE_COMMANDS=new Set(['battle','battlefight','flee','swap','moves','replacemove','removeMove','dungeon','dungeons','wild','hunt','spawn','capture','catch','recruit']);
 async function notifyMoveLearning(sock,jid,message,sender){
  const snapshot=await readDatabase(),player=snapshot.players?.[sender];
  const dragon=player?.dragons?.find(d=>d.pendingMoveLearn);
@@ -206,12 +201,6 @@ export async function handleMessage(sock,message){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
-  // Staff cooldown is per command, so one command never blocks another.
-  // Combat and battle-flow commands are always exempt for every role.
-  if((role==='officer'||role==='mod')&&!BATTLE_COMMANDS.has(command.name)){
-   const cooldownKey=sender+':'+command.name,now=Date.now(),result=consumeCooldownStore(staffCommandCooldowns,cooldownKey,STAFF_COMMAND_COOLDOWN_MS,now);
-   if(!result.allowed)return reply('⏳ This command is cooling down. Wait '+Math.ceil(result.remaining/1000)+'s before using it again.');
-  }
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
   await notifyMoveLearning(sock,jid,message,sender);
   if(name?.toLowerCase()!=='leaderboard')await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.engagement||={};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();}});
