@@ -20,7 +20,7 @@ Default prefix: `!` (fixed; no environment override).
 - `!dragons` lists your collection.
 - `!dragon 1` inspects the first dragon.
 
-Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning is implemented with a 10,000-coin pouch fee.
+Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 250,000 Berries from the pouch; the fee is credited to the creator account.
 
 - `!hunt` finds a random wild dragon encounter (60-second hunt cooldown).
 - `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
@@ -70,7 +70,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - !prepare <capture id> uses a capture modifier against the active wild dragon.
 - Rare Bait in the bag automatically improves the next !hunt rarity roll and is consumed. It can alternatively be prepared as a capture modifier.
 - !evolve <collection index> <stone id> consumes a compatible stone and permanently ascends a dragon at levels 10, 30 and 60; max stage 3.
-- !equipcharm <collection index> <charm id> equips purchased Power, Guard, Swift or Wisdom charms. !equipcharm 1 none removes one. You need one owned copy per simultaneously equipped dragon.
+- `!equipcharm 1 <charm id>` equips a purchased Power, Guard, Swift or Wisdom charm on party position 1 only. `!equipcharm 1 none` removes it. Charm bonuses never apply to other party positions.
 - !party, !den and !transfer <collection index> party|den manage the six-slot party.
 - !regions shows the seven random hunting locations.
 - !spawn creates an extra personal wild encounter, with a separate five-minute cooldown.
@@ -78,6 +78,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 
 ## Dragon spawn fee
-- `!spawndragon` (also `!spawn`) costs 10,000 coins per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
-- The fee is deducted from the spawning player's pouch (`coins`) only. The bank is never accessed.
-- If the pouch has less than 10,000 coins, spawning is rejected and no coins are deducted.
+- `!spawndragon` (also `!spawn`) costs 250,000 Berries per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
+- The fee is deducted from the spawning player's pouch (`coins`) only, then credited to the primary creator's registered account. If the creator has not registered yet, the amount is held as pending creator revenue and credited on registration.
+- The bank is never accessed. If the pouch has less than 250,000 Berries, spawning is rejected and no coins are deducted.
+- Every Mart item costs at least 1,000,000 Berries. Charm prices are 3,000,000 Berries, except Wisdom Charm at 3,750,000. All `!buy` payments are credited to the creator account.
