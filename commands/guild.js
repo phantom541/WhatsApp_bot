@@ -77,7 +77,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    const id=randomUUID(),guild={id,name,leader:sender,officers:[],members:[sender],createdAt:Date.now()};
    db.guilds[id]=guild;p.guildId=id;return {guild};
   });
-  return reply(result.error||'✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐅𝐎𝐔𝐍𝐃𝐄𝐃 ◈ ═══ ✧\n\n🏰 *'+result.guild.name+'*\n👑 Founder  /  '+display((await readDatabase()).players?.[sender])+'\n👥 Member capacity  /  Unlimited'\n\n📨 Create an invite: '+prefix+'guild invite\n⌬ Manage your guild: '+prefix+'guild help');
+  return reply(result.error||'✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐅𝐎𝐔𝐍𝐃𝐄𝐃 ◈ ═══ ✧\n\n🏰 *'+result.guild.name+'*\n👑 Founder  /  '+display((await readDatabase()).players?.[sender])+'\n👥 Member capacity  /  Unlimited\n\n📨 Create an invite: '+prefix+'guild invite\n⌬ Manage your guild: '+prefix+'guild help');
  }
  if(action==='join'){
   const code=String(tail[0]||'').toUpperCase().replace(/[^A-F0-9]/g,'');
