@@ -40,7 +40,7 @@ function rollGrid(){
   if(Boolean(wins.length)===winningSpin)return {grid,wins};
  }
 }
-export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 five-payline slot machine (100–20,000 Berries)',async execute({sender,phone,reply,args,prefix}){
+export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 five-payline slot machine (100–20,000 Berries)',async execute({sender,reply,args,prefix}){
  const bet=Number(args[0]);
  if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (100–20,000 Berries).');
  const result=await updateDatabase(db=>{
