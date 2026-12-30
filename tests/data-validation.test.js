@@ -25,6 +25,13 @@ test('rejects malformed world-event maps',()=>{
  assert.deepEqual(validateDatabaseShape({players:{},worldEvents:{battles:[]}}),['worldEvents.battles must be an object']);
 });
 
+test('rejects malformed spawn and battle entries',()=>{
+ const errors=validateDatabaseShape({players:{},worldEvents:{spawns:{g:null},battles:{g:{kind:'wild',lastActionAt:Infinity}}}});
+ assert.ok(errors.includes('worldEvents.spawns.g must be an object'));
+ assert.ok(errors.includes('worldEvents.battles.g.player must be a non-empty string'));
+ assert.ok(errors.includes('worldEvents.battles.g.lastActionAt must be a non-negative finite timestamp'));
+});
+
 test('assertValidDatabase throws a typed validation error',()=>{
  assert.throws(()=>assertValidDatabase({players:[]}),error=>error.code==='ERR_DATABASE_VALIDATION'&&error.validationErrors.length===1);
 });
