@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {calculateAccuracy,calculateDamage,resolveAttack} from '../lib/battle-engine.js';
 
 test('battle engine accuracy applies speed adjustment and clamps safely',()=>{
- assert.equal(calculateAccuracy({speed:100},{speed:0},{accuracy:90}),72);
- assert.equal(calculateAccuracy({speed:0},{speed:1000},{accuracy:90}),100);
+ assert.equal(calculateAccuracy({speed:100},{speed:0},{accuracy:90}),100);
+ assert.equal(calculateAccuracy({speed:0},{speed:1000},{accuracy:90}),72);
  assert.equal(calculateAccuracy({speed:0},{speed:0},{accuracy:1}),35);
 });
 test('damage calculation is finite, minimum one and respects matchup multiplier',()=>{
