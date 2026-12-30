@@ -46,7 +46,10 @@ test('a fainted active member is not silently replaced by another party slot',()
 test('enemy turns persist actual HP loss and require an explicit replacement',()=>{
  const lead=dragon('lead','Timberjack',1),reserve=createColossus(0);
  const p={dragons:[lead,reserve],party:[lead.id,reserve.id],activeDragonId:lead.id,activeEncounter:{id:'wild'}};
- const result=enemyTurn(p,{species:'Training Brute',level:100,hp:1000,maxHp:1000,attack:1000,defense:0,speed:1000});
+ let result;
+ // Enemy attacks can legitimately miss. Repeat until a high-power hit lands so
+ // this integrity test verifies lethal damage rather than depending on RNG.
+ for(let attempt=0;attempt<25&&lead.hp>0;attempt++)result=enemyTurn(p,{species:'Training Brute',level:100, hp:1000,maxHp:1000,attack:1000,defense:0,speed:1000});
  assert.equal(lead.hp,0);
  assert.equal(result.dragonHp,0);
  assert.equal(result.needsSwitch,true);
