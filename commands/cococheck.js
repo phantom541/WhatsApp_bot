@@ -6,8 +6,9 @@ export default {
  name:'cococheck',
  description:'Run read-only COCO database and game integrity diagnostics',
  async execute({phone,reply}){
-  if(roleRank(roleOf(await readDatabase(),phone))<1)return reply('⛔ COCO diagnostics are restricted to bot staff.');
-  const report=inspectDatabase(await readDatabase());
+  const db=await readDatabase();
+  if(roleRank(roleOf(db,phone))<1)return reply('⛔ COCO diagnostics are restricted to bot staff.');
+  const report=inspectDatabase(db);
   const lines=[
    '🩺 *COCO SYSTEM INTEGRITY REPORT*',
    '━━━━━━━━━━━━━━━━━━━━',
