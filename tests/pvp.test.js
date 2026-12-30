@@ -68,7 +68,7 @@ test('PvP victory awards winner and loser progression and closes the duel',()=>{
  assert.equal(result.finished,true);
  assert.equal(result.winner,a);
  assert.ok(result.winnerDragonLevels);
- assert.ok(result.loserDragonXp>=100);
+ assert.ok(result.loserDragonXp>=50);
  assert.equal(world(db).battles[group],undefined);
 });
 

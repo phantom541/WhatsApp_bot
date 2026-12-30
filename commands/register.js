@@ -18,8 +18,8 @@ export default {name:'register',description:'Register WhatsApp player profile',a
  const name=displayName(message);
  const result=await updateDatabase(db=>{
   const p=db.players[sender];
-  if(p){p.whatsappName=name;if(phone)p.phoneNumber=phone;p.playerId=playerTag(name,p.phoneNumber);linkCreatorDragon(db,p,phone);const creatorRevenueCollected=collectPendingCreatorRevenue(db,phone,p);return {created:false,id:p.playerId,creatorRevenueCollected};}
-  db.players[sender]={coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],whatsappName:name,phoneNumber:phone||null,playerId:playerTag(name,phone),createdAt:new Date().toISOString()};
+  if(p){p.whatsappName=name;if(!p.region)p.region='berk';if(phone)p.phoneNumber=phone;p.playerId=playerTag(name,p.phoneNumber);linkCreatorDragon(db,p,phone);const creatorRevenueCollected=collectPendingCreatorRevenue(db,phone,p);return {created:false,id:p.playerId,creatorRevenueCollected};}
+  db.players[sender]={coins:100,bank:0,level:1,xp:0,region:'berk',dragons:[],inventory:[],whatsappName:name,phoneNumber:phone||null,playerId:playerTag(name,phone),createdAt:new Date().toISOString()};
   linkCreatorDragon(db,db.players[sender],phone);
   const creatorRevenueCollected=collectPendingCreatorRevenue(db,phone,db.players[sender]);
   return {created:true,id:db.players[sender].playerId,creatorRevenueCollected};

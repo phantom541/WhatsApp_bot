@@ -33,10 +33,10 @@ export default {
    const p=db.players[sender];
    if(!p)return {error:'Register first with '+prefix+'register.'};
    if(p.activeEncounter||p.pendingRecruit)return {error:'Finish the current encounter first.'};
-   p.region=key==='random'?null:key;
+   p.region=destinationKey;
    const caption=key==='random'
-    ?'🎲 *Random travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🧭 Your hunts will continue choosing a random region each time.'
-    :'🗺️ *Travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🐉 Your future hunts will use this region.\n\nChange destination anytime with '+prefix+'travel <region> or return to random hunts with '+prefix+'travel random.';
+    ?'🎲 *Random travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🐉 Your future hunts and spawns will use this region.'
+    :'🗺️ *Travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🐉 Your future hunts and spawns will use this region.\n\nChange destination anytime with '+prefix+'travel <region> or '+prefix+'travel random.';
    return {caption};
   });
 
