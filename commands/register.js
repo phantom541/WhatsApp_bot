@@ -5,6 +5,7 @@ import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
 import {addDragon} from '../lib/collection.js';
 import {randomUUID} from 'node:crypto';
 import {combatStats} from '../lib/dragon-combat-profile.js';
+import {collectPendingCreatorRevenue} from '../lib/economy.js';
 function linkCreatorDragon(db,p,phone){
  if(roleOf(db,phone)!=='creator')return;
  if(p.dragons?.some(d=>d.creatorBound&&d.species==='Red Fury'))return;
@@ -17,10 +18,11 @@ export default {name:'register',description:'Register WhatsApp player profile',a
  const name=displayName(message);
  const result=await updateDatabase(db=>{
   const p=db.players[sender];
-  if(p){p.whatsappName=name;if(phone)p.phoneNumber=phone;p.playerId=playerTag(name,p.phoneNumber);linkCreatorDragon(db,p,phone);return {created:false,id:p.playerId};}
+  if(p){p.whatsappName=name;if(phone)p.phoneNumber=phone;p.playerId=playerTag(name,p.phoneNumber);linkCreatorDragon(db,p,phone);const creatorRevenueCollected=collectPendingCreatorRevenue(db,phone,p);return {created:false,id:p.playerId,creatorRevenueCollected};}
   db.players[sender]={coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],whatsappName:name,phoneNumber:phone||null,playerId:playerTag(name,phone),createdAt:new Date().toISOString()};
   linkCreatorDragon(db,db.players[sender],phone);
-  return {created:true,id:db.players[sender].playerId};
+  const creatorRevenueCollected=collectPendingCreatorRevenue(db,phone,db.players[sender]);
+  return {created:true,id:db.players[sender].playerId,creatorRevenueCollected};
  });
- return reply(result.created?'🐉 Registered! 100 Berries. Player ID: '+result.id:'Already registered. Player ID: '+result.id);
+ return reply((result.created?'🐉 Registered! 100 Berries. Player ID: ':'Already registered. Player ID: ')+result.id+(result.creatorRevenueCollected?'\n💰 Collected pending creator revenue: '+result.creatorRevenueCollected.toLocaleString('en-US')+' Berries.':''));
 }};
