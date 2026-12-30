@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {ALL_GOODS} from '../lib/catalog.js';
-import {giveItem} from '../lib/items.js';
+import {giveItem,canGiveItem} from '../lib/items.js';
 import {creditCreatorRevenue,charmPurchaseSummary} from '../lib/economy.js';
 import {CHARMS} from '../lib/catalog.js';
 export default {name:'buy',requiresStarter:true,description:'Purchase mart items or charms',async execute({sender,reply,args,prefix}){
@@ -9,8 +9,12 @@ export default {name:'buy',requiresStarter:true,description:'Purchase mart items
  const r=await updateDatabase(db=>{
  const p=db.players?.[sender];if(!p)return {error:'Register first with '+prefix+'register.'};
  const cost=item.price*qty;
- if((p.coins||0)<cost)return {error:'Not enough Berries. Need '+cost.toLocaleString('en-US')+', have '+(p.coins||0).toLocaleString('en-US')+'.'};
- p.coins-=cost;giveItem(p,key,qty);
+ const balance=p.coins===undefined?0:Number(p.coins);
+ if(!Number.isSafeInteger(cost)||cost<=0||!Number.isSafeInteger(balance)||balance<0)return {error:'Your currency data is invalid. Please contact staff.'};
+ if(!canGiveItem(p,key,qty))return {error:'Your inventory cannot accept this item quantity.'};
+ if(balance<cost)return {error:'Not enough Berries. Need '+cost.toLocaleString('en-US')+', have '+(p.coins||0).toLocaleString('en-US')+'.'};
+ if(!giveItem(p,key,qty))return {error:'The item could not be added to your inventory. No payment was taken.'};
+ p.coins=balance-cost;
  const creator=creditCreatorRevenue(db,cost,'purchase:'+key);
  return {balance:p.coins,creator,charm:CHARMS[key]?charmPurchaseSummary(p,key,prefix):''};
  });
