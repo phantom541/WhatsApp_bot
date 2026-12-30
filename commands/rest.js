@@ -1,7 +1,7 @@
 import {updateDatabase} from '../lib/database.js';
 import {world} from '../lib/world-events.js';
 import {ensureMoves} from '../lib/moves.js';
-export default {name:'rest',requiresStarter:true,description:'Restore your dragons',async execute({sender,phone,reply,message}){
+export default {name:'rest',requiresStarter:true,description:'Restore your dragons',async execute({sender,reply,message}){
  const result=await updateDatabase(db=>{
   const p=db.players[sender];if(!p)return {error:'Register first.'};
   const activeBattle=Object.values(world(db).battles).some(b=>b&&(b.player===sender||b.opponent===sender));
