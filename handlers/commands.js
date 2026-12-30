@@ -197,9 +197,10 @@ export async function handleMessage(sock,message){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
-  // Officers, moderators and lower staff roles share a bot-wide 10-second
-  // command cooldown. Owners and creator remain exempt.
-  if(role!=='owner'&&role!=='creator'){
+  // Only officers and moderators get the staff-wide 10-second cooldown.
+  // Regular players must not be slowed by a global cooldown; their commands
+  // retain their own gameplay cooldowns where applicable.
+  if(role==='officer'||role==='mod'){
    const cooldownKey=sender,now=Date.now(),result=consumeCooldownStore(staffCommandCooldowns,cooldownKey,STAFF_COMMAND_COOLDOWN_MS,now);
    if(!result.allowed)return reply('⏳ Staff command cooldown: wait '+Math.ceil(result.remaining/1000)+'s before using another command again.');
   }
