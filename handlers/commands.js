@@ -64,7 +64,7 @@ import spawn from '../commands/spawn.js';
 import wild from '../commands/wild.js';
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
-import {phoneFromMessage} from '../lib/identity.js';
+import {phoneFromMessage,ownJidFromSocket,messageSenderJid,resolvePlayerKey,rememberPlayerJids,phoneDigits} from '../lib/identity.js';
 import daily from '../commands/daily.js';
 import staff from '../commands/staff.js';
 import quests from '../commands/quests.js';
@@ -167,9 +167,17 @@ async function notifyMoveLearning(sock,jid,message,sender){
  },60000);
  timer.unref?.();moveLearnTimers.set(key,timer);
 }
+export function extractMessageText(message){
+ let content=message?.message;
+ for(let depth=0;depth<6&&content;depth++){
+  const next=content.ephemeralMessage?.message||content.viewOnceMessage?.message||content.viewOnceMessageV2?.message||content.viewOnceMessageV2Extension?.message||content.documentWithCaptionMessage?.message;
+  if(!next)break;
+  content=next;
+ }
+ return content?.conversation||content?.extendedTextMessage?.text||content?.imageMessage?.caption||content?.videoMessage?.caption||content?.documentMessage?.caption||'';
+}
 export async function handleMessage(sock,message){
- const content=message.message?.ephemeralMessage?.message||message.message;
- const text=content?.conversation||content?.extendedTextMessage?.text||'';
+ const text=extractMessageText(message);
 
  if(!text.startsWith(config.prefix))return;
  const commandText=text.slice(config.prefix.length);
@@ -181,24 +189,23 @@ export async function handleMessage(sock,message){
   return sock.sendMessage(jid,{text:invalidCommandReply},{quoted:message});
  }
  const jid=message.key.remoteJid,phone=phoneFromMessage(message);
- let sender=message.key.participant||jid;
- if(phone){
-  const identityDb=await readDatabase();
-  if(!identityDb.players?.[sender]){
-   const existing=Object.entries(identityDb.players||{}).find(([,player])=>String(player.phoneNumber||'').replace(/\D/g,'')===phone);
-   if(existing)sender=existing[0];
-  }
- }
+ const ownJid=ownJidFromSocket(sock);
+ const rawSender=messageSenderJid(message,sock)||jid;
+ const aliasJids=[rawSender,message.key.participant,message.key.participantPn,message.key.senderPn,message.key.remoteJidPn,ownJid].filter(value=>typeof value==='string'&&!value.endsWith('@g.us'));
+ let sender=rawSender;
  const reply=text=>sock.sendMessage(jid,{text},{quoted:message});
  try{
-  // Combine group tracking and ban expiry into one database transaction per command.
-  await updateDatabase(data=>{
+  // Combine group tracking, identity resolution and ban expiry into one database transaction per command.
+  sender=await updateDatabase(data=>{
    if(jid?.endsWith('@g.us')){
     data.worldEvents||={spawns:{},battles:{},lastColossusAt:0};
     data.worldEvents.knownGroups||={};
     if(!data.worldEvents.knownGroups[jid])data.worldEvents.knownGroups[jid]=true;
    }
    expireBans(data);
+   const resolved=resolvePlayerKey(data.players,sender,phone||(ownJid?phoneDigits(ownJid):null),aliasJids);
+   if(data.players?.[resolved])rememberPlayerJids(data.players[resolved],...aliasJids);
+   return resolved;
   });
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
   if(jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
