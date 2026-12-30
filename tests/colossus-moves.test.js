@@ -15,21 +15,21 @@ test('captured Colossus can select the sixth move in combat',()=>{
  const d=createColossus(0);d.speed=999;const p={dragons:[d],party:[d.id],activeDragonId:d.id,activeEncounter:{species:'Training Target',level:1,hp:9999,maxHp:9999,attack:1,defense:1,speed:1}};
  const result=useMove(p,6);assert.equal(result.error,undefined);assert.equal(result.move,COLOSSUS_MOVES.lycagon[5].name);
 });
-test('legacy Colossus loadout with missing max PP restores canonical PP values',()=>{
+test('legacy Colossus loadout with missing max PP restores canonical max values and preserves current PP',()=>{
  const index=COLOSSI.findIndex(beast=>beast.id==='death'),d=createColossus(index);
  d.moves=COLOSSUS_MOVES.death.map((move,i)=>({name:move.name,power:move.power,accuracy:move.accuracy,type:move.type,pp:[0,0,0,0,7,2][i]}));
  const moves=colossusMoves(d);
- assert.deepEqual(moves.map(move=>[move.pp,move.maxPP]),[[16,16],[14,14],[12,12],[10,10],[8,8],[5,5]]);
+ assert.deepEqual(moves.map(move=>[move.pp,move.maxPP]),[[0,16],[0,14],[0,12],[0,10],[7,8],[2,5]]);
  assert.equal(d.moves[0].maxPP,16);
 });
 test('legacy Colossus PP repair persists spent PP through combat',()=>{
  const index=COLOSSI.findIndex(beast=>beast.id==='death'),d=createColossus(index);d.speed=999;
  d.moves=COLOSSUS_MOVES.death.map((move,i)=>({name:move.name,power:move.power,accuracy:move.accuracy,type:move.type,pp:[0,0,0,0,7,2][i]}));
  const p={dragons:[d],party:[d.id],activeDragonId:d.id,activeEncounter:{species:'Training Target',level:1,hp:9999,maxHp:9999,attack:1,defense:1,speed:1}};
- const result=useMove(p,1);
+ const result=useMove(p,5);
  assert.equal(result.error,undefined);
- assert.equal(d.moves[0].pp,15);
- assert.equal(d.moves[0].maxPP,16);
+ assert.equal(d.moves[4].pp,6);
+ assert.equal(d.moves[4].maxPP,8);
 });
 test('valid depleted Colossus PP is preserved while canonical max PP is restored',()=>{
  const index=COLOSSI.findIndex(beast=>beast.id==='death'),d=createColossus(index);
