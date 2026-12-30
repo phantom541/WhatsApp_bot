@@ -5,13 +5,14 @@ import {DRAGON_SPAWN_FEE,checkDragonSpawnFunds,chargeDragonSpawn} from '../lib/s
 import {PRIMARY_CREATOR_NUMBER} from '../lib/roles.js';
 import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency,creditCurrency} from '../lib/economy.js';
 
-test('every Mart and Charm price is divided by ten from the old prices',()=>{
+test('Mart prices are divided by ten and charms cost at least three million',()=>{
  for(const page of MART_PAGES)for(const item of page.items)assert.ok(item.price>=MIN_MART_PRICE,item.id);
  for(const charm of Object.values(CHARMS))assert.ok(charm.price>=10_000,charm.id);
  assert.equal(MIN_MART_PRICE,10_000);
  assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),10_000);
- assert.equal(CHARMS.powercharm.price,30_000);
- assert.equal(CHARMS.wisdomcharm.price,37_500);
+ assert.equal(CHARMS.powercharm.price,3_000_000);
+ assert.equal(CHARMS.wisdomcharm.price,3_750_000);
+ for(const charm of Object.values(CHARMS))assert.ok(charm.price>=3_000_000,charm.id);
 });
 
 test('dragon spawning fee is 50,000 Berries',()=>{

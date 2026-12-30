@@ -56,8 +56,8 @@ export default {
         [c('evolve'), 'Evolve an eligible dragon'],
         [c('transfer'), 'Move dragons between party and den'],
         [c('gdn 2 @to @player'), 'Gift a non-starter party dragon to a tagged player or message reply'],
-        [c('rest'), 'Recover your team'],
-        [c('heal'), 'Heal a dragon or your team'],
+        [c('rest'), 'Rest party dragons only (not den)'],
+        [c('heal'), 'Heal party dragons only (not den)'],
         [c('recruit'), 'Recruit a dragon into your party'],
         [c('swap'), 'Swap party positions'],
         [c('prepare'), 'Prepare for an expedition']
@@ -100,7 +100,7 @@ export default {
       ['🛒 *TRADER’S OUTPOST*', [
         [c('mart'), 'Supplies and evolution stones'],
         [c('shop'), 'Battle charms'],
-        [c('equipcharm'), 'Equip a battle charm'],
+        [c('shop'), 'Charms apply automatically when bought'],
         [c('buy'), 'Purchase an item'],
         [c('bag'), 'Your inventory'],
         [c('use'), 'Use an item']
