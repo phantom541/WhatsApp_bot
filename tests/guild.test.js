@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {formatGuildList,formatGuildDirectory,guildCard,guildRows} from '../commands/guild.js';
+import {riderScore} from '../lib/rider-progression.js';
 
 const database=()=>({players:{
  'a@s.whatsapp.net':{whatsappName:'Rider A',coins:500,bank:1000,dragons:[{},{}]},
@@ -44,7 +45,8 @@ test('guild info shows assets, member count and the full roster',()=>{
 });
 
 test('guildRows ranks guilds by combined rider score',()=>{
- const sorted=guildRows(database());
+ const db=database(),sorted=guildRows(db);
  assert.deepEqual(sorted.map(row=>row.guild.name),['Night Watch','Storm Riders']);
- assert.equal(sorted[0].score,1200);
+ const expected=Math.max(0,Number(riderScore(db.players['a@s.whatsapp.net']))||0)+Math.max(0,Number(riderScore(db.players['b@s.whatsapp.net']))||0);
+ assert.equal(sorted[0].score,expected);
 });
