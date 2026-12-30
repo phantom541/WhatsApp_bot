@@ -8,7 +8,8 @@ import {addDragon,activeDragon,setBattleLead} from '../lib/collection.js';
 import {winXp,awardXp} from '../lib/progression.js';
 import {groupId,world,claimEncounter,beginBattle,endBattle,touchBattle} from '../lib/world-events.js';
 import {createBattleState} from '../lib/battle-state.js';
-export default {name:'catch',requiresStarter:true,description:'Catch or battle a wild dragon',async execute({sender,reply,args,prefix,message}){
+import {mentionTag} from '../lib/battle-announcement.js';
+export default {name:'catch',requiresStarter:true,description:'Catch or battle a wild dragon',async execute({sender,reply,args,prefix,message,sock}){
  const name=args.join(' ').trim(),group=groupId(message.key.remoteJid);
  const r=await updateDatabase(db=>{const p=db.players[sender];let e=p.activeEncounter;if(group){const claim=claimEncounter(db,group,sender);if(claim.error)return {error:claim.error};e=claim.encounter;if(!p.activeEncounter||p.activeEncounter.id!==e.id)p.activeEncounter={...e};}
  if(!e)return {error:'No wild dragon. Use '+prefix+'hunt.'};
@@ -18,6 +19,6 @@ export default {name:'catch',requiresStarter:true,description:'Catch or battle a
  if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another player is battling.'};
  const penalty={Common:0,Uncommon:5,Rare:12,Epic:20,Legendary:30}[e.rarity]||0,chance=Math.max(3,captureChance(e)-penalty);e.captureTool=null;
  if(randomInt(100)>=chance)return {failed:true,chance};
- const d=createCapturedDragon(e);if(!d)return {error:'Unknown dragon.'};const location=addDragon(p,d),xp=winXp(e.level);p.xp=(p.xp||0)+xp;const active=activeDragon(p),milestones=active?awardXp(active,xp):[];p.activeEncounter=null;p.activeBattle=null;if(group)endBattle(db,group,'captured');recordQuest(p,'catch');return {caught:true,species:d.species,location,xp,milestones}});
- if(r.error)return reply(r.error);if(r.battle){const db=await readDatabase();const p=db.players[sender];const active=p?.dragons?.find(d=>p.party?.includes(d.id)&&d.hp>0);return reply('⚔️ *BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Wild opponent:* '+r.species+'\n━━━━━━━━━━━━━━━━━━\nYour dragon is ready. Use '+prefix+'battle fight to inspect its four moves, then '+prefix+'battlefight 1-4 to attack.')}if(r.failed)return reply('🐉 Catch failed! Chance '+r.chance+'%.');return reply('🎉 Caught '+r.species+'! Sent to '+r.location+'. +'+r.xp+' XP.');
+ const d=createCapturedDragon(e);if(!d)return {error:'Unknown dragon.'};const location=addDragon(p,d),xp=winXp(e.level)*(e.lucky?2:1);p.xp=(p.xp||0)+xp;const active=activeDragon(p),milestones=active?awardXp(active,xp):[];p.activeEncounter=null;p.activeBattle=null;p.wildCatches=(Number(p.wildCatches)||0)+1;if(group)endBattle(db,group,'captured');recordQuest(p,'catch');return {caught:true,species:d.species,location,xp,milestones}});
+ if(r.error)return reply(r.error);if(r.battle){const db=await readDatabase();const p=db.players[sender];const active=p?.dragons?.find(d=>p.party?.includes(d.id)&&d.hp>0);const text=['⚔️ *BATTLE STARTED*','',mentionTag(sender)+"'s *"+(active?.species||'Unknown')+'* vs *Wild '+r.species+'*','', 'Use '+prefix+'battle fight to see your moves, then '+prefix+'battlefight 1-4 to attack.'].join('\n');if(sock?.sendMessage)return sock.sendMessage(message.key.remoteJid,{text,mentions:[sender]},{quoted:message});return reply(text);}if(r.failed)return reply('🐉 Catch failed! Chance '+r.chance+'%.');return reply('🎉 Caught '+r.species+'! Sent to '+r.location+'. +'+r.xp+' XP.');
 }};

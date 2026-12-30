@@ -61,5 +61,6 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
   return {beast,eye};
  });
  if(r.error)return reply(r.error);
+ if(sock?.sendMessage)await sock.sendMessage(group,{text:'⚠️ *COLOSSUS WARNING* ⚠️\n\n🌌 *'+r.beast.species+'* has appeared!\n🜂 Level 100 unique existence.\n💥 It can defeat a weak party. Heal with '+prefix+'rest and check '+prefix+'party before '+prefix+'catch.'},{quoted:message});
  return sendColossusMessage(sock,group,r.beast,'✧ 𝐀𝐍𝐎𝐌𝐀𝐋𝐘 𝐌𝐀𝐍𝐈𝐅𝐄𝐒𝐓𝐄𝐃 ✧\n\n🌌 *'+r.beast.species+'*\n🜂 UNIQUE COLOSSUS  /  LV.100\n\n❤️ HP  /  '+r.beast.hp+'\n⚔️ ATK  /  '+r.beast.attack+'\n🛡️ DEF  /  '+r.beast.defense+'\n⚡ SPD  /  '+r.beast.speed+'\n\n👁️ REWARD  /  Eye of '+(r.eye?.name||'Unknown')+'\n💠 POWER  /  '+(r.eye?.power||'Unknown')+'\n\n⚔️ Defeat and capture to claim the Eye.\n⌬ Initiate encounter  /  '+prefix+'catch');
 }};
