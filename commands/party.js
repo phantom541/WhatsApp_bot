@@ -69,7 +69,7 @@ export default {
    if(slot<1||slot>6)return reply('Choose a formation position from 1 to 6.');
    const id=p.party[slot-1];
    if(!id)return reply('Position '+slot+' is vacant.');
-   const d=p.dragons.find(x=>x.id===id);
+   const d=p.dragons.find(x=>x&&typeof x==='object'&&x.id===id);
    if(!d)return reply('That creature could not be found in your collection.');
    return reply(dragonDetails(d,slot-1,prefix,args.includes('--moves')));
   }
