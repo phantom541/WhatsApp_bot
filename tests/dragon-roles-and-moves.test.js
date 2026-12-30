@@ -65,3 +65,15 @@ test('rare apex and legendary attackers have exceptionally powerful moves',()=>{
 });
 
 test('every numbered bestiary entry, including former archive entries, has normal combat stats, moves, and factory support',()=>{\n const catalog=[...new Map([...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES].map(x=>[x.species.toLowerCase(),x])).values();\n for(const info of catalog){\n  const stats=combatStats(info.species,info.dragonClass,25,info.powerTier);\n  assert.ok(stats.maxHp>0&&stats.attack>0&&stats.defense>0&&stats.speed>0,info.species+' stats');\n  const moves=speciesMoves({species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier});\n  assert.equal(moves.length,16,info.species+' move count');\n  assert.ok(moves.every(m=>m.name&&m.power>0&&m.accuracy>0&&m.type&&m.maxPP>0),info.species+' valid move fields');\n  const captured=createCapturedDragon({species:info.species,level:25});\n  assert.ok(captured,info.species+' factory');\n  assert.equal(captured.species,info.species);\n  ensureMoves(captured);\n  assert.equal(captured.moves.length,4,info.species+' equipped moves');\n }\n});\n
+test('all bestiary entries belong to one of seven standard classes, with Alpha as an optional second class',()=>{
+ const standard=new Set(['strike','stoker','boulder','mystery','tidal','sharp','tracker']);
+ assert.equal(ALL_DRAGON_SPECIES.length,3017,'expected full 3017-entry bestiary');
+ for(const info of ALL_DRAGON_SPECIES){
+  assert.ok(standard.has(info.dragonClass),info.species+' primary class');
+  assert.ok(Array.isArray(info.classes)&&info.classes.length>=1,info.species+' class list');
+  assert.equal(info.classes[0],info.dragonClass,info.species+' primary class is first');
+  assert.ok(info.classes.every(c=>standard.has(c)||c==='alpha'),info.species+' valid class tags');
+  assert.ok(info.classes.length<=2,info.species+' maximum two classes');
+  if(info.classes.includes('alpha'))assert.equal(info.classes[1],'alpha',info.species+' Alpha is secondary');
+ }
+});
