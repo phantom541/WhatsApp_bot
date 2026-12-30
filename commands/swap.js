@@ -1,6 +1,6 @@
 import {groupId,world,touchBattle,endBattle} from '../lib/world-events.js';
 import {updateDatabase} from '../lib/database.js';
-import {activeDragon,ensureCollection,partyDragon,resumeDungeonWithPartyMember} from '../lib/collection.js';
+import {activeDragon,ensureCollection,partyDragon,resumeDungeonWithPartyMember,setBattleLead} from '../lib/collection.js';
 import {enemyTurn} from '../lib/combat.js';
 export default {name:'swap',requiresStarter:true,description:'Switch active party member or rearrange formation',async execute({sender,reply,args,prefix,message}){
  const first=Number(args[0]),second=Number(args[1]);
@@ -9,9 +9,12 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
   if(first===second)return reply('Choose two different party positions.');
   const r=await updateDatabase(db=>{
    const p=db.players[sender];if(!p)return {error:'Register first.'};
+   const group=groupId(message?.key?.remoteJid),currentBattle=group&&world(db).battles[group];
    ensureCollection(p);
+   if(p.activeEncounter||p.dungeonBattle||(currentBattle&&[currentBattle.player,currentBattle.opponent].includes(sender)))return {error:'Party formation cannot be rearranged during an active battle. Use '+prefix+'swap <slot> to switch fighters; rearrange after the battle.'};
    if(first>p.party.length||second>p.party.length)return {error:'Your party has '+p.party.length+' member(s). Choose two occupied positions from 1 to '+p.party.length+'.'};
    [p.party[first-1],p.party[second-1]]=[p.party[second-1],p.party[first-1]];
+   setBattleLead(p);
    return {first,second};
   });
   if(r.error)return reply(r.error);
