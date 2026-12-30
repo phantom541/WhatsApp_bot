@@ -3,7 +3,6 @@ import {readDatabase,updateDatabase} from '../lib/database.js';
 import {riderScore} from '../lib/rider-progression.js';
 import {phoneDigits} from '../lib/identity.js';
 
-const MAX_MEMBERS=25;
 const INVITE_LIFETIME=24*60*60*1000;
 const clean=(value,max=36)=>String(value||'').replace(/[\r\n*_~`]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 const display=player=>clean(player?.whatsappName||player?.username||'Rider')||'Rider';
@@ -24,7 +23,7 @@ function guildCard(db,guild){
  });
  return [
   '🏰 *'+guild.name+'*',
-  '👥 Members: '+members.length+'/'+MAX_MEMBERS,
+  '👥 Members: '+members.length+' / Unlimited',
   '💠 Combined rider score: '+total.toLocaleString('en-US'),
   '',
   '*Guild members*',
@@ -55,7 +54,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '',
   '*Guild rules*',
   '• One guild per rider',
-  '• Maximum 25 members',
+  '• Unlimited guild members',
   '• Invites expire after 24 hours',
   '• Guild creation is free'
  ].join('\n'));
@@ -69,7 +68,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    const id=randomUUID(),guild={id,name,leader:sender,officers:[],members:[sender],createdAt:Date.now()};
    db.guilds[id]=guild;p.guildId=id;return {guild};
   });
-  return reply(result.error||'✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐅𝐎𝐔𝐍𝐃𝐄𝐃 ◈ ═══ ✧\n\n🏰 *'+result.guild.name+'*\n👑 Founder  /  '+display((await readDatabase()).players?.[sender])+'\n👥 Member limit  /  '+MAX_MEMBERS+'\n\n📨 Create an invite: '+prefix+'guild invite\n⌬ Manage your guild: '+prefix+'guild help');
+  return reply(result.error||'✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐅𝐎𝐔𝐍𝐃𝐄𝐃 ◈ ═══ ✧\n\n🏰 *'+result.guild.name+'*\n👑 Founder  /  '+display((await readDatabase()).players?.[sender])+'\n👥 Member capacity  /  Unlimited+'\n\n📨 Create an invite: '+prefix+'guild invite\n⌬ Manage your guild: '+prefix+'guild help');
  }
  if(action==='join'){
   const code=String(tail[0]||'').toUpperCase().replace(/[^A-F0-9]/g,'');
@@ -79,7 +78,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    if(memberGuild(db,sender))return {error:'You already belong to a guild. Leave it first.'};
    const invite=db.guildInvites[code];if(!invite||invite.expiresAt<=Date.now()){delete db.guildInvites[code];return {error:'That invite is invalid or expired.'};}
    const guild=findGuild(db,invite.guildId);if(!guild){delete db.guildInvites[code];return {error:'That guild no longer exists.'};}
-   guild.members||=[];if(guild.members.length>=MAX_MEMBERS)return {error:'That guild is full.'};
+   guild.members||=[];if(
    if(!guild.members.includes(sender))guild.members.push(sender);p.guildId=guild.id;return {name:guild.name};
   });
   return reply(result.error||'🌌 You joined *'+result.name+'*. Use '+prefix+'guild info to inspect your new guild.');
@@ -87,7 +86,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
  if(action==='list'||action==='top'){
   const db=await readDatabase();ensure(db);
   const rows=Object.values(db.guilds).map(g=>({guild:g,count:(g.members||[]).length,score:(g.members||[]).reduce((n,id)=>n+points(db.players?.[id]||{}),0)})).sort((a,b)=>b.score-a.score||b.count-a.count||a.guild.name.localeCompare(b.guild.name)).slice(0,10);
-  return reply('✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+(rows.length?rows.map((r,i)=>{const medal=['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕';return medal+' *'+r.guild.name+'*\n👥 '+r.count+'/'+MAX_MEMBERS+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';}).join('\n\n'):'No guilds have been founded yet.')+'\n\n⌬ '+prefix+'guild info');
+  return reply('✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+(rows.length?rows.map((r,i)=>{const medal=['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕';return medal+' *'+r.guild.name+'*\n👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';}).join('\n\n'):'No guilds have been founded yet.')+'\n\n⌬ '+prefix+'guild info');
  }
  if(action==='info'||action==='members'){
   const db=await readDatabase(),guild=memberGuild(db,sender);
