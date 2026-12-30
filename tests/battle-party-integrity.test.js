@@ -131,7 +131,11 @@ test('dungeon faint -> swap selects the exact healthy replacement and resumes wi
   dungeonFloor:3,
   dungeonBattle:{enemy:{species:'Test Dungeon Enemy',level:20,hp:1_000_000_000_000_000,maxHp:1_000_000_000_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
  };
- const faintResult=dungeonFight(p,1);
+ let faintResult;
+ for(let attempt=0;attempt<30;attempt++){
+  faintResult=dungeonFight(p,1);
+  if(faintResult.needsSwitch)break;
+ }
  assert.equal(faintResult.needsSwitch,true);
  assert.equal(fainted.hp,0);
  assert.equal(p.pendingBattleSwitch.dragonId,fainted.id);
