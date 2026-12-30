@@ -55,3 +55,12 @@ test('collection normalization removes stale and duplicate roster references',()
  assert.deepEqual(player.party,['a']);
  assert.deepEqual(player.den,['b']);
 });
+
+
+test('collection normalization tolerates malformed legacy creature entries',()=>{
+ const player={dragons:[null,'broken',creature('valid')],party:undefined,den:undefined};
+ assert.doesNotThrow(()=>ensureCollection(player));
+ assert.deepEqual(player.party,['valid']);
+ assert.deepEqual(player.den,[]);
+ assert.equal(player.dragons.length,3);
+});
