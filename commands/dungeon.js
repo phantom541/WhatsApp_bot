@@ -8,6 +8,7 @@ import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
 import {findCustomGateImage,findCustomBossImage,findCustomMonsterImage} from '../lib/dungeon-artwork.js';
 import {partyDragon,setBattleLead} from '../lib/collection.js';
+import {createBattleState} from '../lib/battle-state.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossCards=join(root,'dungeon_boss_cards');
 const bossArtwork=join(root,'dungeon_bosses');
@@ -65,7 +66,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
    if(group&&!beginBattle(db,group,sender,'dungeon'))return {error:'This group is busy.'};
    const enemy=dungeonEnemy(p.activeDungeon,p.dungeonFloor||1);
-   p.dungeonBattle={enemy,cardSent:true};
+   p.dungeonBattle=createBattleState({kind:'dungeon',enemy,cardSent:true});
    return {enemy,floor:p.dungeonFloor};
   });
   if(r.error)return reply(r.error);
