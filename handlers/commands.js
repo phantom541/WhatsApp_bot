@@ -99,6 +99,7 @@ import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
 import {consumeCooldownStore} from '../lib/cooldowns.js';
+import {reportError} from '../lib/error-handler.js';
 
 const commandList=[restart,announce,group,join,leave,guild,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const SHORTCUTS={ restart:'re', announce:'an',
@@ -204,5 +205,5 @@ export async function handleMessage(sock,message){
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
   await notifyMoveLearning(sock,jid,message,sender);
   if(name?.toLowerCase()!=='leaderboard')await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.engagement||={};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();}});
- }catch(error){console.error('Command '+name+' failed:',error);await reply('That command failed. Please try again.');}
+ }catch(error){reportError(error,{scope:'command',operation:name||'unknown'});await reply('That command failed. Please try again.');}
 }
