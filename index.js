@@ -225,6 +225,22 @@ async function start() {
 start().catch(error => reportError(error, { scope: 'startup', operation: 'start' }));
 
 process.on('unhandledRejection', reason => {
+  // Baileys may reject an internal message-session retry with this known
+  // socket error. Treat it like the equivalent uncaught socket exception:
+  // close the stale connection and reconnect instead of killing COCO.
+  if (isRecoverableSocketError(reason)) {
+    console.error('Baileys hit an unhandled message-session retry error (bad-request). Restarting the WhatsApp connection safely.');
+    const failedSocket = currentSocket;
+    currentSocket = undefined;
+    try { failedSocket?.ws?.close(); } catch { /* Socket already closed */ }
+    if (worldMaintenanceTimer) {
+      clearInterval(worldMaintenanceTimer);
+      worldMaintenanceTimer = undefined;
+    }
+    scheduleReconnect();
+    return;
+  }
+
   reportError(reason, { scope: 'process', operation: 'unhandledRejection' });
   process.exit(1);
 });
