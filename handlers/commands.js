@@ -134,7 +134,7 @@ async function notifyMoveLearning(sock,jid,message,sender){
     try{
      const expired=await updateDatabase(db=>{const d=db.players?.[sender]?.dragons?.find(x=>x.pendingMoveLearn?.token===pending.token);if(!d)return false;delete d.pendingMoveLearn;promoteMoveLearn(d);return true;});
      if(expired){await sock.sendMessage(jid,{text:'⌛ Move learning cancelled. You did not choose a move within 60 seconds.'});await notifyMoveLearning(sock,jid,message,sender);}
-    }catch(error){console.error('Move-learning expiry failed:',error?.message||error);}
+    }catch(error){reportError(error,{scope:'move-learning',operation:'expiry'});}
    },remaining);
    timer.unref?.();moveLearnTimers.set(key,timer);
   }
