@@ -9,7 +9,7 @@ const QUESTIONS=[
  {q:'Which command opens your dragon collection?',options:['?den','?dragons','?shop'],answer:2}
 ];
 const REWARD=5;
-export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn Berries',async execute({sender,args,reply,prefix,phone}){
+export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn Berries',async execute({sender,args,reply,prefix}){
  const choice=Number(args[0]),now=Date.now();
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first with '+prefix+'register.'};
