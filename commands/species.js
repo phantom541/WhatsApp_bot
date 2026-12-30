@@ -6,7 +6,7 @@ export default {
  name:'species',description:'Browse the complete numbered dragon catalog, by class, rarity, or name',
  async execute({args,reply,prefix}){
   const first=(args[0]||'').toLowerCase();
-  const fullCatalog=[...new Map([...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES].map(d=>[d.species.toLowerCase(),d])).values()];
+  const fullCatalog=[...new Map([...COLOSSAL_ARCHIVE_SPECIES,...ALL_DRAGON_SPECIES].map(d=>[d.species.toLowerCase(),d])).values()];
   const listPageSize=25;
   let entries,heading,page=1;
   if(!first||first==='all'||/^\d+$/.test(first)){
