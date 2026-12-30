@@ -51,7 +51,6 @@ test('faster dragon takes first turn regardless of side',()=>{
  const r2=useMove(p2,1);
  assert.equal(r2.enemyFirst,false);
 });
-
 test('rare apex and legendary attackers have exceptionally powerful moves',()=>{
  const fury={species:'Red Fury',dragonClass:'strike',powerTier:5};
  const moves=speciesMoves(fury);
@@ -63,8 +62,21 @@ test('rare apex and legendary attackers have exceptionally powerful moves',()=>{
  const legend=speciesMoves({species:'Skrill',dragonClass:'strike',powerTier:5});
  assert.ok(legend.some(m=>m.power>=200));
 });
-
-test('every numbered bestiary entry, including former archive entries, has normal combat stats, moves, and factory support',()=>{\n const catalog=[...new Map([...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES].map(x=>[x.species.toLowerCase(),x])).values();\n for(const info of catalog){\n  const stats=combatStats(info.species,info.dragonClass,25,info.powerTier);\n  assert.ok(stats.maxHp>0&&stats.attack>0&&stats.defense>0&&stats.speed>0,info.species+' stats');\n  const moves=speciesMoves({species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier});\n  assert.equal(moves.length,16,info.species+' move count');\n  assert.ok(moves.every(m=>m.name&&m.power>0&&m.accuracy>0&&m.type&&m.maxPP>0),info.species+' valid move fields');\n  const captured=createCapturedDragon({species:info.species,level:25});\n  assert.ok(captured,info.species+' factory');\n  assert.equal(captured.species,info.species);\n  ensureMoves(captured);\n  assert.equal(captured.moves.length,4,info.species+' equipped moves');\n }\n});\n
+test('every numbered bestiary entry, including former archive entries, has normal combat stats, moves, and factory support',()=>{
+ const catalog=[...new Map([...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES].map(x=>[x.species.toLowerCase(),x])).values()];
+ for(const info of catalog){
+  const stats=combatStats(info.species,info.dragonClass,25,info.powerTier);
+  assert.ok(stats.maxHp>0&&stats.attack>0&&stats.defense>0&&stats.speed>0,info.species+' stats');
+  const moves=speciesMoves({species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier});
+  assert.equal(moves.length,16,info.species+' move count');
+  assert.ok(moves.every(m=>m.name&&m.power>0&&m.accuracy>0&&m.type&&m.maxPP>0),info.species+' valid move fields');
+  const captured=createCapturedDragon({species:info.species,level:25});
+  assert.ok(captured,info.species+' factory');
+  assert.equal(captured.species,info.species);
+  ensureMoves(captured);
+  assert.equal(captured.moves.length,4,info.species+' equipped moves');
+ }
+});
 test('all bestiary entries belong to one of seven standard classes, with Alpha as an optional second class',()=>{
  const standard=new Set(['strike','stoker','boulder','mystery','tidal','sharp','tracker']);
  assert.equal(ALL_DRAGON_SPECIES.length,3017,'expected full 3017-entry bestiary');
