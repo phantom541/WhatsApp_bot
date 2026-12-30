@@ -47,3 +47,11 @@ test('diagnostics safely report a malformed database root',()=>{
  assert.equal(report.dragons,0);
  assert.ok(report.issues.some(issue=>issue.message.includes('database must be an object')));
 });
+
+
+test('diagnostics detect creature IDs shared across different player accounts',()=>{
+ const dragon={id:'shared-id',species:'Night Fury',level:10,hp:100,maxHp:100,attack:20,defense:10,speed:15,moves:Array.from({length:4},(_,i)=>({name:'Move '+i,pp:10,maxPP:10}))};
+ const db={players:{first:{dragons:[dragon],party:['shared-id'],den:[]},second:{dragons:[{...dragon}],party:['shared-id'],den:[]}}};
+ const report=inspectDatabase(db);
+ assert.ok(report.issues.some(issue=>issue.message.includes('another player')));
+});
