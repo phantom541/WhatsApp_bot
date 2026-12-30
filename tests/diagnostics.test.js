@@ -55,3 +55,29 @@ test('diagnostics detect creature IDs shared across different player accounts',(
  const report=inspectDatabase(db);
  assert.ok(report.issues.some(issue=>issue.message.includes('another player')));
 });
+
+test('diagnostics detect missing moves, unknown species, invalid progression and broken dungeon lifecycle',()=>{
+ const creature=dragon('broken');
+ delete creature.moves;
+ creature.species='Unknown Creature';
+ creature.xp=-4;
+ creature.evolutionStage=8;
+ const report=inspectDatabase({players:{player1:{
+  dragons:[creature],party:['broken'],den:[],activeDungeon:'blue',dungeonFloor:16,
+  dungeonBattle:{enemy:{species:'Wrong Gate Beast',dungeonKey:'red',hp:50,maxHp:100}}
+ }}});
+ const messages=report.issues.map(issue=>issue.message).join('\n');
+ assert.match(messages,/missing from the active bestiary/);
+ assert.match(messages,/missing its move loadout/);
+ assert.match(messages,/XP is not a safe/);
+ assert.match(messages,/evolution stage/);
+ assert.match(messages,/floor is outside/);
+ assert.match(messages,/different gate/);
+});
+
+test('diagnostics flag orphaned dungeon battles and invalid floor state',()=>{
+ const report=inspectDatabase({players:{player1:{
+  dragons:[],party:[],den:[],dungeonBattle:{enemy:{hp:10,maxHp:20,dungeonKey:'blue'}}
+ }}});
+ assert.ok(report.issues.some(issue=>issue.message.includes('without an active dungeon')));
+});
