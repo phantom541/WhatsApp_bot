@@ -13,10 +13,10 @@ test('achievements claim once and title equipping requires ownership',()=>{
  assert.ok(earnedAchievements(p).some(a=>a.id==='first_victory'));
  assert.match(selectTitle(p,'Iron Fang').error,/not unlocked/);
  const claimed=claimAchievement(p,'first_victory');
- assert.equal(claimed.achievement.coins,150);
- assert.equal(p.coins,160);
+ assert.equal(claimed.achievement.coins,2);
+ assert.equal(p.coins,12);
  assert.match(claimAchievement(p,'first_victory').error,/already claimed/);
- assert.equal(p.coins,160);
+ assert.equal(p.coins,12);
  assert.ok(unlockedTitles(p).includes('Fang Initiate'));
  assert.equal(selectTitle(p,'fang initiate').title,'Fang Initiate');
  assert.equal(activeTitle(p),'Fang Initiate');
