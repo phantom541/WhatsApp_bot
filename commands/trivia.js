@@ -9,7 +9,7 @@ const QUESTIONS=[
  {q:'How many dragon classes are there?',options:['5','6','7'],answer:3},
  {q:'Which command opens your dragon collection?',options:['?den','?dragons','?shop'],answer:2}
 ];
-const COOLDOWN=120000,REWARD=500;
+const COOLDOWN=120000,REWARD=5;
 export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn Berries',async execute({sender,args,reply,prefix,phone}){
  const choice=Number(args[0]),now=Date.now();
  const result=await updateDatabase(db=>{
