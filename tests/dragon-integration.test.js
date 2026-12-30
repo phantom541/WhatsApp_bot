@@ -9,6 +9,7 @@ import {awardXp} from '../lib/progression.js';
 import {ensureMoves,signatureMove} from '../lib/moves.js';
 import {COLOSSI,createColossus} from '../lib/colossi.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
+import {evolveDragon} from '../lib/ascension.js';
 
 test('franchise legendary rarity is preserved',()=>{
  assert.equal(dragonSpeciesInfo('Night Fury').rarity,'Legendary');
@@ -98,4 +99,33 @@ test('captured dragon factory bounds extreme imported stats',()=>{
  assert.equal(d.defense,1000000);
  assert.equal(d.speed,1000000);
  assert.equal(createCapturedDragon({species:'not a real dragon'}),null);
+});
+
+
+test('manual evolution refreshes the move pool and remaps pending unlocks',()=>{
+ const d=createStarter('Night Terror');
+ d.level=10;
+ ensureMoves(d);
+ d.pendingMoveLearn={move:{name:'old form move'},unlockedAt:10,token:'old-token'};
+ d.pendingMoveQueue=[{move:{name:'another old move'},unlockedAt:20,token:'old-token-2'}];
+ const player={dragons:[d],inventory:['strikestone']};
+ const result=evolveDragon(player,1,'strikestone');
+ assert.equal(result.error,undefined);
+ assert.equal(d.species,'Ascended Night Terror');
+ assert.equal(d.moves.length,4);
+ assert.equal(d.moves[3].name,signatureMove(d).name);
+ assert.ok(d.pendingMoveLearn?.move?.name);
+ assert.ok(d.pendingMoveLearn.move.name.includes('Ascended Night Terror'));
+ assert.equal(d.pendingMoveQueue?.length,1);
+ assert.ok(d.pendingMoveQueue[0].move.name.includes('Ascended Night Terror'));
+ assert.equal(player.inventory.length,0);
+});
+
+test('automatic evolution refreshes equipped moves for the new species identity',()=>{
+ const d=createStarter('Night Terror');
+ awardXp(d,200000);
+ assert.equal(d.species,'Primal Night Terror');
+ assert.equal(d.moves.length,4);
+ assert.equal(d.moves[3].name,signatureMove(d).name);
+ assert.ok(d.moves.every(move=>move.name.includes('Primal Night Terror')));
 });
