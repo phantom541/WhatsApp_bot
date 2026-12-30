@@ -117,6 +117,8 @@ for(const c of commandList){
 const moveLearnTimers=new Map();
 const STAFF_COMMAND_COOLDOWN_MS=10_000;
 const staffCommandCooldowns=new Map();
+// Keep battle and encounter commands responsive, without global staff throttling.
+const BATTLE_COMMANDS=new Set(['battle','battlefight','flee','swap','moves','replacemove','removeMove','dungeon','dungeons','wild','hunt','spawn','capture','catch','recruit']);
 async function notifyMoveLearning(sock,jid,message,sender){
  const snapshot=await readDatabase(),player=snapshot.players?.[sender];
  const dragon=player?.dragons?.find(d=>d.pendingMoveLearn);
@@ -185,8 +187,15 @@ export async function handleMessage(sock,message){
  }
  const reply=text=>sock.sendMessage(jid,{text},{quoted:message});
  try{
-  if(jid?.endsWith('@g.us'))await updateDatabase(data=>{data.worldEvents||={spawns:{},battles:{},lastColossusAt:0};data.worldEvents.knownGroups||={};data.worldEvents.knownGroups[jid]=true;});
-  await updateDatabase(data=>expireBans(data));
+  // Combine group tracking and ban expiry into one database transaction per command.
+  await updateDatabase(data=>{
+   if(jid?.endsWith('@g.us')){
+    data.worldEvents||={spawns:{},battles:{},lastColossusAt:0};
+    data.worldEvents.knownGroups||={};
+    if(!data.worldEvents.knownGroups[jid])data.worldEvents.knownGroups[jid]=true;
+   }
+   expireBans(data);
+  });
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
   if(jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
@@ -197,12 +206,11 @@ export async function handleMessage(sock,message){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
-  // Only officers and moderators get the staff-wide 10-second cooldown.
-  // Regular players must not be slowed by a global cooldown; their commands
-  // retain their own gameplay cooldowns where applicable.
-  if(role==='officer'||role==='mod'){
-   const cooldownKey=sender,now=Date.now(),result=consumeCooldownStore(staffCommandCooldowns,cooldownKey,STAFF_COMMAND_COOLDOWN_MS,now);
-   if(!result.allowed)return reply('⏳ Staff command cooldown: wait '+Math.ceil(result.remaining/1000)+'s before using another command again.');
+  // Staff cooldown is per command, so one command never blocks another.
+  // Combat and battle-flow commands are always exempt for every role.
+  if((role==='officer'||role==='mod')&&!BATTLE_COMMANDS.has(command.name)){
+   const cooldownKey=sender+':'+command.name,now=Date.now(),result=consumeCooldownStore(staffCommandCooldowns,cooldownKey,STAFF_COMMAND_COOLDOWN_MS,now);
+   if(!result.allowed)return reply('⏳ This command is cooling down. Wait '+Math.ceil(result.remaining/1000)+'s before using it again.');
   }
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
   await notifyMoveLearning(sock,jid,message,sender);
