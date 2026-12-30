@@ -5,6 +5,7 @@ import {dragonProfile,combatStats,matchup} from '../lib/dragon-combat-profile.js
 import {ensureMoves,speciesMoves,signatureMove,availableMoves} from '../lib/moves.js';
 import {damageEstimate,moveAccuracy,useMove} from '../lib/combat.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
+import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 test('all species have exactly 16 deterministic identity moves with accuracy and types',()=>{
  for(const info of ALL_DRAGON_SPECIES){
   const d={species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier};
@@ -62,3 +63,5 @@ test('rare apex and legendary attackers have exceptionally powerful moves',()=>{
  const legend=speciesMoves({species:'Skrill',dragonClass:'strike',powerTier:5});
  assert.ok(legend.some(m=>m.power>=200));
 });
+
+test('every numbered bestiary entry, including former archive entries, has normal combat stats, moves, and factory support',()=>{\n const catalog=[...new Map([...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES].map(x=>[x.species.toLowerCase(),x])).values();\n for(const info of catalog){\n  const stats=combatStats(info.species,info.dragonClass,25,info.powerTier);\n  assert.ok(stats.maxHp>0&&stats.attack>0&&stats.defense>0&&stats.speed>0,info.species+' stats');\n  const moves=speciesMoves({species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier});\n  assert.equal(moves.length,16,info.species+' move count');\n  assert.ok(moves.every(m=>m.name&&m.power>0&&m.accuracy>0&&m.type&&m.maxPP>0),info.species+' valid move fields');\n  const captured=createCapturedDragon({species:info.species,level:25});\n  assert.ok(captured,info.species+' factory');\n  assert.equal(captured.species,info.species);\n  ensureMoves(captured);\n  assert.equal(captured.moves.length,4,info.species+' equipped moves');\n }\n});\n
