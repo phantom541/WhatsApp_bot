@@ -30,7 +30,7 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
    const requested=args.slice(1).join(' ').toLowerCase();
    if(!requested)return {error:'Usage: '+prefix+'colossus add <beast name/id>.'};
    if(p.party.length>=PARTY_LIMIT)return {error:'Party is full (six slots). Move a dragon to your den first with '+prefix+'transfer.'};
-   let beast=p.dragons.find(d=>d.isColossus&&(d.colossusId===requested||d.species.toLowerCase().includes(requested)||d.id===requested));
+   let beast=p.dragons.find(d=>d&&typeof d==='object'&&d.isColossus&&(d.colossusId===requested||String(d.species||'').toLowerCase().includes(requested)||d.id===requested));
    if(beast&&p.party.includes(beast.id))return {error:beast.species+' is already in your party.'};
    if(!beast){
     const idx=COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested);
