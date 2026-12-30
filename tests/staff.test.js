@@ -37,7 +37,7 @@ const sock={sendMessage:async(_,{text})=>{messages.push(text);}};
 
 test('setup test riders',async()=>{
  await updateDatabase(db=>{
-  for(const n of [creator,mod,player,officer])db.players[jid(n)]={phoneNumber:n,whatsappName:'Test Rider',playerId:'Test_Rider#'+n.slice(-4),coins:n===mod?100010:10,level:1,xp:0,inventory:[],dragons:[]};
+  for(const n of [creator,mod,player,officer])db.players[jid(n)]={phoneNumber:n,whatsappName:'Test Rider',playerId:'Test_Rider#'+n.slice(-4),coins:n===mod?300010:10,level:1,xp:0,inventory:[],dragons:[]};
  });
  const db=await readDatabase();
  assert.equal(roleOf(db,creator),'creator');
@@ -94,7 +94,7 @@ test('staff can choose a dragon and claim daily rewards',async()=>{
  assert.match(await execute(spawn,mod,['skrill']),/Skrill/);
  const afterSpawn=(await readDatabase()).players[jid(mod)];
  assert.equal(afterSpawn.activeEncounter.species,'Skrill');
- assert.equal(afterSpawn.coins,90110,'spawn fee must come from pouch');
+ assert.equal(afterSpawn.coins,50110,'250,000 spawn fee must come from pouch after the 100 Berries grant');
  assert.match(await execute(spawn,creator,['skrill']),/Not enough Berries in your pouch/);
  const creatorAfter=(await readDatabase()).players[jid(creator)];
  assert.equal(creatorAfter.coins,10,'failed spawn must not deduct coins');
