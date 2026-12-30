@@ -1,5 +1,4 @@
 import {updateDatabase} from '../lib/database.js';
-import {HUNT_COOLDOWN_MS} from '../lib/hunting.js';
 import {randomInt} from 'node:crypto';
 import {roleOf} from '../lib/roles.js';
 import {generateWild,REGIONS} from '../lib/regions.js';
