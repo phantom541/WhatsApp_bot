@@ -108,8 +108,8 @@ test('manual evolution refreshes the move pool and remaps pending unlocks',()=>{
  ensureMoves(d);
  d.pendingMoveLearn={move:{name:'old form move'},unlockedAt:10,token:'old-token'};
  d.pendingMoveQueue=[{move:{name:'another old move'},unlockedAt:20,token:'old-token-2'}];
- const player={dragons:[d],inventory:['stokerstone']};
- const result=evolveDragon(player,1,'stokerstone');
+ const player={dragons:[d],inventory:['strikestone']};
+ const result=evolveDragon(player,1,'strikestone');
  assert.equal(result.error,undefined);
  assert.equal(d.species,'Ascended Night Terror');
  assert.equal(d.moves.length,4);
