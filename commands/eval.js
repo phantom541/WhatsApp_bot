@@ -58,7 +58,7 @@ export default {
    // Expose the actual Node process, filesystem, module loader and command registry.
    const run=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','patchFile','githubWriteFile','githubPatchFile','code',
     "const execute=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','patchFile','githubWriteFile','githubPatchFile','return (async()=>{'+code+'})()');"+
-    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,githubWriteFile);");
+    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,patchFile,githubWriteFile,githubPatchFile);");
    const result=await run(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,patchFile,githubWriteFile,githubPatchFile,code);
    const output=result===undefined?'undefined':typeof result==='string'?result:JSON.stringify(result);
    return reply('🧪 *Privileged eval result*\n'+String(output??'null').slice(0,3500));
