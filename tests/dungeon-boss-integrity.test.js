@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DUNGEONS} from '../lib/dungeons.js';
-import {BESTIARY,BOSS_MOVES,BOSS_PROFILES,BOSS_SPECIALS,dungeonEnemy,dungeonCounterDamage} from '../lib/dungeon-combat.js';
+import {BESTIARY,BOSS_MOVES,BOSS_PROFILES,BOSS_SPECIALS,dungeonEnemy,dungeonCounterDamage,isValidDungeonBattle} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 
 test('every dungeon gate has complete boss battle data',()=>{
@@ -67,4 +67,24 @@ test('all dungeon floors generate finite enemies with positive combat stats',()=
    assert.equal(enemy.boss,floor===15);
   }
  }
+});
+
+
+test('persisted dungeon battles reject mismatched or malformed enemy state',()=>{
+ const valid={kind:'dungeon',enemy:{...dungeonEnemy('blue',1)}};
+ assert.equal(isValidDungeonBattle(valid,'blue'),true);
+ assert.equal(isValidDungeonBattle(valid,'orange'),false);
+ for(const mutate of [
+  enemy=>{enemy.hp=enemy.maxHp+1;},
+  enemy=>{enemy.hp=NaN;},
+  enemy=>{enemy.attack=0;},
+  enemy=>{enemy.species='';},
+  enemy=>{enemy.dungeonKey='orange';},
+  enemy=>{enemy.level=Infinity;}
+ ]){
+  const broken=structuredClone(valid);
+  mutate(broken.enemy);
+  assert.equal(isValidDungeonBattle(broken,'blue'),false);
+ }
+ assert.equal(isValidDungeonBattle({...valid,kind:'wild'},'blue'),false);
 });
