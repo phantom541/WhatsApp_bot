@@ -99,8 +99,7 @@ test('legacy party object references are normalized and slot three resolves its 
 
 test('dungeon faint -> swap selects the exact healthy replacement and resumes with it',()=>{
  const fainted=dragon('razorwhip','Razorwhip',1);
- const replacement=createColossus(2);
- replacement.hp=1_000_000;
+ const replacement=dragon('replacement','Night Fury',1_000_000);
  replacement.maxHp=1_000_000;
  const p={
   dragons:[fainted,replacement],
@@ -108,7 +107,7 @@ test('dungeon faint -> swap selects the exact healthy replacement and resumes wi
   activeDragonId:fainted.id,
   activeDungeon:'green',
   dungeonFloor:3,
-  dungeonBattle:{enemy:{species:'Test Dungeon Enemy',level:20,hp:1_000_000_000,maxHp:1_000_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
+  dungeonBattle:{enemy:{species:'Test Dungeon Enemy',level:20,hp:1_000_000_000_000_000,maxHp:1_000_000_000_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
  };
  const faintResult=dungeonFight(p,1);
  assert.equal(faintResult.needsSwitch,true);
