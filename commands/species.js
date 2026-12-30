@@ -3,11 +3,17 @@ import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,searchDragonCatalog} from '../lib/drag
 import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,50);
 export default {
- name:'species',description:'Browse 500+ dragons by class, rarity, or name',
+ name:'species',description:'Browse the complete numbered dragon catalog, by class, rarity, or name',
  async execute({args,reply,prefix}){
   const first=(args[0]||'').toLowerCase();
-  if(!first)return reply('🐉 *DRAGON BESTIARY*\n'+(ALL_DRAGON_SPECIES.length+COLOSSAL_ARCHIVE_SPECIES.length)+' catalog entries.\nUse '+prefix+'species strike, '+prefix+'species rare 2, '+prefix+'species colossal, or '+prefix+'species Night Fury.');
+  const fullCatalog=[...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES];
+  const total=fullCatalog.length;
+  const listPageSize=25;
   let entries,heading,page=1;
+  if(!first||first==='all'||/^\\d+$/.test(first)){
+   entries=fullCatalog;heading='Complete Dragon Bestiary';
+   page=Number(first&&first!=='all'?first:args[first==='all'?1:0]||1);
+  }
   if(DRAGON_CLASSES[first]){
    entries=ALL_DRAGON_SPECIES.filter(d=>d.dragonClass===first);heading=DRAGON_CLASSES[first].label+' Class';
    page=Number(args[1]||1);
@@ -27,9 +33,12 @@ export default {
    const lore=speciesLore(found.baseSpecies||found.species);
    return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:''));
   }
-  const pages=Math.ceil(entries.length/12);
+  const pageSize=heading==='Complete Dragon Bestiary'?listPageSize:12;
+  const pages=Math.ceil(entries.length/pageSize);
   if(!Number.isSafeInteger(page)||page<1||page>pages)return reply('Choose a page between 1 and '+pages+'.');
-  const lines=entries.slice((page-1)*12,page*12).map(d=>'• '+clean(d.species)+' · '+d.rarity+' · Tier '+d.powerTier);
-  return reply('📖 *'+heading.toUpperCase()+'*\nPage '+page+'/'+pages+' | '+entries.length+' species\n'+lines.join('\n')+'\nNext: '+prefix+'species '+first+' '+(page+1));
+  const offset=(page-1)*pageSize;
+  const lines=entries.slice(offset,offset+pageSize).map((d,i)=>'№ '+(offset+i+1)+'. '+clean(d.species)+' · '+d.rarity+' · Tier '+d.powerTier);
+  const nextCommand=heading==='Complete Dragon Bestiary'?prefix+'species '+(page+1):prefix+'species '+first+' '+(page+1);
+  return reply('📖 *'+heading.toUpperCase()+'*\\nPage '+page+'/'+pages+' | '+entries.length+' species\\n'+lines.join('\\n')+'\\nNext: '+nextCommand+'\\nSearch a species: '+prefix+'species Night Fury');
  }
 };
