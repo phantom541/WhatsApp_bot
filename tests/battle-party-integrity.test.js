@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activeDragon,setBattleLead,hasHealthyPartyMember,ensureCollection,partyDragon,resumeDungeonWithPartyMember} from '../lib/collection.js';
+import {activeDragon,setBattleLead,promotePartyMemberToLead,hasHealthyPartyMember,ensureCollection,partyDragon,resumeDungeonWithPartyMember} from '../lib/collection.js';
 import {enemyTurn,useMove} from '../lib/combat.js';
 import {dungeonFight} from '../lib/dungeon-combat.js';
 import {createColossus} from '../lib/colossi.js';
@@ -15,6 +15,25 @@ test('party slot one always becomes the lead when a new battle starts',()=>{
  assert.equal(setBattleLead(p),lead);
  assert.equal(activeDragon(p),lead);
  assert.equal(p.activeDragonId,lead.id);
+});
+
+test('a healthy dungeon-lobby selection is promoted into party position one',()=>{
+ const fainted=dragon('fainted','Timberjack',0),reserve=createColossus(2),third=dragon('third','Night Fury');
+ const p={dragons:[fainted,reserve,third],party:[fainted.id,reserve.id,third.id],activeDragonId:fainted.id,activeDungeon:'rose',dungeonFloor:4};
+ const lead=promotePartyMemberToLead(p,2);
+ assert.equal(lead,reserve);
+ assert.deepEqual(p.party,[reserve.id,fainted.id,third.id]);
+ assert.equal(partyDragon(p,1),reserve);
+ assert.equal(setBattleLead(p),reserve);
+ assert.equal(activeDragon(p),reserve);
+});
+
+test('a fainted member cannot be promoted into the dungeon lead slot',()=>{
+ const fainted=dragon('fainted','Timberjack',0),reserve=createColossus(2);
+ const p={dragons:[fainted,reserve],party:[fainted.id,reserve.id],activeDungeon:'rose'};
+ assert.equal(promotePartyMemberToLead(p,1),null);
+ assert.deepEqual(p.party,[fainted.id,reserve.id]);
+ assert.equal(promotePartyMemberToLead(p,3),null);
 });
 
 test('a fainted active member is not silently replaced by another party slot',()=>{
