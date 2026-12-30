@@ -6,7 +6,7 @@ import {join} from 'node:path';
 
 const dir=await mkdtemp(join(tmpdir(),'dragon-bot-staff-'));
 process.env.DB_PATH=join(dir,'state.json');
-process.env.BOT_OWNER_NUMBERS='26770000001';
+process.env.BOT_OWNER_NUMBERS='26775949123';
 
 const {updateDatabase,readDatabase}=await import('../lib/database.js');
 const {roleOf}=await import('../lib/roles.js');
@@ -23,7 +23,7 @@ const spawn=(await import('../commands/spawn.js')).default;
 const grantitem=(await import('../commands/grantitem.js')).default;
 const daily=(await import('../commands/daily.js')).default;
 
-const creator='26770000001',mod='26770000002',player='26770000003',officer='26770000004';
+const creator='26775949123',mod='26770000002',player='26770000003',officer='26770000004';
 const jid=n=>n+'@s.whatsapp.net';
 let replyText='';
 const execute=async(command,phone,args=[],sender=jid(phone))=>{
