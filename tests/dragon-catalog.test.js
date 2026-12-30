@@ -41,8 +41,9 @@ test('each dragon receives four moves with a signature move',()=>{
 test('global bestiary search finds every catalog species and archive-only Colossi',()=>{
  for(const entry of ALL_DRAGON_SPECIES)assert.equal(searchDragonCatalog(entry.species)[0]?.species,entry.species);
  const bewilder=searchDragonCatalog('Bewilderbeast')[0];
- assert.equal(bewilder?.archiveOnly,true);
  assert.equal(bewilder?.species,'Bewilderbeast');
+ assert.ok(ALL_DRAGON_SPECIES.some(d=>d.species==='Bewilderbeast'),'Bewilderbeast is now a playable catalog species');
+ assert.notEqual(bewilder?.archiveOnly,true);
  assert.ok(searchDragonCatalog('Woolly').some(d=>d.species==='Woolly Howl'));
- assert.ok(!ALL_DRAGON_SPECIES.some(d=>normalizeDragonName(d.species)==='bewilderbeast'));
+
 });
