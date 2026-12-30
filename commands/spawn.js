@@ -1,5 +1,5 @@
 import {roleOf,roleRank} from '../lib/roles.js';
-import {randomInt,randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
 import {generateWild,REGIONS,speciesRegion,rarityHint} from '../lib/regions.js';
@@ -25,8 +25,8 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish your current encounter first.'};
   if(!isStaff&&!p.dragons?.some(d=>p.party?.includes(d.id)&&d.hp>0))return {error:'No healthy dragon.'};
   const funds=checkDragonSpawnFunds(p);if(funds.error)return funds;
-  const regions=Object.keys(REGIONS);
-  const region=p.region&&REGIONS[p.region]?p.region:regions[randomInt(regions.length)];
+  if(!p.region||!REGIONS[p.region])p.region='berk';
+  const region=p.region;
   let encounter=generateWild(region,0,!!db.wildMode);
   if(selectedInfo){
    const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===selectedInfo.dragonClass||d.label.toLowerCase()===String(selectedInfo.dragonClass).toLowerCase());

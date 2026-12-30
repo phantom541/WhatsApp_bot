@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { mkdir, rename } from 'node:fs/promises';
 import { config } from './config.js';
-import { handleMessage } from './handlers/commands.js';
+import { extractMessageText, handleMessage } from './handlers/commands.js';
 import { updateDatabase } from './lib/database.js';
 import { expireWorld } from './lib/world-events.js';
 import { reportError, isRecoverableSocketError } from './lib/error-handler.js';
@@ -110,6 +110,21 @@ async function start() {
     printQRInTerminal: false
   });
   currentSocket = sock;
+
+  // Track IDs of replies sent by COCO so its own messages never trigger commands.
+  const sentMessageIds = new Set();
+  const sendMessage = sock.sendMessage?.bind(sock);
+  if (sendMessage) {
+    sock.sendMessage = async (...args) => {
+      const sent = await sendMessage(...args);
+      const id = sent?.key?.id;
+      if (id) {
+        sentMessageIds.add(id);
+        if (sentMessageIds.size > 2000) sentMessageIds.delete(sentMessageIds.values().next().value);
+      }
+      return sent;
+    };
+  }
   sock.ev.on('creds.update', saveCreds);
 
   let pairingRequested = false;
@@ -192,12 +207,18 @@ async function start() {
   });
 
   async function processMessage(message) {
-    if (!message.message || message.key.fromMe) return;
+    if (!message?.message || !message.key) return;
     if (closed || currentSocket !== sock) return;
 
     try {
-      const content = message.message.ephemeralMessage?.message || message.message;
-      const body = content?.conversation || content?.extendedTextMessage?.text || '';
+      if (message.key.fromMe) {
+        // Allow commands typed on COCO's own number (self-chat or from its linked
+        // phone), but ignore COCO's own replies and ordinary outgoing chat.
+        if (sentMessageIds.has(message.key.id)) return;
+        const body = extractMessageText(message);
+        if (!body.startsWith(config.prefix)) return;
+      }
+      const body = extractMessageText(message);
       // Avoid synchronous console spam for every group chat message; log only commands.
       if (body.startsWith(config.prefix)) {
         console.log('[command received]', { chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct', command: body.slice(0, 50) });
@@ -208,12 +229,42 @@ async function start() {
     }
   }
 
-  // Process every incoming message immediately, with no global or per-player queue.
+  // Keep each chat's messages in arrival order. Every message is processed;
+  // different chats still run in parallel so busy groups do not block others.
+  const chatQueues = new Map();
+  function enqueueMessage(message) {
+    const key = message.key.remoteJid || 'unknown';
+    const previous = chatQueues.get(key) || Promise.resolve();
+    const task = previous.catch(() => {}).then(() => processMessage(message));
+    chatQueues.set(key, task);
+    void task.finally(() => {
+      if (chatQueues.get(key) === task) chatQueues.delete(key);
+    });
+  }
+
+  const seenMessageIds = new Set();
+  function rememberMessageId(id) {
+    seenMessageIds.add(id);
+    if (seenMessageIds.size > 3000) seenMessageIds.delete(seenMessageIds.values().next().value);
+  }
+
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (closed || currentSocket !== sock) return;
     // Baileys can emit large batches of ordinary chat messages; keep logs quiet for speed.
     for (const message of messages || []) {
-      void processMessage(message);
+      if (!message?.message || !message.key) continue;
+      // Skip old history-sync messages, which are not new commands.
+      if (type !== 'notify') {
+        const rawStamp = Number(message.messageTimestamp);
+        const stampMs = Number.isFinite(rawStamp) && rawStamp > 0 ? (rawStamp > 1e12 ? rawStamp : rawStamp * 1000) : 0;
+        if (stampMs && Date.now() - stampMs > 120000) continue;
+      }
+      const id = message.key.id;
+      if (id) {
+        if (seenMessageIds.has(id)) continue;
+        rememberMessageId(id);
+      }
+      enqueueMessage(message);
     }
   });
 }

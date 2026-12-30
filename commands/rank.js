@@ -136,7 +136,6 @@ export default {
       console.warn('Rank avatar unavailable:', error?.message || error);
     }
 
-    const image = await rankCard(player, avatarBuffer, message.pushName);
     const caption = [
       '━━━━━━━━━━━━━━',
       '🏮 *Dragon Rider:* ' + safeText(message.pushName || player.whatsappName || 'Dragon Rider') + '  #' + safeText(player.playerId || playerTag(player.whatsappName, player.phoneNumber)),
@@ -146,6 +145,19 @@ export default {
       '🏆 *Standing:* #' + standing + ' of ' + players.length,
       nextText
     ].join('\n');
-    return sock.sendMessage(message.key.remoteJid, {image, caption}, {quoted: message});
+    let image = null;
+    try {
+      image = await rankCard(player, avatarBuffer, message.pushName);
+    } catch (error) {
+      console.warn('Rank card image unavailable:', error?.message || error);
+    }
+    if (image) {
+      try {
+        return await sock.sendMessage(message.key.remoteJid, {image, caption}, {quoted: message});
+      } catch (error) {
+        console.warn('Rank card image send failed:', error?.message || error);
+      }
+    }
+    return reply(caption);
   }
 };

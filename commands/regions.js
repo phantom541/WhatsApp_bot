@@ -29,11 +29,11 @@ ${entries.join('\n\n')}
 
 ━━━━━━━━━━━━━━━━━━
 🧭 *TRAVEL*
-• ${prefix}travel <region>  | Choose a destination
-• ${prefix}travel random  | Random-region hunts
+• ${prefix}travel <region>  | Travel to a region
+• ${prefix}travel random  | Travel to a random region
 
-🌿 Normal hunts select a random region unless you choose one.
-🐉 Each region only spawns its assigned dragon class.
+🏔️ Your default region is Berk Cliffs (berk).
+🐉 Hunts and spawns only use your current region.
 👑 '+ALPHA_DRAGON_CLASS.emoji+' Alpha-class dragons have no home region and can appear in any region.`;
 
   return reply(message);

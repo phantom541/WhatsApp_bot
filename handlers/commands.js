@@ -64,7 +64,7 @@ import spawn from '../commands/spawn.js';
 import wild from '../commands/wild.js';
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {roleOf,roleRank} from '../lib/roles.js';
-import {phoneFromMessage} from '../lib/identity.js';
+import {phoneFromMessage,ownJidFromSocket,messageSenderJid,resolvePlayerKey,rememberPlayerJids,phoneDigits} from '../lib/identity.js';
 import daily from '../commands/daily.js';
 import staff from '../commands/staff.js';
 import quests from '../commands/quests.js';
@@ -109,6 +109,8 @@ const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,gu
 const SHORTCUTS={ restart:'re', announce:'an',
  group:'gp',join:'jn',leave:'lv',play:'ply',dl:'vd',guild:'gu',guilds:'gs',colossus:'co',pvp:'pv',tournament:'tn',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',teach:'te',replacemove:'rm',removeMove:'delm',remove:'rmv',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',gdn:'gdn',spawn:'sn',wild:'wl',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',cmdban:'cb',unban:'ub',botmode:'bm',groupmode:'gm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er'
 };
+const COMMAND_COOLDOWNS={hunt:60_000,spawn:60_000,heal:160_000,rest:5*60_000,trivia:2*60_000,slot:10_000};
+const cooldownText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<60)return total+'s';const minutes=Math.floor(total/60),seconds=total%60;return minutes+'m'+(seconds?' '+seconds+'s':'');};
 const commands=new Map();
 for(const c of commandList){
  commands.set(c.name,c);
@@ -165,38 +167,45 @@ async function notifyMoveLearning(sock,jid,message,sender){
  },60000);
  timer.unref?.();moveLearnTimers.set(key,timer);
 }
+export function extractMessageText(message){
+ let content=message?.message;
+ for(let depth=0;depth<6&&content;depth++){
+  const next=content.ephemeralMessage?.message||content.viewOnceMessage?.message||content.viewOnceMessageV2?.message||content.viewOnceMessageV2Extension?.message||content.documentWithCaptionMessage?.message;
+  if(!next)break;
+  content=next;
+ }
+ return content?.conversation||content?.extendedTextMessage?.text||content?.imageMessage?.caption||content?.videoMessage?.caption||content?.documentMessage?.caption||'';
+}
 export async function handleMessage(sock,message){
- const content=message.message?.ephemeralMessage?.message||message.message;
- const text=content?.conversation||content?.extendedTextMessage?.text||'';
+ const text=extractMessageText(message);
 
  if(!text.startsWith(config.prefix))return;
  const commandText=text.slice(config.prefix.length);
  const [name,...args]=commandText.trim().split(/\s+/);
  const command=commands.get(name?.toLowerCase());
- const invalidCommandReply='Stupid no such cmd, trend carefully else u will be burnt';
+ const invalidCommandReply='❓ Unknown command. Use '+config.prefix+'help to see all commands.';
  if(!name||(!command&&!['hunt','spawn','battle'].includes(name.toLowerCase()))){
   const jid=message.key.remoteJid;
   return sock.sendMessage(jid,{text:invalidCommandReply},{quoted:message});
  }
  const jid=message.key.remoteJid,phone=phoneFromMessage(message);
- let sender=message.key.participant||jid;
- if(phone){
-  const identityDb=await readDatabase();
-  if(!identityDb.players?.[sender]){
-   const existing=Object.entries(identityDb.players||{}).find(([,player])=>String(player.phoneNumber||'').replace(/\D/g,'')===phone);
-   if(existing)sender=existing[0];
-  }
- }
+ const ownJid=ownJidFromSocket(sock);
+ const rawSender=messageSenderJid(message,sock)||jid;
+ const aliasJids=[rawSender,message.key.participant,message.key.participantPn,message.key.senderPn,message.key.remoteJidPn,ownJid].filter(value=>typeof value==='string'&&!value.endsWith('@g.us'));
+ let sender=rawSender;
  const reply=text=>sock.sendMessage(jid,{text},{quoted:message});
  try{
-  // Combine group tracking and ban expiry into one database transaction per command.
-  await updateDatabase(data=>{
+  // Combine group tracking, identity resolution and ban expiry into one database transaction per command.
+  sender=await updateDatabase(data=>{
    if(jid?.endsWith('@g.us')){
     data.worldEvents||={spawns:{},battles:{},lastColossusAt:0};
     data.worldEvents.knownGroups||={};
     if(!data.worldEvents.knownGroups[jid])data.worldEvents.knownGroups[jid]=true;
    }
    expireBans(data);
+   const resolved=resolvePlayerKey(data.players,sender,phone||(ownJid?phoneDigits(ownJid):null),aliasJids);
+   if(data.players?.[resolved])rememberPlayerJids(data.players[resolved],...aliasJids);
+   return resolved;
   });
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
   if(jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
@@ -208,7 +217,15 @@ export async function handleMessage(sock,message){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
+  const commandName=command.name,cooldownMs=COMMAND_COOLDOWNS[commandName]||0,bypassCooldown=roleRank(role)>=1;
+  if(cooldownMs&&!bypassCooldown){
+   const until=Number(db.players?.[sender]?.cooldowns?.[commandName])||0,remaining=until-Date.now();
+   if(remaining>0)return reply('⏳ *'+commandName+'* is on cooldown. Try again in '+cooldownText(remaining)+'.');
+  }
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
+  if(cooldownMs&&!bypassCooldown){
+   await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.cooldowns||={};p.cooldowns[commandName]=Date.now()+cooldownMs;}});
+  }
   await notifyMoveLearning(sock,jid,message,sender);
   if(name?.toLowerCase()!=='leaderboard')await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.engagement||={};p.engagement.commands=(p.engagement.commands||0)+1;p.engagement.lastActiveAt=new Date().toISOString();}});
  }catch(error){reportError(error,{scope:'command',operation:name||'unknown'});await reply('That command failed. Please try again.');}
