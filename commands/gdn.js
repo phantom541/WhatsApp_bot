@@ -31,11 +31,11 @@ export default {
    if(giver.party.length<=1)return {error:'Keep at least one dragon in your party. You cannot gift your last party dragon.'};
    let id;
    if(requestedSlot){id=giver.party[requestedSlot-1];if(!id)return {error:'No dragon in party slot '+requestedSlot+'.'};}
-   else {const d=giver.dragons.find(x=>giver.party.includes(x.id)&&String(x.species||'').toLowerCase()===requestedName);if(!d)return {error:'No party dragon named '+requestedName+'.'};id=d.id;}
-   const dragon=giver.dragons.find(d=>d.id===id);
+   else {const d=giver.dragons.find(x=>x&&typeof x==='object'&&giver.party.includes(x.id)&&String(x.species||'').toLowerCase()===requestedName);if(!d)return {error:'No party dragon named '+requestedName+'.'};id=d.id;}
+   const dragon=giver.dragons.find(d=>d&&typeof d==='object'&&d.id===id);
    if(!dragon)return {error:'That dragon is missing from your collection.'};
    if(starterDragon(giver,dragon))return {error:'Starter dragons are permanently non-tradable. Choose another party dragon.'};
-   if(receiver.dragons.some(d=>d.id===dragon.id))return {error:'That dragon is already registered to the recipient.'};
+   if(receiver.dragons.some(d=>d&&typeof d==='object'&&d.id===dragon.id))return {error:'That dragon is already registered to the recipient.'};
    giver.dragons=giver.dragons.filter(d=>d.id!==id);
    giver.party=giver.party.filter(x=>x!==id);
    giver.den=(giver.den||[]).filter(x=>x!==id);
