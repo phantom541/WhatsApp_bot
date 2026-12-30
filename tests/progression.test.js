@@ -31,7 +31,8 @@ test('shared progression can process multiple level-ups in one XP award',()=>{
  const levels=awardXp(d,200000);
  assert.equal(d.level,MAX_LEVEL);
  assert.equal(d.xp,0);
- assert.equal(levels.length,MOVE_LEVELS.length);
+ assert.ok(levels.length>=MOVE_LEVELS.length);
+ for(const milestone of MOVE_LEVELS)assert.ok(levels.includes(milestone),'missing milestone '+milestone);
 });
 
 test('XP requirements scale smoothly and reduce late-game grind',()=>{

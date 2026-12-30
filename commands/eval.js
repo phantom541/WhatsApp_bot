@@ -6,60 +6,91 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {githubEditFile,githubWriteFile,githubReplaceFile,githubDeleteFile,githubReadFile,githubPatchFile} from '../lib/github-code.js';
 
 const require=createRequire(import.meta.url);
 const botRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const CREATOR_NUMBER='26778838817';
-const writeFile=async(file,content)=>fsp.writeFile(path.resolve(botRoot,String(file)),String(content),'utf8');
-const githubWriteFile=async(file,content,message='Update file via COCO eval')=>{
- const token=process.env.GITHUB_TOKEN||process.env.GH_TOKEN;
- if(!token)throw new Error('Set GITHUB_TOKEN or GH_TOKEN in the bot host environment to enable GitHub writes.');
- const repo=process.env.GITHUB_REPOSITORY||'phantom541/WhatsApp_bot';
- const branch=process.env.GITHUB_BRANCH||'main';
- const relative=String(file).replace(/^\/+/, '');
- if(!relative||relative.split('/').includes('..')||relative.startsWith('.git/'))throw new Error('Invalid repository path.');
- const api='https://api.github.com/repos/'+repo+'/contents/'+relative.split('/').map(encodeURIComponent).join('/');
- const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
- const current=await fetch(api+'?ref='+encodeURIComponent(branch),{headers});
- let sha;
- if(current.status===200)sha=(await current.json()).sha;
- else if(current.status!==404)throw new Error('GitHub lookup failed ('+current.status+'): '+(await current.text()).slice(0,500));
- const body={message:String(message).slice(0,120),content:Buffer.from(String(content),'utf8').toString('base64'),branch};
- if(sha)body.sha=sha;
- const response=await fetch(api,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!response.ok)throw new Error('GitHub write failed ('+response.status+'): '+(await response.text()).slice(0,800));
- const result=await response.json();
- return 'Committed to GitHub '+repo+'/'+relative+' on '+branch+' (commit '+result.commit.sha.slice(0,7)+').';
+const localPath=file=>{
+ const target=path.resolve(botRoot,String(file));
+ if(!target.startsWith(botRoot+path.sep))throw new Error('Path must stay inside the bot folder.');
+ return target;
 };
-const editFile=async(file,search,replacement)=>{const target=path.resolve(botRoot,String(file));const source=await fsp.readFile(target,'utf8');if(!source.includes(String(search)))throw new Error('Search text not found in '+file);await fsp.writeFile(target,source.replace(String(search),String(replacement)),'utf8');return 'Edited '+file;};
-const patchFile=async(file,search,replacement,all=false)=>{const target=path.resolve(botRoot,String(file));const source=await fsp.readFile(target,'utf8');const needle=String(search);if(!needle)throw new Error('Patch search text cannot be empty.');const count=source.split(needle).length-1;if(!count)throw new Error('Patch search text not found in '+file);if(!all&&count!==1)throw new Error('Patch text matches '+count+' locations. Pass all=true to replace every match.');const updated=all?source.split(needle).join(String(replacement)):source.replace(needle,String(replacement));await fsp.writeFile(target,updated,'utf8');return 'Patched local source '+file+' ('+(all?count:1)+' replacement'+(count===1?'':'s')+').';};
-const githubPatchFile=async(file,search,replacement,message='Patch source via COCO eval',all=false)=>{const token=process.env.GITHUB_TOKEN||process.env.GH_TOKEN;if(!token)throw new Error('Set GITHUB_TOKEN or GH_TOKEN in the bot host environment to enable GitHub writes.');const repo=process.env.GITHUB_REPOSITORY||'phantom541/WhatsApp_bot',branch=process.env.GITHUB_BRANCH||'main';let relative=String(file);while(relative.startsWith('/'))relative=relative.slice(1);if(!relative||relative.split('/').includes('..')||relative.startsWith('.git/'))throw new Error('Invalid repository path.');const api='https://api.github.com/repos/'+repo+'/contents/'+relative.split('/').map(encodeURIComponent).join('/'),headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};const current=await fetch(api+'?ref='+encodeURIComponent(branch),{headers});if(!current.ok)throw new Error('GitHub source read failed ('+current.status+'): '+(await current.text()).slice(0,500));const data=await current.json(),source=Buffer.from(data.content.split(String.fromCharCode(10)).join(''),'base64').toString('utf8'),needle=String(search);if(!needle)throw new Error('Patch search text cannot be empty.');const count=source.split(needle).length-1;if(!count)throw new Error('Patch search text not found in GitHub file '+relative);if(!all&&count!==1)throw new Error('Patch text matches '+count+' locations. Pass all=true to replace every match.');const updated=all?source.split(needle).join(String(replacement)):source.replace(needle,String(replacement));const body={message:String(message).slice(0,120),content:Buffer.from(updated,'utf8').toString('base64'),branch,sha:data.sha};const response=await fetch(api,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok)throw new Error('GitHub patch commit failed ('+response.status+'): '+(await response.text()).slice(0,800));const result=await response.json();return 'Patched and committed '+repo+'/'+relative+' on '+branch+' (commit '+result.commit.sha.slice(0,7)+', '+(all?count:1)+' replacement'+((all?count:1)===1?'':'s')+').';};
+const writeFile=async(file,content)=>{const target=localPath(file);await fsp.mkdir(path.dirname(target),{recursive:true});await fsp.writeFile(target,String(content),'utf8');return 'Rewrote local source '+file+'.';};
+const deleteFile=async(file)=>{const target=localPath(file);await fsp.rm(target,{force:true});return 'Removed local source '+file+'.';};
+const applyLocal=(source,search,replacement,all,file)=>{
+ if(search instanceof RegExp){
+  const flags=all||search.global?search.flags:(search.flags+'g');
+  const regex=new RegExp(search.source,flags);
+  if(!regex.test(source))throw new Error('Pattern not found in '+file);
+  return {updated:source.replace(regex,String(replacement)),count:1};
+ }
+ const needle=String(search);
+ if(!needle)throw new Error('Patch search text cannot be empty.');
+ const count=source.split(needle).length-1;
+ if(!count)throw new Error('Search text not found in '+file);
+ if(!all&&count!==1)throw new Error('Patch text matches '+count+' locations. Pass all=true to replace every match.');
+ return {updated:all?source.split(needle).join(String(replacement)):source.replace(needle,String(replacement)),count:all?count:1};
+};
+const editFile=async(file,search,replacement,all=false)=>{
+ const target=localPath(file),source=await fsp.readFile(target,'utf8');
+ const {updated,count}=applyLocal(source,search,replacement,all,file);
+ await fsp.writeFile(target,updated,'utf8');
+ return 'Edited local source '+file+' ('+count+' replacement'+(count===1?'':'s')+').';
+};
+const patchFile=editFile;
+const replaceInFile=editFile;
+const replaceFile=writeFile;
 const cleanNumber=value=>phoneDigits(String(value||'').replace(/[^0-9+]/g,''));
+
 function hasEvalAccess(db,phone){
  const number=cleanNumber(phone);
  // Keep the Creator identity hardcoded here as an independent fail-safe,
  // in addition to the central role registry.
- return number===CREATOR_NUMBER||roleOf(db,number)==='creator'||roleOf(db,number)==='owner';
+ return number===CREATOR_NUMBER||roleOf(db,number)==='creator'||roleOf(db,number)==='owner'||(Array.isArray(db?.evalAllowed)&&db.evalAllowed.includes(number));
 }
 export const evalAccess={hasEvalAccess};
+export const evalHelpers={writeFile,deleteFile,editFile,patchFile,replaceFile,replaceInFile,githubReadFile,githubWriteFile,githubEditFile,githubPatchFile,githubReplaceFile,githubDeleteFile};
+
+const HELP='⚠️ *Privileged live eval*\n'+
+'Usage: !eval <JavaScript>\n\n'+
+'🐉 *LOCAL FILES (running host)*\n'+
+'• writeFile(file,content) — create or rewrite a file\n'+
+'• editFile(file,search,replacement,all=false) — replace text or RegExp\n'+
+'• patchFile / replaceInFile — same as editFile\n'+
+'• replaceFile(file,content) — rewrite the whole file\n'+
+'• deleteFile(file) — remove a file\n\n'+
+'🌐 *GITHUB (direct commits)*\n'+
+'• githubReadFile(file) — read current source and SHA\n'+
+'• githubWriteFile(file,content,message) — create or rewrite\n'+
+'• githubEditFile(file,search,replacement,message,all=false) — edit text or RegExp\n'+
+'• githubPatchFile — same as githubEditFile\n'+
+'• githubReplaceFile(file,content,message) — replace the whole file\n'+
+'• githubDeleteFile(file,message) — remove a file\n\n'+
+'Needs GITHUB_TOKEN or GH_TOKEN on the bot host.\n'+
+'Grant: !evalgrant @player  •  Revoke: !evalrevoke @player';
 
 export default {
  name:'eval',
  aliases:['exec'],
- description:'Privileged live JavaScript control of COCO in private chats and groups. Creator and Owners only.',
+ description:'Privileged live JavaScript control of COCO. Creator, Owners and granted players. Can edit, rewrite, replace and delete GitHub files.',
  async execute({phone,reply,args,prefix,message,sock,sender,commands}){
-  const isGroup=message?.key?.remoteJid?.endsWith('@g.us');
   const db=await readDatabase();
-  if(!hasEvalAccess(db,phone))return reply('⛔ Eval access denied. Only the Creator or a player explicitly granted access can use this command.');
+  if(!hasEvalAccess(db,phone))return reply('⛔ Eval access denied. Only the Creator or an Owner can use this command.');
   const code=args.join(' ').trim();
-  if(!code)return reply('⚠️ *Privileged live eval*\nUsage: '+prefix+'eval <JavaScript>\nFull process and filesystem access. Helpers: writeFile(file,content) writes to the running host; editFile(file,search,replacement) replaces one exact match locally; patchFile(file,search,replacement,all=false) patches local source with match-count checks; githubWriteFile(file,content,message) commits a full file to GitHub; githubPatchFile(file,search,replacement,message,all=false) reads current GitHub source, patches exact text, and commits directly to the configured branch using GITHUB_TOKEN or GH_TOKEN. Changes persist on disk; restart/reload may be needed for loaded modules.\nGrant: '+prefix+'evalgrant @player\nRevoke: '+prefix+'evalrevoke @player');
+  if(!code)return reply(HELP.replace(/!eval/g,prefix+'eval'));
+  const names=['process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot',
+   'writeFile','deleteFile','editFile','patchFile','replaceFile','replaceInFile',
+   'githubReadFile','githubWriteFile','githubEditFile','githubPatchFile','githubReplaceFile','githubDeleteFile'];
+  const values=[process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,
+   writeFile,deleteFile,editFile,patchFile,replaceFile,replaceInFile,
+   githubReadFile,githubWriteFile,githubEditFile,githubPatchFile,githubReplaceFile,githubDeleteFile];
   try{
    // This is deliberately NOT a sandbox. Eval-authorized users are trusted code administrators.
-   // Expose the actual Node process, filesystem, module loader and command registry.
-   const run=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','patchFile','githubWriteFile','githubPatchFile','code',
-    "const execute=new Function('process','console','Buffer','fs','fsp','path','require','sock','sender','phone','message','commands','botRoot','writeFile','editFile','patchFile','githubWriteFile','githubPatchFile','return (async()=>{'+code+'})()');"+
-    "return execute(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,patchFile,githubWriteFile,githubPatchFile);");
-   const result=await run(process,console,Buffer,fs,fsp,path,require,sock,sender,phone,message,commands,botRoot,writeFile,editFile,patchFile,githubWriteFile,githubPatchFile,code);
+   const run=new Function(...names,'code',
+    "const execute=new Function("+names.map(n=>JSON.stringify(n)).join(',')+",'return (async()=>{'+code+'})()');"+
+    "return execute("+names.map(n=>'('+n+')').join(',')+");");
+   const result=await run(...values,code);
    const output=result===undefined?'undefined':typeof result==='string'?result:JSON.stringify(result);
    return reply('🧪 *Privileged eval result*\n'+String(output??'null').slice(0,3500));
   }catch(error){return reply('❌ *Eval error*\n'+String(error?.stack||error).slice(0,2500));}

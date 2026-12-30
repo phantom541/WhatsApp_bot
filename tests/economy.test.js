@@ -5,16 +5,19 @@ import {DRAGON_SPAWN_FEE,checkDragonSpawnFunds,chargeDragonSpawn} from '../lib/s
 import {PRIMARY_CREATOR_NUMBER} from '../lib/roles.js';
 import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency,creditCurrency} from '../lib/economy.js';
 
-test('every Mart and Charm purchase has a minimum price of one hundred thousand',()=>{
+test('every Mart and Charm price is divided by ten from the old prices',()=>{
  for(const page of MART_PAGES)for(const item of page.items)assert.ok(item.price>=MIN_MART_PRICE,item.id);
- for(const charm of Object.values(CHARMS))assert.ok(charm.price>=100_000,charm.id);
- assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),100_000);
+ for(const charm of Object.values(CHARMS))assert.ok(charm.price>=10_000,charm.id);
+ assert.equal(MIN_MART_PRICE,10_000);
+ assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),10_000);
+ assert.equal(CHARMS.powercharm.price,30_000);
+ assert.equal(CHARMS.wisdomcharm.price,37_500);
 });
 
-test('dragon spawning fee remains exactly 100,000 Berries after prize reductions',()=>{
- assert.equal(DRAGON_SPAWN_FEE,100_000);
- assert.match(checkDragonSpawnFunds({coins:99_999}).error,/100,000/);
- const player={coins:100_000,bank:9_000_000};
+test('dragon spawning fee is 50,000 Berries',()=>{
+ assert.equal(DRAGON_SPAWN_FEE,50_000);
+ assert.match(checkDragonSpawnFunds({coins:49_999}).error,/50,000/);
+ const player={coins:50_000,bank:9_000_000};
  assert.deepEqual(chargeDragonSpawn(player),{balance:0});
  assert.equal(player.coins,0);
  assert.equal(player.bank,9_000_000);

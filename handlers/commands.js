@@ -41,6 +41,7 @@ import recruit from '../commands/recruit.js';
 import swap from '../commands/swap.js';
 import bag from '../commands/bag.js';
 import moves from '../commands/moves.js';
+import teach from '../commands/teach.js';
 import replacemove from '../commands/replacemove.js';
 import removeMove from '../commands/remove.js';
 import mart from '../commands/mart.js';
@@ -101,9 +102,9 @@ import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
 import {reportError} from '../lib/error-handler.js';
 
-const commandList=[restart,announce,group,join,leave,guild,guilds,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
+const commandList=[restart,announce,group,join,leave,guild,guilds,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const SHORTCUTS={ restart:'re', announce:'an',
- group:'gp',join:'jn',leave:'lv',guild:'gu',guilds:'gs',colossus:'co',pvp:'pv',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',replacemove:'rm',removeMove:'delm',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',gdn:'gdn',spawn:'sn',wild:'wl',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',cmdban:'cb',unban:'ub',botmode:'bm',groupmode:'gm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er'
+ group:'gp',join:'jn',leave:'lv',guild:'gu',guilds:'gs',colossus:'co',pvp:'pv',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',teach:'te',replacemove:'rm',removeMove:'delm',remove:'rmv',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',gdn:'gdn',spawn:'sn',wild:'wl',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',cmdban:'cb',unban:'ub',botmode:'bm',groupmode:'gm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er'
 };
 const commands=new Map();
 for(const c of commandList){
@@ -146,10 +147,11 @@ async function notifyMoveLearning(sock,jid,message,sender){
   return {dragon:d.species,level:d.level,move:d.pendingMoveLearn.move,moves:d.moves||[]};
  });
  if(!updated)return;
- const equipped=updated.moves.map((m,i)=>(i+1)+'. '+m.name).join('\n');
- const desc=updated.move.description||'A newly mastered technique waiting to join your dragon\'s battle loadout.';
- const examples=updated.moves.slice(0,2).map((m,i)=>config.prefix+'teach '+(i+1)+'  → replaces '+m.name).join('\n');
- const text='╭━━━ 🐉 *DRAGON SCROLL* ━━━╮\n┃ ✦ *'+updated.dragon+'* reached Lv '+updated.level+'\n╰━━━━━━━━━━━━━━━━━━╯\n\n✨ *NEW TECHNIQUE:* '+updated.move.name+'\n📜 *WHAT IT DOES:* '+desc+'\n⚔️ Power '+updated.move.power+'  •  🎯 '+updated.move.accuracy+'%  •  🔋 '+updated.move.maxPP+' PP\n\n@'+(sender.split('@')[0])+', your dragon can learn this move, but keeps only 4 equipped techniques.\n\n*Choose what to replace:*\n'+equipped+'\n\nSimplest way — teach by slot:\n'+examples+'\nOr by name: '+config.prefix+'remove --<old move name>\n\n_[Teach within 60 seconds or this move offer expires.]_';
+ const desc=updated.move.description||'A newly mastered dragon technique ready to join the battle loadout.';
+ const icon=updated.move.type?( ({storm:'⚡',ember:'🔥',stone:'🪨',shadow:'🌑',tide:'🌊',metal:'⚔️',steel:'⚙️',bloom:'🌿',venom:'☠️',frost:'❄️',earth:'🪨',mystery:'✨'})[String(updated.move.type).toLowerCase()]||'✨'):'✨';
+ const equipped=updated.moves.map((m,i)=>'┃ '+(i+1)+'. '+(m.name)+'  •  PWR '+m.power+'  •  '+m.accuracy+'%').join('\n');
+ const examples=updated.moves.slice(0,3).map((m,i)=>config.prefix+'teach '+(i+1)+' → forgets '+m.name).join('\n');
+ const text='╭━━━『 🐉 *DRAGON SCROLL* 』━━━╮\n┃ ✦ *'+updated.dragon+'* reached Lv '+updated.level+'\n┃\n┃ ✨ *NEW TECHNIQUE:* '+icon+' '+updated.move.name+'\n┃ 📜 *WHAT IT DOES:* '+desc+'\n┃ 💥 Power '+updated.move.power+'  •  🎯 '+updated.move.accuracy+'%  •  🔋 '+updated.move.maxPP+' PP\n╰━━━━━━━━━━━━━━━━━━━╯\n\n@'+(sender.split('@')[0])+', *'+updated.dragon+'* can learn this move now. A dragon keeps 4 equipped moves.\n\n┏━━ 🔮 *CURRENT MOVES* ━━┓\n'+equipped+'\n┗━━━━━━━━━━━━━━━━━━┛\n\nTeach by slot (easy):\n'+examples+'\nOr forget by name: '+config.prefix+'remove --<old move name>\n\n_⚔️ Teach within 60 seconds or this offer expires._';
  await sock.sendMessage(jid,{text,mentions:[sender]},{quoted:message});
  const timer=setTimeout(async()=>{
   moveLearnTimers.delete(key);
