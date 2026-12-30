@@ -1,7 +1,5 @@
 import {randomInt} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
-import {roleOf} from '../lib/roles.js';
-import {cooldownRemaining,setCooldown} from '../lib/cooldowns.js';
 const QUESTIONS=[
  {q:'Which class is known for speed and accuracy?',options:['Strike','Boulder','Tidal'],answer:1},
  {q:'Which class specializes in aquatic defense?',options:['Sharp','Mystery','Tidal'],answer:3},
@@ -10,7 +8,7 @@ const QUESTIONS=[
  {q:'How many dragon classes are there?',options:['5','6','7'],answer:3},
  {q:'Which command opens your dragon collection?',options:['?den','?dragons','?shop'],answer:2}
 ];
-const COOLDOWN=120000,REWARD=5;
+const REWARD=5;
 export default {name:'trivia',description:'Play a dragon knowledge mini-game and earn Berries',async execute({sender,args,reply,prefix,phone}){
  const choice=Number(args[0]),now=Date.now();
  const result=await updateDatabase(db=>{
@@ -26,8 +24,7 @@ export default {name:'trivia',description:'Play a dragon knowledge mini-game and
   }
   if(args.length)return {error:'Use '+prefix+'trivia or '+prefix+'trivia 1/2/3.'};
   if(game&&now-game.startedAt<=120000){const q=QUESTIONS[game.index];return {question:q};}
-  if(!['mod','owner','creator'].includes(roleOf(db,phone))){const wait=cooldownRemaining(p,'trivia',COOLDOWN,now,'lastTriviaAt');if(wait>0)return {error:'Next trivia round in '+Math.ceil(wait/1000)+' seconds.'};}
-  const index=randomInt(QUESTIONS.length);setCooldown(p,'trivia',COOLDOWN,now,'lastTriviaAt');p.triviaGame={index,startedAt:now};
+  const index=randomInt(QUESTIONS.length);p.triviaGame={index,startedAt:now};
   return {question:QUESTIONS[index]};
  });
  if(result.error)return reply(result.error);
