@@ -10,7 +10,7 @@ export default {name:'equipcharm',requiresStarter:true,description:'Equip a char
   ensureCollection(p);const d=partyDragon(p,1);if(!d)return 'Your party position 1 is empty. Place a dragon there first.';
   if(key==='none'){const previous=d.equippedCharm;d.equippedCharm=null;return previous?'Charm unequipped from '+d.species+'.':'No charm is equipped on your party lead.';}
   if(d.equippedCharm===key)return d.species+' already has '+CHARMS[key].name+' equipped.';
-  const previouslyEquipped=p.dragons.find(x=>x.equippedCharm===key);
+  const previouslyEquipped=p.dragons.find(x=>x&&typeof x==='object'&&x.equippedCharm===key);
   if(!previouslyEquipped&&inventoryCount(p,key)<1)return 'You do not own '+CHARMS[key].name+'. Buy it first with '+prefix+'buy '+key+'.';
   if(previouslyEquipped)previouslyEquipped.equippedCharm=null;
   d.equippedCharm=key;
