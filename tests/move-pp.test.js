@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spendMovePP} from '../lib/moves.js';
+import {spendMovePP,speciesMoves} from '../lib/moves.js';
+import {COLOSSUS_MOVES} from '../lib/colossus-moves.js';
 
 test('a 10 PP move spends exactly one PP on use',()=>{
  const move={name:'Test Technique',pp:10,maxPP:10};
@@ -24,4 +25,11 @@ test('missing PP is initialized to max PP and spends one',()=>{
  const move={name:'Uninitialized Technique',maxPP:10};
  assert.equal(spendMovePP(move),true);
  assert.equal(move.pp,9);
+});
+
+test('generated dragon and Colossus techniques never have fewer than five PP',()=>{
+ for(const dragonClass of ['strike','stoker','boulder','mystery','tidal','sharp','tracker']){
+  for(const move of speciesMoves({species:'PP Audit Dragon',dragonClass,level:1}))assert.ok(Number(move.maxPP??move.pp)>=5,move.name);
+ }
+ for(const moves of Object.values(COLOSSUS_MOVES))for(const move of moves)assert.ok(move.maxPP>=5,move.name);
 });
