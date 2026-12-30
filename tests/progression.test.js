@@ -40,3 +40,25 @@ test('XP requirements scale smoothly and reduce late-game grind',()=>{
  assert.equal(xpNeeded(50),520);
  assert.equal(xpNeeded(99),1010);
 });
+
+
+test('XP awards reject invalid amounts without corrupting progression',()=>{
+ const d=dragon(9,109);
+ for(const amount of [0,-1,NaN,Infinity,-Infinity,'100']){
+  assert.deepEqual(awardXp(d,amount),[]);
+  assert.equal(d.level,9);
+  assert.equal(d.xp,109);
+ }
+});
+
+test('XP awards normalize legacy saved XP and invalid levels safely',()=>{
+ const d=dragon(Infinity,'109');
+ const levels=awardXp(d,1);
+ assert.equal(d.level,2);
+ assert.equal(d.xp,0);
+ assert.deepEqual(levels,[]);
+ const legacy=dragon(9,'109');
+ assert.deepEqual(awardXp(legacy,1),[10]);
+ assert.equal(legacy.level,10);
+ assert.equal(legacy.xp,0);
+});
