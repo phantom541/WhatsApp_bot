@@ -74,3 +74,28 @@ test('every Colossus has exactly six available moves and all six equipped',()=>{
   assert.equal(beast.moves.length,6,beast.species);
  }
 });
+
+
+test('captured dragon factory normalizes invalid encounter stats and always equips moves',()=>{
+ const d=createCapturedDragon({
+  species:'Night Fury',level:Infinity,maxHp:NaN,attack:Infinity,defense:-50,speed:'not-a-number'
+ });
+ assert.equal(d.level,1);
+ assert.ok(Number.isFinite(d.maxHp)&&d.maxHp>0);
+ assert.ok(Number.isFinite(d.attack)&&d.attack>0);
+ assert.ok(Number.isFinite(d.defense)&&d.defense>0);
+ assert.ok(Number.isFinite(d.speed)&&d.speed>0);
+ assert.equal(d.hp,d.maxHp);
+ assert.equal(d.moves.length,4);
+ assert.ok(d.moves.every(move=>Number.isFinite(move.pp)&&move.pp>0&&move.pp===move.maxPP));
+});
+
+test('captured dragon factory bounds extreme imported stats',()=>{
+ const d=createCapturedDragon({species:'Gronckle',level:999,maxHp:1e99,attack:1e99,defense:1e99,speed:1e99});
+ assert.equal(d.level,100);
+ assert.equal(d.maxHp,1000000);
+ assert.equal(d.attack,1000000);
+ assert.equal(d.defense,1000000);
+ assert.equal(d.speed,1000000);
+ assert.equal(createCapturedDragon({species:'not a real dragon'}),null);
+});
