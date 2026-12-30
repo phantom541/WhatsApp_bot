@@ -1,7 +1,6 @@
 import {readDatabase} from '../lib/database.js';
 import {riderRank} from '../lib/rider-progression.js';
 import {activeTitle} from '../lib/achievements.js';
-import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 
 
@@ -123,6 +122,7 @@ export default {
     const caption = [...header, ...body, '', line, '_The fire is not to be feared. It is to be wielded._', '🐉 *DRAGON FALL • END TRANSMISSION*'].join('\n');
     try {
       const source = await readFile(new URL('../assets/menu/ghost-mascot.svg', import.meta.url));
+      const sharp = (await import('sharp')).default;
       const image = await sharp(source).png().toBuffer();
       return sock.sendMessage(message.key.remoteJid, { image, caption }, { quoted: message });
     } catch (error) {
