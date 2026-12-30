@@ -15,12 +15,12 @@ const SECTIONS={
  titles:p=>{p.titles=[];p.equippedTitle=null;},
  colossi:p=>{p.colossalBeasts=[];p.colossi=[];},
  eyes:p=>{p.seaEyes=0;p.eyes=[];},
- cooldowns:p=>{for(const k of Object.keys(p))if(/At$/.test(k)||/cooldown/i.test(k))p[k]=0;},
+ cooldowns:p=>{p.cooldowns={};for(const k of Object.keys(p))if(/At$/.test(k))p[k]=0;},
  engagement:p=>{delete p.engagement;},
  travel:p=>{p.region=null;p.location=null;p.travelHistory=[];},
 };
 const FRESH={
- coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],
+ coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],cooldowns:{},
 };
 
 export default {
