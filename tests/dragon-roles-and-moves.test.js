@@ -79,7 +79,7 @@ test('every numbered bestiary entry, including former archive entries, has norma
 });
 test('all bestiary entries belong to one of seven standard classes, with Alpha as an optional second class',()=>{
  const standard=new Set(['strike','stoker','boulder','mystery','tidal','sharp','tracker']);
- assert.equal(ALL_DRAGON_SPECIES.length,3017,'expected full 3017-entry bestiary');
+ assert.equal(ALL_DRAGON_SPECIES.length,3020,'expected full catalog including newly added species');
  for(const info of ALL_DRAGON_SPECIES){
   assert.ok(standard.has(info.dragonClass),info.species+' primary class');
   assert.ok(Array.isArray(info.classes)&&info.classes.length>=1,info.species+' class list');
