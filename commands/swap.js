@@ -20,7 +20,7 @@ export default {name:'swap',requiresStarter:true,description:'Switch active part
   if(r.error)return reply(r.error);
   return reply('🔄 Party positions '+first+' and '+second+' have been swapped. Position 1 will lead your next battle. Use '+prefix+'party to view your formation.');
  }
- if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <position 1-6> during battle to switch your active party member, or '+prefix+'swap <position 1-6> <position 1-6> to rearrange your formation.');
+ if(!Number.isInteger(first)||first<1||first>6)return reply('Use '+prefix+'swap <slot 1-6> during battle to switch fighters, or inside a dungeon lobby to move that healthy member into position 1. Use '+prefix+'swap <slot 1-6> <slot 1-6> to rearrange your formation.');
  const r=await updateDatabase(db=>{
   const p=db.players[sender],group=groupId(message.key.remoteJid),currentBattle=group&&world(db).battles[group];
   if(!p)return {error:'Register first.'};
