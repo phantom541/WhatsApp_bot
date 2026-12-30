@@ -5,16 +5,16 @@ import {DRAGON_SPAWN_FEE,checkDragonSpawnFunds,chargeDragonSpawn} from '../lib/s
 import {PRIMARY_CREATOR_NUMBER} from '../lib/roles.js';
 import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency,creditCurrency} from '../lib/economy.js';
 
-test('every Mart and Charm purchase has a minimum price of one million',()=>{
+test('every Mart and Charm purchase has a minimum price of one hundred thousand',()=>{
  for(const page of MART_PAGES)for(const item of page.items)assert.ok(item.price>=MIN_MART_PRICE,item.id);
- for(const charm of Object.values(CHARMS))assert.ok(charm.price>=1_000_000,charm.id);
- assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),1_000_000);
+ for(const charm of Object.values(CHARMS))assert.ok(charm.price>=100_000,charm.id);
+ assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),100_000);
 });
 
-test('dragon spawning fee remains exactly 250,000 Berries after prize reductions',()=>{
- assert.equal(DRAGON_SPAWN_FEE,250_000);
- assert.match(checkDragonSpawnFunds({coins:249_999}).error,/250,000/);
- const player={coins:250_000,bank:9_000_000};
+test('dragon spawning fee remains exactly 100,000 Berries after prize reductions',()=>{
+ assert.equal(DRAGON_SPAWN_FEE,100_000);
+ assert.match(checkDragonSpawnFunds({coins:249_999}).error,/100,000/);
+ const player={coins:100_000,bank:9_000_000};
  assert.deepEqual(chargeDragonSpawn(player),{balance:0});
  assert.equal(player.coins,0);
  assert.equal(player.bank,9_000_000);
@@ -23,16 +23,16 @@ test('dragon spawning fee remains exactly 250,000 Berries after prize reductions
 test('purchase revenue is credited to the primary creator account',()=>{
  const creator={phoneNumber:PRIMARY_CREATOR_NUMBER,coins:125};
  const db={players:{'creator@lid':creator}};
- assert.deepEqual(creditCreatorRevenue(db,1_000_000,'purchase:powercharm'),{pending:false,balance:1_000_125});
- assert.equal(creator.coins,1_000_125);
+ assert.deepEqual(creditCreatorRevenue(db,100_000,'purchase:powercharm'),{pending:false,balance:300_125});
+ assert.equal(creator.coins,300_125);
 });
 
 test('creator revenue is held until the primary creator registers',()=>{
  const db={players:{}};
- assert.deepEqual(creditCreatorRevenue(db,250_000,'dragon-spawn'),{pending:true,balance:250_000});
+ assert.deepEqual(creditCreatorRevenue(db,100_000,'dragon-spawn'),{pending:true,balance:100_000});
  const creator={coins:100};
  const collected=collectPendingCreatorRevenue(db,PRIMARY_CREATOR_NUMBER,creator);
- assert.equal(collected,250_000);
+ assert.equal(collected,100_000);
  assert.equal(creator.coins,250_100);
  assert.equal(db.creatorRevenuePending,0);
 });
