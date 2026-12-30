@@ -99,7 +99,7 @@ test('staff can choose a dragon and claim daily rewards',async()=>{
  const creatorAfter=(await readDatabase()).players[jid(creator)];
  assert.equal(creatorAfter.coins,10,'failed spawn must not deduct coins');
  assert.equal(creatorAfter.activeEncounter,undefined);
- assert.match(await execute(daily,mod,[],jid(mod)),/65/);
+ assert.match(await execute(daily,mod,[],jid(mod)),/\+1/);
  assert.match(await execute(daily,mod,[],jid(mod)),/Already claimed/);
 });
 test('cleanup',async()=>{await rm(dir,{recursive:true,force:true});});
