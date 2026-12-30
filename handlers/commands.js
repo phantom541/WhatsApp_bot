@@ -98,6 +98,7 @@ import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
+import {consumeCooldownStore} from '../lib/cooldowns.js';
 
 const commandList=[restart,announce,group,join,leave,guild,achievements,titles,trivia,pvp,colossus,species,types,leaderboard,rank,ping,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetcooldown,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke];
 const SHORTCUTS={ restart:'re', announce:'an',
@@ -197,9 +198,8 @@ export async function handleMessage(sock,message){
   // Officers, moderators and lower staff roles share a bot-wide 10-second
   // command cooldown. Owners and creator remain exempt.
   if(role!=='owner'&&role!=='creator'){
-   const cooldownKey=sender,now=Date.now(),last=staffCommandCooldowns.get(cooldownKey)||0;
-   if(now-last<STAFF_COMMAND_COOLDOWN_MS)return reply('⏳ Staff command cooldown: wait '+Math.ceil((STAFF_COMMAND_COOLDOWN_MS-(now-last))/1000)+'s before using another command again.');
-   staffCommandCooldowns.set(cooldownKey,now);
+   const cooldownKey=sender,now=Date.now(),result=consumeCooldownStore(staffCommandCooldowns,cooldownKey,STAFF_COMMAND_COOLDOWN_MS,now);
+   if(!result.allowed)return reply('⏳ Staff command cooldown: wait '+Math.ceil(result.remaining/1000)+'s before using another command again.');
   }
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
   await notifyMoveLearning(sock,jid,message,sender);
