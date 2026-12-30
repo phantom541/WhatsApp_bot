@@ -59,5 +59,5 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
  const winText=result.wins.length
   ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' Berries'
   :'\nNo winning line. Bet lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nWin chance: 45% · Five paylines: 3 rows + 2 diagonals.');
+ return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nOutcome: '+(result.payout>0?'WIN 🎉':'LOSS')+' · Five paylines.');
 }};
