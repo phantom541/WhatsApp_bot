@@ -173,7 +173,7 @@ test('a recovered active dragon with stale pending-switch ID is not falsely fain
   dragons:[recovered],party:[recovered.id],activeDragonId:recovered.id,
   activeDungeon:'green',dungeonFloor:3,
   pendingBattleSwitch:{dungeon:true,dragonId:recovered.id,createdAt:Date.now()},
-  dungeonBattle:{enemy:{species:'Thornback Wolf',level:20,hp:1_000_000,maxHp:1_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
+  dungeonBattle:{enemy:{species:'Recovery Test Dummy',level:1,hp:1_000_000,maxHp:1_000_000,attack:1,defense:1,speed:1,dungeonKey:'green'}}
  };
  const result=dungeonFight(p,1);
  assert.equal(result.error,undefined);
