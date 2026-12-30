@@ -18,7 +18,7 @@ export default {
    const source=destination==='party'?'den':'party';
    const id=p[source][position-1];
    if(!id)return source==='den'?'No dragon at den position '+position+'.':'No dragon at party position '+position+'.';
-   const d=p.dragons.find(x=>x.id===id);
+   const d=p.dragons.find(x=>x&&typeof x==='object'&&x.id===id);
    if(!d)return 'That dragon could not be found in your collection.';
    if(destination==='party'&&p.party.length>=PARTY_LIMIT)return 'Party is full (six dragons).';
    if(destination==='den'&&p.party.length<=1)return 'Keep at least one dragon in your party.';
