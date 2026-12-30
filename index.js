@@ -11,6 +11,7 @@ import { config } from './config.js';
 import { handleMessage } from './handlers/commands.js';
 import { updateDatabase } from './lib/database.js';
 import { expireWorld } from './lib/world-events.js';
+import { reportError, isRecoverableSocketError } from './lib/error-handler.js';
 
 const logger = pino({ level: 'silent' });
 let currentSocket;
@@ -22,7 +23,7 @@ let usingFreshPairingAuth = false;
 process.on('uncaughtException', error => {
   // Baileys can throw a bad-request while handling an incoming message retry
   // (for example, during assertSessions). Recover only this known socket error.
-  if (error?.message === 'bad-request' && (error?.data === 400 || error?.output?.statusCode === 500)) {
+  if (isRecoverableSocketError(error)) {
     console.error('Baileys hit a message-session retry error (bad-request). Restarting the WhatsApp connection safely.');
     const failedSocket = currentSocket;
     currentSocket = undefined;
@@ -35,7 +36,7 @@ process.on('uncaughtException', error => {
     return;
   }
 
-  console.error('Fatal uncaught error; stopping to avoid running in an unsafe state:', error);
+  reportError(error, { scope: 'process', operation: 'uncaughtException' });
   process.exit(1);
 });
 
@@ -67,7 +68,7 @@ function scheduleReconnect() {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = undefined;
     start().catch(error => {
-      console.error('Reconnect failed:', error);
+      reportError(error, { scope: 'connection', operation: 'reconnect' });
       scheduleReconnect();
     });
   }, 3000);
@@ -207,7 +208,7 @@ async function start() {
       await handleMessage(sock, message);
       console.log('[message processed]');
     } catch (error) {
-      console.error('Message handler failed:', error);
+      reportError(error, { scope: 'message', operation: 'handleMessage' });
     }
   }
 
@@ -221,4 +222,9 @@ async function start() {
   });
 }
 
-start().catch(error => console.error('Bot startup failed:', error));
+start().catch(error => reportError(error, { scope: 'startup', operation: 'start' }));
+
+process.on('unhandledRejection', reason => {
+  reportError(reason, { scope: 'process', operation: 'unhandledRejection' });
+  process.exit(1);
+});
