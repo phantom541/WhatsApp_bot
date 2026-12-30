@@ -147,7 +147,9 @@ async function notifyMoveLearning(sock,jid,message,sender){
  });
  if(!updated)return;
  const equipped=updated.moves.map((m,i)=>(i+1)+'. '+m.name).join('\n');
- const text='✨ *NEW MOVE AVAILABLE!*\n@'+(sender.split('@')[0])+', your dragon *'+updated.dragon+'* is trying to learn *'+updated.move.name+'*.\n\nA dragon cannot learn more than 4 moves.\nDelete a move to learn this move.\n\n*Current moves:*\n'+equipped+'\n\nUse *'+config.prefix+'remove --<move name>* to choose which move to replace.\n\n_[This will be automatically cancelled if you do not continue within 60 seconds.]_';
+ const desc=updated.move.description||'A newly mastered technique waiting to join your dragon\'s battle loadout.';
+ const examples=updated.moves.slice(0,2).map((m,i)=>config.prefix+'teach '+(i+1)+'  → replaces '+m.name).join('\n');
+ const text='╭━━━ 🐉 *DRAGON SCROLL* ━━━╮\n┃ ✦ *'+updated.dragon+'* reached Lv '+updated.level+'\n╰━━━━━━━━━━━━━━━━━━╯\n\n✨ *NEW TECHNIQUE:* '+updated.move.name+'\n📜 *WHAT IT DOES:* '+desc+'\n⚔️ Power '+updated.move.power+'  •  🎯 '+updated.move.accuracy+'%  •  🔋 '+updated.move.maxPP+' PP\n\n@'+(sender.split('@')[0])+', your dragon can learn this move, but keeps only 4 equipped techniques.\n\n*Choose what to replace:*\n'+equipped+'\n\nSimplest way — teach by slot:\n'+examples+'\nOr by name: '+config.prefix+'remove --<old move name>\n\n_[Teach within 60 seconds or this move offer expires.]_';
  await sock.sendMessage(jid,{text,mentions:[sender]},{quoted:message});
  const timer=setTimeout(async()=>{
   moveLearnTimers.delete(key);
