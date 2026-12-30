@@ -1,5 +1,5 @@
 import {updateDatabase,readDatabase} from '../lib/database.js';
-import {ensureCollection,activeDragon,PARTY_LIMIT} from '../lib/collection.js';
+import {ensureCollection,addDragon,activeDragon} from '../lib/collection.js';
 import {hasStarter} from '../lib/eligibility.js';
 import {groupId,world} from '../lib/world-events.js';
 
@@ -41,9 +41,7 @@ export default {
    giver.den=(giver.den||[]).filter(x=>x!==id);
    if(giver.activeDragonId===id)giver.activeDragonId=activeDragon(giver)?.id||giver.party[0];
    dragon.giftedFrom=sender;dragon.giftedAt=Date.now();
-   receiver.dragons.push(dragon);
-   const destination=receiver.party.length<PARTY_LIMIT?'party':'den';
-   receiver[destination].push(dragon.id);
+   const destination=addDragon(receiver,dragon);
    return {species:dragon.species,level:dragon.level||1,destination,giver:cleanName(giver),receiver:cleanName(receiver)};
   });
   if(result.error)return reply('❌ '+result.error);
