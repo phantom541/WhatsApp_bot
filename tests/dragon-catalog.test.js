@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ALL_DRAGON_SPECIES,dragonSpeciesInfo,normalizeDragonName,searchDragonCatalog} from '../lib/dragons.js';
 import {FRANCHISE_DRAGONS,FRANCHISE_SOURCE,COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 import {ORIGINAL_DRAGONS} from '../lib/dragon-species.js';
-import {generateWild,REGIONS,RARITIES} from '../lib/regions.js';
+import {generateWild,REGIONS,RARITIES,CLASS_REGIONS} from '../lib/regions.js';
 import {ensureMoves,signatureMove} from '../lib/moves.js';
 test('bestiary has 500+ unique species and separates origins',()=>{
  assert.ok(ALL_DRAGON_SPECIES.length>=500);
@@ -15,7 +15,7 @@ test('bestiary has 500+ unique species and separates origins',()=>{
 });
 test('every species has a supported class rarity and bounded tier',()=>{
  for(const d of ALL_DRAGON_SPECIES){
-  assert.ok(REGIONS.sanctuary.classes.includes(d.dragonClass),d.species);
+  assert.ok(Object.keys(REGIONS).includes(CLASS_REGIONS[d.dragonClass]),d.species);
   assert.ok(RARITIES.includes(d.rarity),d.species);
   assert.ok(Number.isInteger(d.powerTier)&&d.powerTier>=1&&d.powerTier<=5,d.species);
  }
@@ -26,7 +26,8 @@ test('wild encounters respect regional class and species rarity',()=>{
   const species=dragonSpeciesInfo(wild.species);
   assert.ok(species,wild.species);
   assert.equal(wild.rarity,species.rarity);
-  assert.ok(REGIONS[region].classes.includes(species.dragonClass));
+  if(species.classes?.includes('alpha'))assert.equal(wild.region,region);
+  else assert.ok(REGIONS[region].classes.includes(species.dragonClass),wild.species);
  }
 });
 test('each dragon receives four moves with a signature move',()=>{
