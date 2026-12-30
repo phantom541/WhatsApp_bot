@@ -200,13 +200,11 @@ async function start() {
     try {
       const content = message.message.ephemeralMessage?.message || message.message;
       const body = content?.conversation || content?.extendedTextMessage?.text || '';
-      console.log('[message received]', {
-        chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct',
-        text: body.slice(0, 80),
-        commandPrefixMatch: body.startsWith(config.prefix)
-      });
+      // Avoid synchronous console spam for every group chat message; log only commands.
+      if (body.startsWith(config.prefix)) {
+        console.log('[command received]', { chatType: message.key.remoteJid?.endsWith('@g.us') ? 'group' : 'direct', command: body.slice(0, 50) });
+      }
       await handleMessage(sock, message);
-      console.log('[message processed]');
     } catch (error) {
       reportError(error, { scope: 'message', operation: 'handleMessage' });
     }
@@ -215,7 +213,7 @@ async function start() {
   // Process every incoming message immediately, with no global or per-player queue.
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (closed || currentSocket !== sock) return;
-    console.log('[messages.upsert]', { type, count: messages?.length ?? 0 });
+    // Baileys can emit large batches of ordinary chat messages; keep logs quiet for speed.
     for (const message of messages || []) {
       void processMessage(message);
     }
