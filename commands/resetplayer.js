@@ -2,7 +2,6 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
-import {clearAllCooldowns} from '../lib/cooldowns.js';
 
 const SECTIONS={
  starter:p=>{p.starter=null;p.starterChosen=false;},
@@ -16,12 +15,11 @@ const SECTIONS={
  titles:p=>{p.titles=[];p.equippedTitle=null;},
  colossi:p=>{p.colossalBeasts=[];p.colossi=[];},
  eyes:p=>{p.seaEyes=0;p.eyes=[];},
- cooldowns:p=>clearAllCooldowns(p,Object.keys(p).filter(k=>/At$/.test(k))),
  engagement:p=>{delete p.engagement;},
  travel:p=>{p.region=null;p.location=null;p.travelHistory=[];},
 };
 const FRESH={
- coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],cooldowns:{},
+ coins:100,bank:0,level:1,xp:0,dragons:[],inventory:[],
 };
 
 export default {
@@ -33,7 +31,7 @@ export default {
    '♻️ *PLAYER RESET*\n'+
    prefix+'resetplayer NUMBER all\n'+
    prefix+'resetplayer NUMBER <section>\n'+
-   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\n'+
+   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, engagement, travel\n'+
    'Example: '+prefix+'resetplayer 267XXXXXXXX dragons\n'+
    'Owner or Creator only. Use all for a complete fresh account reset.'
   );
