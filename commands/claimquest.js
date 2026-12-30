@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 export default {name:'claimquest',requiresStarter:true,description:'Claim completed daily quest rewards',async execute({sender,reply,args,prefix}){
- const id=(args[0]||'').toLowerCase(),tasks={hunt:[3,70],catch:[1,90],win:[2,110]};
+ const id=(args[0]||'').toLowerCase(),tasks={hunt:[3,1],catch:[1,1],win:[2,1]};
  if(!tasks[id])return reply('Usage: '+prefix+'claimquest hunt|catch|win');
  const r=await updateDatabase(db=>{
  const p=db.players[sender],q=p.quests,date=new Date().toISOString().slice(0,10);
