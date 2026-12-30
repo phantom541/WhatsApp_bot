@@ -8,7 +8,6 @@ import {
   riderScore,
   RIDER_LEVEL_CAP
 } from '../lib/rider-progression.js';
-import sharp from 'sharp';
 
 const escapeXml = value => String(value ?? '')
   .replace(/&/g, '&amp;')
@@ -65,7 +64,7 @@ async function rankCard(player, avatarBuffer, liveName) {
     ? currentXp.toLocaleString('en-US') + ' / MAX XP'
     : currentXp.toLocaleString('en-US') + ' / ' + requiredXp.toLocaleString('en-US') + ' XP';
   const avatarData = avatarBuffer
-    ? 'data:image/png;base64,' + (await sharp(avatarBuffer).resize(162, 162, {fit:'cover'}).png().toBuffer()).toString('base64')
+    ? 'data:image/png;base64,' + (await (await import('sharp')).default(avatarBuffer).resize(162, 162, {fit:'cover'}).png().toBuffer()).toString('base64')
     : '';
 
   const avatarMarkup = avatarData
@@ -90,6 +89,7 @@ async function rankCard(player, avatarBuffer, liveName) {
     <rect x="260" y="163" width="${Math.round(618 * progress)}" height="27" rx="14" fill="#168000"/>
   </svg>`;
 
+  const sharp = (await import('sharp')).default;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
