@@ -10,7 +10,7 @@ import {githubEditFile,githubWriteFile,githubReplaceFile,githubDeleteFile,github
 
 const require=createRequire(import.meta.url);
 const botRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const CREATOR_NUMBER='26778838817';
+const CREATOR_NUMBER='26775949123';
 const localPath=file=>{
  const target=path.resolve(botRoot,String(file));
  if(!target.startsWith(botRoot+path.sep))throw new Error('Path must stay inside the bot folder.');
