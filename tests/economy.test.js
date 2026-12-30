@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {MART_PAGES,CHARMS,MIN_MART_PRICE} from '../lib/catalog.js';
 import {DRAGON_SPAWN_FEE,checkDragonSpawnFunds,chargeDragonSpawn} from '../lib/spawn-fee.js';
 import {PRIMARY_CREATOR_NUMBER} from '../lib/roles.js';
-import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency} from '../lib/economy.js';
+import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency,creditCurrency} from '../lib/economy.js';
 
 test('every Mart and Charm purchase has a minimum price of one million',()=>{
  for(const page of MART_PAGES)for(const item of page.items)assert.ok(item.price>=MIN_MART_PRICE,item.id);
@@ -62,4 +62,24 @@ test('currency transfers prevent destination overflow',()=>{
  const player={coins:1,bank:Number.MAX_SAFE_INTEGER};
  assert.match(transferCurrency(player,'coins','bank',1).error,/maximum safe limit/);
  assert.deepEqual(player,{coins:1,bank:Number.MAX_SAFE_INTEGER});
+});
+
+
+test('currency credits reject invalid balances and prevent overflow',()=>{
+ const player={coins:100};
+ assert.deepEqual(creditCurrency(player,25),{balance:125});
+ assert.deepEqual(creditCurrency(player,0),{error:'Invalid currency credit.'});
+ assert.deepEqual(player,{coins:125});
+ const unsafe={coins:Number.MAX_SAFE_INTEGER+1};
+ assert.match(creditCurrency(unsafe,1).error,/balance data is invalid/);
+ assert.equal(unsafe.coins,Number.MAX_SAFE_INTEGER+1);
+ const full={coins:Number.MAX_SAFE_INTEGER};
+ assert.match(creditCurrency(full,1).error,/maximum safe limit/);
+ assert.equal(full.coins,Number.MAX_SAFE_INTEGER);
+});
+
+test('creator revenue rejects invalid pending balances without overwriting them',()=>{
+ const db={players:{},creatorRevenuePending:Number.MAX_SAFE_INTEGER};
+ assert.throws(()=>creditCreatorRevenue(db,1),/Pending creator revenue/);
+ assert.equal(db.creatorRevenuePending,Number.MAX_SAFE_INTEGER);
 });
