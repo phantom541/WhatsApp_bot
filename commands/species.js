@@ -7,14 +7,12 @@ export default {
  async execute({args,reply,prefix}){
   const first=(args[0]||'').toLowerCase();
   const fullCatalog=[...ALL_DRAGON_SPECIES,...COLOSSAL_ARCHIVE_SPECIES];
-  const total=fullCatalog.length;
   const listPageSize=25;
   let entries,heading,page=1;
   if(!first||first==='all'||/^\\d+$/.test(first)){
    entries=fullCatalog;heading='Complete Dragon Bestiary';
    page=Number(first&&first!=='all'?first:args[first==='all'?1:0]||1);
-  }
-  if(DRAGON_CLASSES[first]){
+  }else if(DRAGON_CLASSES[first]){
    entries=ALL_DRAGON_SPECIES.filter(d=>d.dragonClass===first);heading=DRAGON_CLASSES[first].label+' Class';
    page=Number(args[1]||1);
   }else if(['colossal','archive'].includes(first)){
