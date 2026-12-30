@@ -11,7 +11,7 @@ test('every Mart and Charm purchase has a minimum price of one million',()=>{
  assert.equal(Math.min(...MART_PAGES.flatMap(page=>page.items.map(item=>item.price))),1_000_000);
 });
 
-test('dragon spawning costs exactly 250,000 Berries from the pouch',()=>{
+test('dragon spawning fee remains exactly 250,000 Berries after prize reductions',()=>{
  assert.equal(DRAGON_SPAWN_FEE,250_000);
  assert.match(checkDragonSpawnFunds({coins:249_999}).error,/250,000/);
  const player={coins:250_000,bank:9_000_000};
