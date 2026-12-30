@@ -95,7 +95,7 @@ function startWorldMaintenance(sock) {
         }
       }
     } catch (error) {
-      console.error('Group world-event maintenance failed:', error?.message || error);
+      reportError(error, { scope: 'maintenance', operation: 'world-events' });
     }
   }, 15000);
   worldMaintenanceTimer.unref?.();
@@ -131,7 +131,7 @@ async function start() {
       }
     } catch (error) {
       pairingRequested = false;
-      console.error('Phone-number pairing request failed:', error?.message || error);
+      reportError(error, { scope: 'connection', operation: 'phone-pairing' });
     }
   }
 
@@ -180,7 +180,7 @@ async function start() {
           console.error('Rejected auth was backed up to ' + backupPath + '. Starting one clean phone-number pairing session.');
           scheduleReconnect();
         } catch (error) {
-          console.error('Fresh pairing could not be started:', error?.message || error);
+          reportError(error, { scope: 'connection', operation: 'fresh-pairing' });
           console.error('Check that the auth directory is accessible and set PAIRING_PHONE if needed.');
         }
         return;
