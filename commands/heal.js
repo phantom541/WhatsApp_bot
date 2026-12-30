@@ -1,6 +1,5 @@
 import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
-import {roleOf} from '../lib/roles.js';
 import {world} from '../lib/world-events.js';
 import {ensureMoves} from '../lib/moves.js';
 export default {name:'heal',requiresStarter:true,description:'Heal every dragon in your party',async execute({sender,phone,reply,message}){
