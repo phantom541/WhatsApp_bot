@@ -180,9 +180,12 @@ async function start() {
         }
         return;
       }
-      if (code === DisconnectReason.connectionReplaced) {
-        console.error('Another WhatsApp connection replaced this session. Not reconnecting to avoid conflicts.');
+      if (code === DisconnectReason.connectionReplaced || code === 401) {
+        console.error('WhatsApp reported a session conflict (connection replaced / 401). COCO will not auto-reconnect and compete with another linked-device session. Stop all COCO hosts, then resolve linked devices in WhatsApp and restart once.');
         return;
+      }
+      if (code === 515) {
+        console.error('WhatsApp requested a socket restart (515). Reconnecting once through the normal reconnect timer; if it repeats, stop COCO and relink after checking for competing hosts.');
       }
       scheduleReconnect();
     }
