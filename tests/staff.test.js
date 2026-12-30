@@ -37,7 +37,7 @@ const sock={sendMessage:async(_,{text})=>{messages.push(text);}};
 
 test('setup test riders',async()=>{
  await updateDatabase(db=>{
-  for(const n of [creator,mod,player,officer])db.players[jid(n)]={phoneNumber:n,whatsappName:'Test Rider',playerId:'Test_Rider#'+n.slice(-4),coins:n===mod?300010:10,level:1,xp:0,inventory:[],dragons:[]};
+  for(const n of [creator,mod,player,officer])db.players[jid(n)]={phoneNumber:n,whatsappName:'Test Rider',playerId:'Test_Rider#'+n.slice(-4),coins:n===mod?300010:10,level:1,xp:0,inventory:[],dragons:n===player?[{id:'test-dragon',species:'Skrill',level:1,hp:20,maxHp:20}]:[],party:n===player?['test-dragon']:[]};
  });
  const db=await readDatabase();
  assert.equal(roleOf(db,creator),'creator');
