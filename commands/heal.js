@@ -12,5 +12,5 @@ export default {name:'heal',requiresStarter:true,description:'Heal every dragon 
   if(!healed)return {error:'No party dragons available to heal.'};
   return {healed};
  });
- return reply(result.error||'💚 *DRAGON SANCTUARY*\n━━━━━━━━━━━━\n🐉 Restored '+result.healed+' party dragon(s) to full HP and full move PP.\n⏳ Next heal: 160 seconds.');
+ return reply(result.error||'💚 *DRAGON SANCTUARY*\n━━━━━━━━━━━━\n🐉 Restored '+result.healed+' party dragon(s) to full HP and full move PP.\n🛖 Den dragons are not included in heal.\n⏳ Next heal: 160 seconds.');
 }};

@@ -2,7 +2,7 @@ import { updateDatabase } from '../lib/database.js';
 import { roleOf } from '../lib/roles.js';
 import { targetPlayer, logStaff, targetFromMessage } from '../lib/admin.js';
 import { phoneDigits } from '../lib/identity.js';
-import { grantSeaEye } from '../lib/sea-eyes.js';
+import { grantSeaEye, formatEyeBoost } from '../lib/sea-eyes.js';
 
 export default {
   name: 'grant-eye',
@@ -20,9 +20,9 @@ export default {
       const granted = grantSeaEye(found.player, eyeId);
       if (granted.error) return granted;
       logStaff(db, phone, 'grant sea eye', granted.eye.name + ' granted to registered rider');
-      return { playerName: found.player.whatsappName || 'Dragon Rider', eye: granted.eye };
+      return { playerName: found.player.whatsappName || 'Dragon Rider', eye: granted.eye, eyeBoost: granted.eyeBoost };
     });
     if (result.error) return reply(result.error);
-    return reply('👁️ *CREATOR’S GRANT*\nThe Eye of ' + result.eye.name + ' (' + result.eye.power + ') has been bestowed upon ' + result.playerName + '.\nThe Seven Seas acknowledge your decree.');
+    return reply('👁️ *CREATOR’S GRANT*\nThe Eye of ' + result.eye.name + ' (' + result.eye.power + ') has been bestowed upon ' + result.playerName + '.\nThe Seven Seas acknowledge your decree.' + (result.eyeBoost ? '\n\n' + formatEyeBoost(result.eyeBoost) : ''));
   }
 };

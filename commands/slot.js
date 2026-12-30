@@ -20,13 +20,13 @@ function roll(){
  for(const item of SYMBOLS){cursor+=item.weight;if(n<cursor)return item.symbol;}
  return SYMBOLS[0].symbol;
 }
-function evaluate(grid){
+export function evaluateGrid(grid){
  const wins=[];
  for(let i=0;i<LINES.length;i++){
   const [a,b,c]=LINES[i],symbol=grid[a];
   if(symbol===grid[b]&&symbol===grid[c]){
    const rule=SYMBOLS.find(x=>x.symbol===symbol);
-   if(rule.multiplier>0)wins.push({line:i+1,symbol,multiplier:rule.multiplier,payout:rule.multiplier});
+   if(rule&&rule.multiplier>0)wins.push({line:i+1,symbol,multiplier:rule.multiplier});
   }
  }
  return wins;
@@ -37,28 +37,37 @@ export function rollGrid(){
  // while the overall chance of at least one paying line is exactly 60%.
  for(;;){
   const grid=Array.from({length:9},roll);
-  const wins=evaluate(grid);
+  const wins=evaluateGrid(grid);
   if(Boolean(wins.length)===winningSpin)return {grid,wins};
  }
 }
-export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 five-payline slot machine (100–20,000 Berries)',async execute({sender,reply,args,prefix}){
+// Apply a bet to a spin. Payout is the total returned; net is profit or loss after the bet.
+export function settleSpin(grid,bet){
+ const rawWins=evaluateGrid(grid);
+ const wins=rawWins.map(x=>({...x,payout:Math.floor(bet*x.multiplier)}));
+ const payout=wins.reduce((sum,x)=>sum+x.payout,0);
+ const net=payout-bet;
+ return {wins,payout,net,outcome:net>0?'WIN':net===0?'PUSH':'LOSS'};
+}
+export default {name:'slot',aliases:['bet'],description:'Spin the 3x3 dragon slot machine (100-20,000 Berries)',async execute({sender,reply,args,prefix}){
  const bet=Number(args[0]);
- if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('Usage: '+prefix+'slot <amount> (100–20,000 Berries).');
+ if(!Number.isSafeInteger(bet)||bet<100||bet>MAX_BET)return reply('🎰 Usage: '+prefix+'slot <amount> (100-'+MAX_BET.toLocaleString('en-US')+' Berries).');
  const result=await updateDatabase(db=>{
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   const balance=Math.max(0,Number(p.coins)||0);
   if(balance<bet)return {error:'Not enough Berries. Pouch: '+balance.toLocaleString('en-US')+'.'};
-  const {grid,wins}=rollGrid();
-  const paidWins=wins.map(x=>({...x,payout:bet*x.multiplier}));
-  const payout=paidWins.reduce((sum,x)=>sum+x.payout,0);
-  p.coins=balance-bet+payout;
-  return {grid,wins:paidWins,payout,balance:p.coins,bet};
+  const {grid}=rollGrid();
+  const settled=settleSpin(grid,bet);
+  p.coins=balance-bet+settled.payout;
+  return {grid,...settled,balance:p.coins,bet};
  });
- if(result.error)return reply(result.error);
+ if(result.error)return reply('🎰 '+result.error);
  const rows=[result.grid.slice(0,3),result.grid.slice(3,6),result.grid.slice(6,9)];
  const gridText=rows.map(row=>'┃ '+row.join('  ')+' ┃').join('\n');
  const winText=result.wins.length
-  ?'\n🎉 *Winning lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3 ('+x.multiplier+'x) = +'+x.payout.toLocaleString('en-US')).join('\n')+'\nTotal payout: '+result.payout.toLocaleString('en-US')+' Berries'
-  :'\nNo winning line. Bet lost.';
- return reply('🎰 *COCO SLOT*\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\nBet: '+result.bet.toLocaleString('en-US')+' Berries'+winText+'\nPouch: '+result.balance.toLocaleString('en-US')+' Berries\nOutcome: '+(result.payout>0?'WIN 🎉':'LOSS')+' · Five paylines.');
+  ?'\n🎉 *Paying lines*\n'+result.wins.map(x=>'Line '+x.line+': '+x.symbol+' ×3  •  '+x.multiplier+'x  •  returns '+x.payout.toLocaleString('en-US')).join('\n')
+  :'\nNo paying line on this spin.';
+ const netText=result.net>0?'+'+result.net.toLocaleString('en-US'):result.net===0?'±0':'-'+Math.abs(result.net).toLocaleString('en-US');
+ const outcome=result.outcome==='WIN'?'WIN 🎉':result.outcome==='PUSH'?'PUSH (bet returned)':'LOSS';
+ return reply('╭━━━『 🎰 DRAGON SLOT 』━━━╮\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\n┃ 🪙 Bet: '+result.bet.toLocaleString('en-US')+' Berries\n┃ 📤 Total return: '+result.payout.toLocaleString('en-US')+' Berries\n┃ 📊 Net: '+netText+' Berries\n┃ 🏆 Outcome: '+outcome+winText+'\n┃ 👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries\n╰━━━━━━━━━━━━━━━━━━━╯\n🍒 1x  •  🍀 3x  •  💰 5x  •  5 paylines');
 }};

@@ -8,7 +8,7 @@ const SECTIONS={
  dragons:p=>{p.dragons=[];p.party=[];p.den=[];},
  pouch:p=>{p.coins=100;},
  bank:p=>{p.bank=0;},
- items:p=>{p.inventory=[];p.charms=[];p.equippedCharm=null;},
+ items:p=>{p.inventory=[];p.charms={};p.equippedCharm=null;},
  level:p=>{p.level=1;p.xp=0;p.riderXp=0;},
  quests:p=>{p.quests={};p.questProgress={};p.questsClaimed=[];},
  achievements:p=>{p.achievementsClaimed=[];p.achievements=[];},

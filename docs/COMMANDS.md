@@ -20,12 +20,12 @@ Default prefix: `!` (fixed; no environment override).
 - `!dragons` lists your collection.
 - `!dragon 1` inspects the first dragon.
 
-Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 250,000 Berries from the pouch; the fee is credited to the creator account.
+Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 50,000 Berries from the pouch; the fee is credited to the creator account.
 
 - `!hunt` finds a random wild dragon encounter (60-second hunt cooldown).
 - `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
 - `!flee` leaves your current encounter.
-- `!rest` restores dragon HP outside combat (5-minute rest cooldown).
+- `!rest` restores HP and move PP for party dragons only. Den dragons are not included.
 
 Combat, capture, item use, PvP, and economy are implemented in code; balance and live gameplay still need testing.
 
@@ -40,9 +40,11 @@ Combat, capture, item use, PvP, and economy are implemented in code; balance and
 - `!recruit party` or `!recruit den` collects a defeated wild dragon.
 - `!bag` shows inventory; 
 - `!moves 1` shows the first dragon's moves and available replacements.
-- `!remove --Dragon Breath` replaces the named equipped move when a dragon is waiting to learn a newly unlocked move. The choice expires after 60 seconds.
+- `!teach 1-4` teaches the waiting move by replacing that slot. `!teach` can also accept the exact old move name. `!remove --Dragon Breath` forgets the named equipped move. The choice expires after 60 seconds.
+- When a dragon levels up, COCO first sends a Dragon Scroll with the new move name, its description and its stats. Different species learn their moves at different levels. Night Fury learns Plasma Blast at level 60 with 250 power and 100 accuracy.
+- Dragons use 4 battle move slots. Colossal Beasts use all 6 of their move slots. COCO detects Colossal Beasts by their identity and shows the correct limit in menus and battles.
 
-XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has sixteen possible moves, four equipped at a time, and cannot relearn a discarded move. At levels 10, 20, 30, and so on through 100, COCO offers the next available move. The player has 60 seconds to choose an equipped move to replace with `!remove --Move Name`. Level cap is 100. Each Colossus has exactly six selectable moves, each with very high power (220–500) and distinct accuracy values. Starter dragons remain non-tradable. Combat and capture mechanics require live testing and balancing.
+XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has sixteen possible moves, four equipped at a time, and cannot relearn a discarded move. At levels 10, 20, 30, and so on through 100, COCO offers the next available move. The player has 60 seconds to choose an equipped move to replace with `!remove --Move Name`. Level cap is 100. Each Colossus has exactly six selectable moves with distinct accuracy values. Dragons only use slots 1-4; Colossal Beasts use slots 1-6. Starter dragons remain non-tradable. Combat and capture mechanics require live testing and balancing.
 
 ## Capture equipment
 - `!mart 3` shows seven capture supplies.
@@ -70,15 +72,19 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - !prepare <capture id> uses a capture modifier against the active wild dragon.
 - Rare Bait in the bag automatically improves the next !hunt rarity roll and is consumed. It can alternatively be prepared as a capture modifier.
 - !evolve <collection index> <stone id> consumes a compatible stone and permanently ascends a dragon at levels 10, 30 and 60; max stage 3.
-- `!equipcharm 1 <charm id>` equips a purchased Power, Guard, Swift or Wisdom charm on party position 1 only. `!equipcharm 1 none` removes it. Charm bonuses never apply to other party positions.
+- Charms are permanent rider upgrades. Buying a charm applies it automatically to whatever dragon or Colossal Beast is in party position 1. Each charm gives +30% to its stat (attack, defense, speed or battle XP). The boost moves to the next creature placed in party position 1. A rider can buy another charm at any time and the bonus stacks. `!equipcharm <charm id>` only activates old charms left in a bag.
 - !party, !den and !transfer <collection index> party|den manage the six-slot party.
 - !regions shows the seven random hunting locations.
 - !spawn creates an extra personal wild encounter, with a separate five-minute cooldown.
 - Moves remain permanently replaceable only through the established level milestones, not through training items.
 
 
+## Sea Eye beast blessing
+- When a rider earns a Sea Eye and owns its linked Colossal Beast, that beast gets a permanent +10% bonus to Max HP, Attack, Defense and Speed. COCO sends a Sea Eye Blessing message with the old and new stats.
+- Each Eye boosts its linked beast only once.
+
 ## Dragon spawn fee
-- `!spawndragon` (also `!spawn`) costs 250,000 Berries per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
+- `!spawndragon` (also `!spawn`) costs 50,000 Berries per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
 - The fee is deducted from the spawning player's pouch (`coins`) only, then credited to the primary creator's registered account. If the creator has not registered yet, the amount is held as pending creator revenue and credited on registration.
-- The bank is never accessed. If the pouch has less than 250,000 Berries, spawning is rejected and no coins are deducted.
-- Every Mart item costs at least 1,000,000 Berries. Charm prices are 3,000,000 Berries, except Wisdom Charm at 3,750,000. All `!buy` payments are credited to the creator account.
+- The bank is never accessed. If the pouch has less than 50,000 Berries, spawning is rejected and no coins are deducted.
+- Every Mart item costs at least 10,000 Berries. Charms start at 3,000,000 Berries; Power, Guard and Swift Charms cost 3,000,000 and Wisdom Charm costs 3,750,000. All `!buy` payments are credited to the creator account.

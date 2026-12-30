@@ -52,11 +52,12 @@ export default {
         [c('party'), 'View your six-dragon party'],
         [c('den'), 'Stored dragons'],
         [c('moves'), 'Inspect dragon moves'],
+        [c('teach 1'), 'Teach a new move (replace slot 1-4)'],
         [c('evolve'), 'Evolve an eligible dragon'],
         [c('transfer'), 'Move dragons between party and den'],
         [c('gdn 2 @to @player'), 'Gift a non-starter party dragon to a tagged player or message reply'],
-        [c('rest'), 'Recover your team'],
-        [c('heal'), 'Heal a dragon or your team'],
+        [c('rest'), 'Rest party dragons only (not den)'],
+        [c('heal'), 'Heal party dragons only (not den)'],
         [c('recruit'), 'Recruit a dragon into your party'],
         [c('swap'), 'Swap party positions'],
         [c('prepare'), 'Prepare for an expedition']
@@ -66,7 +67,8 @@ export default {
         [c('spawn'), 'See the active dragon spawn'],
         [c('catch'), 'Catch or challenge a spawned dragon'],
         [c('battle'), 'Start a battle'],
-        [c('battlefight 1'), 'Use a battle move'],
+        [c('battlefight 1'), 'Use a battle move (1-4, Colossus 1-6)'],
+        [c('swap 2'), 'Switch active dragon'],
         [c('flee'), 'Flee from battle'],
         [c('colossus'), 'Check Colossal Beasts']
       ]],
@@ -80,7 +82,7 @@ export default {
       ]],
       ['🎮 *PHANTOM ARCADE*', [
         [c('trivia'), 'Dragon trivia'],
-        [c('pvp'), 'Player versus player'],
+        [c('pvp'), 'Player versus player (reply with '+c('pvp challenge')+')'],
         [c('slot'), 'Virtual Berries slot machine']
       ]],
       ['🌊 *THE SEVEN EYES*', [
@@ -98,7 +100,7 @@ export default {
       ['🛒 *TRADER’S OUTPOST*', [
         [c('mart'), 'Supplies and evolution stones'],
         [c('shop'), 'Battle charms'],
-        [c('equipcharm'), 'Equip a battle charm'],
+        [c('shop'), 'Charms apply automatically when bought'],
         [c('buy'), 'Purchase an item'],
         [c('bag'), 'Your inventory'],
         [c('use'), 'Use an item']
