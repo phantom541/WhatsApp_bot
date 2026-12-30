@@ -1,6 +1,7 @@
 import {randomInt} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
+import {cooldownRemaining,setCooldown} from '../lib/cooldowns.js';
 
 const SYMBOLS=[
   {symbol:'🍋',weight:50,multiplier:0},
@@ -48,7 +49,7 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   const role=roleOf(db,phone),now=Date.now();
   if(!['mod','owner','creator'].includes(role)){
-   const wait=10000-(now-(p.lastSlotAt||0));
+   const wait=cooldownRemaining(p,'slot',10000,now,'lastSlotAt');
    if(wait>0)return {error:'Slot cooldown: wait '+Math.ceil(wait/1000)+' seconds.'};
   }
   const balance=Math.max(0,Number(p.coins)||0);
@@ -57,7 +58,7 @@ export default {name:'slot',aliases:['bet'],description:'Spin the weighted 3×3 
   const paidWins=wins.map(x=>({...x,payout:bet*x.multiplier}));
   const payout=paidWins.reduce((sum,x)=>sum+x.payout,0);
   p.coins=balance-bet+payout;
-  p.lastSlotAt=now;
+  setCooldown(p,'slot',10000,now,'lastSlotAt');
   return {grid,wins:paidWins,payout,balance:p.coins,bet};
  });
  if(result.error)return reply(result.error);
