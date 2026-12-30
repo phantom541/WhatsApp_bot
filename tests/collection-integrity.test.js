@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {addDragon,ensureCollection,PARTY_LIMIT} from '../lib/collection.js';
+import {addDragon,ensureCollection,partyDragon,activeDragon,PARTY_LIMIT} from '../lib/collection.js';
 import {createColossus,awardColossus} from '../lib/colossi.js';
 
 const creature=(id,species='Night Fury')=>({id,species,level:5,hp:50,maxHp:50,attack:10,defense:10,speed:10});
@@ -63,4 +63,12 @@ test('collection normalization tolerates malformed legacy creature entries',()=>
  assert.deepEqual(player.party,['valid']);
  assert.deepEqual(player.den,[]);
  assert.equal(player.dragons.length,3);
+});
+
+
+test('party and active-creature lookups skip malformed legacy entries',()=>{
+ const valid=creature('valid');
+ const player={dragons:[null,'broken',valid],party:['valid'],den:[],activeDragonId:'valid'};
+ assert.equal(partyDragon(player,1),valid);
+ assert.equal(activeDragon(player),valid);
 });
