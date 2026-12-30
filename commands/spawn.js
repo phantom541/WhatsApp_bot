@@ -9,7 +9,6 @@ import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/s
 import {logStaff,staffState} from '../lib/admin.js';
 import {getDragonArtwork} from '../lib/dragon-artwork.js';
 import {creditCreatorRevenue} from '../lib/economy.js';
-import {cooldownRemaining,setCooldown} from '../lib/cooldowns.js';
 
 export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,description:'Spawn a random dragon, or let staff choose a species',async execute({sender,reply,prefix,phone,args=[],message,sock}){
  const group=groupId(message?.key?.remoteJid);
@@ -22,10 +21,6 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   const selectedInfo=isStaff&&requested?dragonSpeciesInfo(requested):null;
   if(isStaff&&requested&&!selectedInfo)return {error:'Unknown dragon: '+requested+'. Use an exact species name, or '+prefix+'spawndragon for a random dragon.'};
   const now=Date.now();
-  if(role==='officer'||!isStaff){
-   const wait=cooldownRemaining(p,'spawn',60000,now,'lastSpawnAt');
-   if(wait>0)return {error:'Wait '+Math.ceil(wait/1000)+' seconds before spawning again.'};
-  }
   if(group&&(world(db).spawns[group]||world(db).battles[group]))return {error:'This group already has a spawn or battle.'};
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish your current encounter first.'};
   if(!isStaff&&!p.dragons?.some(d=>p.party?.includes(d.id)&&d.hp>0))return {error:'No healthy dragon.'};
@@ -41,7 +36,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   }
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group is busy.'};}
   else p.activeEncounter=encounter;
-  const fee=chargeDragonSpawn(p);const creatorPayment=creditCreatorRevenue(db,DRAGON_SPAWN_FEE,'dragon-spawn');setCooldown(p,'spawn',60000,now,'lastSpawnAt');
+  const fee=chargeDragonSpawn(p);const creatorPayment=creditCreatorRevenue(db,DRAGON_SPAWN_FEE,'dragon-spawn');
   if(isStaff)logStaff(db,phone,'spawndragon',encounter.species);
   return {encounter,balance:fee.balance,creatorPayment,isStaff,selected:Boolean(selectedInfo),wildMode:!!db.wildMode};
  });
