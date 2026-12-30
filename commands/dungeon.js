@@ -24,7 +24,7 @@ async function sendGateImage(sock,message,key,caption){
   try{return await sock.sendMessage(message.key.remoteJid,{image:await readFile(join(gateImages,GATE_FILES[key])),caption},{quoted:message});}
   catch(error){if(error.code!=='ENOENT')throw error;}
  }
- return sock.sendMessage(message.key.remoteJid,{text:caption+'\\n\\n🖼️ This gate has no uploaded artwork yet: assets/dungeon_gates/'+key+'/'},{quoted:message});
+ return sock.sendMessage(message.key.remoteJid,{text:caption+'\n\n🖼️ This gate has no uploaded artwork yet: assets/dungeon_gates/'+key+'/'},{quoted:message});
 }
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
@@ -84,7 +84,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   }
   // Never substitute artwork from another gate. Missing custom art stays missing.
   if(artworkBuffer)return sock.sendMessage(message.key.remoteJid,{image:artworkBuffer,caption},{quoted:message});
-  return reply(caption+'\\n🖼️ Dungeon artwork is not available in assets yet.');
+  return reply(caption+'\n🖼️ Dungeon artwork is not available in assets yet.');
  }if(action==='status'){const p=(await readDatabase()).players[sender];return reply(p.activeDungeon?'🌀 '+DUNGEONS[p.activeDungeon].name+' | Floor '+(p.dungeonFloor||1)+'/15\n'+(p.dungeonBattle?'Enemy: '+p.dungeonBattle.enemy.species+' HP '+p.dungeonBattle.enemy.hp:'Use '+prefix+'dungeon next'):'Not inside a dungeon.')}
  if(action==='monsters'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Use '+prefix+'dungeon monsters blue');const b=BESTIARY[key];return reply('📖 '+DUNGEONS[key].name+'\nMonsters: '+b.mobs.join(', ')+'\nFloor 15 boss: '+b.boss)}
  const key=dungeonKey(args.join(' '));if(!key)return reply('Use '+prefix+'dungeons, '+prefix+'dungeon enter blue, or '+prefix+'dungeon status.');
