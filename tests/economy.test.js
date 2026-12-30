@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {MART_PAGES,CHARMS,MIN_MART_PRICE} from '../lib/catalog.js';
 import {DRAGON_SPAWN_FEE,checkDragonSpawnFunds,chargeDragonSpawn} from '../lib/spawn-fee.js';
 import {PRIMARY_CREATOR_NUMBER} from '../lib/roles.js';
-import {creditCreatorRevenue,collectPendingCreatorRevenue} from '../lib/economy.js';
+import {creditCreatorRevenue,collectPendingCreatorRevenue,transferCurrency} from '../lib/economy.js';
 
 test('every Mart and Charm purchase has a minimum price of one million',()=>{
  for(const page of MART_PAGES)for(const item of page.items)assert.ok(item.price>=MIN_MART_PRICE,item.id);
@@ -35,4 +35,31 @@ test('creator revenue is held until the primary creator registers',()=>{
  assert.equal(collected,250_000);
  assert.equal(creator.coins,250_100);
  assert.equal(db.creatorRevenuePending,0);
+});
+
+
+test('pouch and bank transfers are atomic and preserve total currency',()=>{
+ const player={coins:1250,bank:9000};
+ const before=player.coins+player.bank;
+ assert.deepEqual(transferCurrency(player,'coins','bank',250),{fromBalance:1000,toBalance:9250});
+ assert.equal(player.coins+player.bank,before);
+ assert.deepEqual(transferCurrency(player,'bank','coins',500),{fromBalance:8750,toBalance:1500});
+ assert.equal(player.coins+player.bank,before);
+});
+
+test('currency transfers reject invalid amounts and unsafe balances without mutation',()=>{
+ const player={coins:100,bank:50};
+ assert.ok(transferCurrency(player,'coins','bank',0).error);
+ assert.ok(transferCurrency(player,'coins','bank',Number.MAX_SAFE_INTEGER+1).error);
+ assert.ok(transferCurrency(player,'coins','bank',101).error);
+ assert.deepEqual(player,{coins:100,bank:50});
+ const unsafe={coins:Number.MAX_SAFE_INTEGER+1,bank:0};
+ assert.ok(transferCurrency(unsafe,'coins','bank',1).error);
+ assert.equal(unsafe.bank,0);
+});
+
+test('currency transfers prevent destination overflow',()=>{
+ const player={coins:1,bank:Number.MAX_SAFE_INTEGER};
+ assert.match(transferCurrency(player,'coins','bank',1).error,/maximum safe limit/);
+ assert.deepEqual(player,{coins:1,bank:Number.MAX_SAFE_INTEGER});
 });
