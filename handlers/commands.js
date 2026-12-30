@@ -195,9 +195,9 @@ export async function handleMessage(sock,message){
   if(!command)return reply('That feature is not available yet.');
   // Officers, moderators and lower staff roles share a bot-wide 10-second
   // command cooldown. Owners and creator remain exempt.
-  if(roleRank(role)<=3&&role!=='player'){
-   const cooldownKey=sender+':'+command.name,now=Date.now(),last=staffCommandCooldowns.get(cooldownKey)||0;
-   if(now-last<STAFF_COMMAND_COOLDOWN_MS)return reply('⏳ Staff command cooldown: wait '+Math.ceil((STAFF_COMMAND_COOLDOWN_MS-(now-last))/1000)+'s before using '+config.prefix+command.name+' again.');
+  if(role!=='owner'&&role!=='creator'){
+   const cooldownKey=sender,now=Date.now(),last=staffCommandCooldowns.get(cooldownKey)||0;
+   if(now-last<STAFF_COMMAND_COOLDOWN_MS)return reply('⏳ Staff command cooldown: wait '+Math.ceil((STAFF_COMMAND_COOLDOWN_MS-(now-last))/1000)+'s before using another command again.');
    staffCommandCooldowns.set(cooldownKey,now);
   }
   await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
