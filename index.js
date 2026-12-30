@@ -24,15 +24,10 @@ process.on('uncaughtException', error => {
   // Baileys can throw a bad-request while handling an incoming message retry
   // (for example, during assertSessions). Recover only this known socket error.
   if (isRecoverableSocketError(error)) {
-    console.error('Baileys hit a message-session retry error (bad-request). Restarting the WhatsApp connection safely.');
-    const failedSocket = currentSocket;
-    currentSocket = undefined;
-    try { failedSocket?.ws?.close(); } catch { /* Socket already closed */ }
-    if (worldMaintenanceTimer) {
-      clearInterval(worldMaintenanceTimer);
-      worldMaintenanceTimer = undefined;
-    }
-    scheduleReconnect();
+    // A Baileys internal message retry can reject with "bad-request" while
+    // Signal decryption is recovering. Restarting the socket here causes a
+    // reconnect loop and does not repair the sender's session keys.
+    console.error('Baileys message-session retry failed (bad-request). Keeping the current socket alive; the affected message may not be readable.');
     return;
   }
 
@@ -227,15 +222,9 @@ process.on('unhandledRejection', reason => {
   // socket error. Treat it like the equivalent uncaught socket exception:
   // close the stale connection and reconnect instead of killing COCO.
   if (isRecoverableSocketError(reason)) {
-    console.error('Baileys hit an unhandled message-session retry error (bad-request). Restarting the WhatsApp connection safely.');
-    const failedSocket = currentSocket;
-    currentSocket = undefined;
-    try { failedSocket?.ws?.close(); } catch { /* Socket already closed */ }
-    if (worldMaintenanceTimer) {
-      clearInterval(worldMaintenanceTimer);
-      worldMaintenanceTimer = undefined;
-    }
-    scheduleReconnect();
+    // Do not tear down a healthy connection for a rejected internal retry.
+    // Reconnects reuse the same Signal session state and can amplify the loop.
+    console.error('Baileys message-session retry failed (bad-request). Staying connected; the affected message may not be readable.');
     return;
   }
 
