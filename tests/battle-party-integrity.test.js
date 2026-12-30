@@ -97,7 +97,7 @@ test('all seven Colossi can use move slots five and six in wild and dungeon batt
   }
   const dungeonBeast=createColossus(index);
   dungeonBeast.hp=1_000_000;dungeonBeast.maxHp=1_000_000;
-  const dungeonPlayer={dragons:[dungeonBeast],party:[dungeonBeast.id],activeDragonId:dungeonBeast.id,dungeonBattle:{enemy:{species:'Training Dungeon Mob',level:1,hp:10_000_000,maxHp:10_000_000,attack:1,defense:0,speed:1,dungeonKey:'green'}}};
+  const dungeonPlayer={dragons:[dungeonBeast],party:[dungeonBeast.id],activeDragonId:dungeonBeast.id,activeDungeon:'green',dungeonBattle:{enemy:{species:'Training Dungeon Mob',level:1,hp:10_000_000,maxHp:10_000_000,attack:1,defense:0,speed:1,dungeonKey:'green'}}};
   const dungeonMoves=colossusMoves(dungeonBeast);
   for(const slot of [5,6]){
    const result=dungeonFight(dungeonPlayer,slot);
