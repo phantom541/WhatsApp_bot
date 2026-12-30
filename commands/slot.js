@@ -11,7 +11,8 @@ const SYMBOLS=[
 const TOTAL_WEIGHT=SYMBOLS.reduce((sum,item)=>sum+item.weight,0);
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
 const MAX_BET=20000;
-const TARGET_WIN_CHANCE=45;
+const TARGET_WIN_CHANCE=60;
+export const SLOT_WIN_CHANCE=TARGET_WIN_CHANCE;
 
 function roll(){
  const n=randomInt(TOTAL_WEIGHT);
@@ -30,10 +31,10 @@ function evaluate(grid){
  }
  return wins;
 }
-function rollGrid(){
+export function rollGrid(){
  const winningSpin=randomInt(100)<TARGET_WIN_CHANCE;
  // Rejection-sample weighted grids so the displayed symbol weights stay in use,
- // while the overall chance of at least one paying line is exactly 45%.
+ // while the overall chance of at least one paying line is exactly 60%.
  for(;;){
   const grid=Array.from({length:9},roll);
   const wins=evaluate(grid);
