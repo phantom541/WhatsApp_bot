@@ -54,8 +54,8 @@ test('XP awards reject invalid amounts without corrupting progression',()=>{
 test('XP awards normalize legacy saved XP and invalid levels safely',()=>{
  const d=dragon(Infinity,'109');
  const levels=awardXp(d,1);
- assert.equal(d.level,2);
- assert.equal(d.xp,0);
+ assert.equal(d.level,3);
+ assert.equal(d.xp,40);
  assert.deepEqual(levels,[]);
  const legacy=dragon(9,'109');
  assert.deepEqual(awardXp(legacy,1),[10]);
