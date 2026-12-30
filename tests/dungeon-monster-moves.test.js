@@ -37,9 +37,10 @@ test('bosses keep six moves and regular monsters retain dungeon identity',()=>{
 test('dungeon enemies hit hard enough and scale damage for dragons versus Colossi',()=>{
  const boss=dungeonEnemy('rose',15),move=BOSS_MOVES.rose[0];
  const dragonHit=dungeonCounterDamage(boss,move,120,false,false);
- const colossusHit=dungeonCounterDamage(boss,move,120,false,false);
+ const colossusHit=dungeonCounterDamage(boss,move,120,true,false);
  assert.ok(dragonHit>=5,'dragon damage must never collapse to 1');
  assert.ok(dragonHit>100,'dungeon boss should deal meaningful damage');
- assert.ok(dungeonCounterDamage(boss,move,120,true,false)>=5,'Colossus damage must also be meaningful');
+ assert.ok(colossusHit>=5,'Colossus damage must also be meaningful');
+ assert.notEqual(colossusHit,dragonHit,'damage formula must recognize Colossus fighters');
  assert.ok(dungeonCounterDamage(boss,move,120,false,true)>dragonHit,'boss special should hit harder than normal');
 });
