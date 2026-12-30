@@ -72,7 +72,8 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   });
   if(r.error)return reply(r.error);
   if(r.existing)return reply('⚔️ *BATTLE IN PROGRESS*\n\n👾 Target: *'+r.enemy.species+'*\n\n_Your current encounter is still active. Finish it before opening the next one._\n\n⚔️ Attack: '+prefix+'battlefight 1-4\n📊 Status: '+prefix+'dungeon status');
-  const dbNow=await readDatabase();const active=dbNow.players[sender]?partyDragon(dbNow.players[sender],1):null;const caption='⚔️ *DUNGEON BATTLE INITIATED* ⚔️\n━━━━━━━━━━━━━━━━━━\n🏰 Floor '+r.floor+'/15\n🐉 *Your dragon:* '+(active?.species||'Unknown')+' Lv.'+(active?.level||'?')+'\n🆚 *Opponent:* '+r.enemy.species+(r.enemy.boss?' 👑 BOSS':'')+'\n❤️ Enemy HP: '+r.enemy.hp+' | Level '+r.enemy.level+'\n━━━━━━━━━━━━━━━━━━\nUse '+prefix+'battlefight 1-4 to attack.';
+  if(r.enemy.boss&&sock?.sendMessage)await sock.sendMessage(message.key.remoteJid,{text:'⚠️ *BOSS WARNING* ⚠️\n\n👑 *'+r.enemy.species+'* guards Floor 15.\n❤️ HP: '+r.enemy.hp+'\n💥 It hits very hard. Heal with '+prefix+'rest first, then set your strongest dragon in slot 1 with '+prefix+'swap <slot>.'},{quoted:message});
+  const dbNow=await readDatabase();const active=dbNow.players[sender]?partyDragon(dbNow.players[sender],1):null;const caption='⚔️ *DUNGEON BATTLE STARTED*\n\n🏰 Floor '+r.floor+'/15\n'+(active?.species||'Unknown')+' vs *'+r.enemy.species+'*'+(r.enemy.boss?' 👑 BOSS':'')+'\n❤️ *'+r.enemy.species+'* HP: '+r.enemy.hp+' / '+r.enemy.maxHp+'\n\nUse '+prefix+'battle fight to see your moves, then '+prefix+'battlefight 1-4 to attack.';
   const key=r.enemy.dungeonKey||(await readDatabase()).players[sender]?.activeDungeon;
   const safeName=r.enemy.species.toLowerCase().replace(/[^a-z0-9]+/g,'_');
   const cardFile=r.enemy.boss?BOSS_FILES[key]+'_card.png':safeName+'_card.png';

@@ -4,6 +4,7 @@ import {groupId,world} from '../lib/world-events.js';
 import {activeDragon} from '../lib/collection.js';
 import {moveSlotLimit} from '../lib/moves.js';
 import {card} from '../lib/theme.js';
+import {mentionTag} from '../lib/battle-announcement.js';
 
 function contextInfo(message){
  const root=message?.message?.ephemeralMessage?.message||message?.message||{};
@@ -15,7 +16,7 @@ export default {
  aliases:['duel'],
  requiresStarter:true,
  description:'Challenge another rider to a friendly dragon duel',
- async execute({sender,reply,args,prefix,message}){
+ async execute({sender,reply,args,prefix,message,sock}){
   const group=groupId(message.key.remoteJid);if(!group)return reply('⚔️ PvP duels are available in WhatsApp groups only.');
   const action=(args[0]||'status').toLowerCase();
   if(action==='challenge'){
@@ -26,16 +27,18 @@ export default {
    return reply(r.error?'⚔️ *PVP*\n'+r.error:card('PVP CHALLENGE',['⚔️ You challenged your rival!','✅ Accept: '+prefix+'pvp accept','❌ Decline: '+prefix+'pvp decline','⏳ Invitation lasts 3 minutes.']));
   }
   if(action==='accept'){
-   const r=await updateDatabase(db=>{const result=accept(db,group,sender);if(result.error)return result;const b=db.worldEvents.battles[group],first=db.players[b.turn],second=db.players[b.turn===b.player?b.opponent:b.player];return {...result,firstName:first?.name||first?.username||first?.whatsappName||'Challenger',firstDragon:activeDragon(first)?.species||'Dragon',otherName:second?.name||second?.username||second?.whatsappName||'Rival',otherDragon:activeDragon(second)?.species||'Dragon',firstLimit:moveSlotLimit(activeDragon(first)||{}),otherLimit:moveSlotLimit(activeDragon(second)||{})};});
+   const r=await updateDatabase(db=>{const result=accept(db,group,sender);if(result.error)return result;const b=db.worldEvents.battles[group],secondId=b.turn===b.player?b.opponent:b.player,first=db.players[b.turn],second=db.players[secondId];return {...result,firstJid:b.turn,secondJid:secondId,firstName:first?.name||first?.username||first?.whatsappName||'Challenger',firstDragon:activeDragon(first)?.species||'Dragon',otherName:second?.name||second?.username||second?.whatsappName||'Rival',otherDragon:activeDragon(second)?.species||'Dragon',firstLimit:moveSlotLimit(activeDragon(first)||{}),otherLimit:moveSlotLimit(activeDragon(second)||{})};});
    if(r.error)return reply('⚔️ *PVP*\n'+r.error);
-   return reply(card('PVP BATTLE STARTED',[
-    '🥇 First turn: *'+r.firstName+'*',
-    '🐉 Dragon: *'+r.firstDragon+'*  (moves 1-'+r.firstLimit+')',
-    '🆚 Opponent: *'+r.otherName+'*',
-    '🐉 Dragon: *'+r.otherDragon+'*  (moves 1-'+r.otherLimit+')',
+   const text=[
+    '⚔️ *PVP BATTLE STARTED*',
     '',
-    '⚔️ '+r.firstName+' attacks first!'
-   ],'💥 Use '+prefix+'battlefight <slot> on your turn.'));
+    mentionTag(r.firstJid)+"'s *"+r.firstDragon+"* vs "+mentionTag(r.secondJid)+"'s *"+r.otherDragon+'*',
+    '🥇 *'+mentionTag(r.firstJid)+'* plays first.',
+    '',
+    'Use '+prefix+'battle fight to see your moves, then '+prefix+'battlefight 1-'+r.firstLimit+' to attack.'
+   ].join('\n');
+   if(sock?.sendMessage)return sock.sendMessage(message.key.remoteJid,{text,mentions:[r.firstJid,r.secondJid]},{quoted:message});
+   return reply(text);
   }
   if(action==='decline'||action==='refuse'){const r=await updateDatabase(db=>decline(db,group,sender));return reply(r.error?'⚔️ '+r.error:'❌ PvP challenge declined.');}
   if(action==='cancel'||action==='forfeit'){const r=await updateDatabase(db=>cancelPvp(db,group,sender));return reply(r?'⚔️ PvP cancelled.':'No PvP challenge or duel to cancel.');}

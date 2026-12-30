@@ -83,7 +83,10 @@ export default {
       ['🎮 *PHANTOM ARCADE*', [
         [c('trivia'), 'Dragon trivia'],
         [c('pvp'), 'Player versus player (reply with '+c('pvp challenge')+')'],
-        [c('slot'), 'Virtual Berries slot machine']
+        [c('tournament'), 'Group bracket event with a Berry prize'],
+        [c('slot'), 'Virtual Berries slot machine'],
+        [c('play'), 'Download a song by name or link'],
+        [c('dl'), 'Download a video from a link']
       ]],
       ['🌊 *THE SEVEN EYES*', [
         [c('eyes'), 'Seven Eyes collection and Colossal progress']

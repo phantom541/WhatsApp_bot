@@ -8,21 +8,24 @@ export default {
  description:'Manage bot staff roles by strict top-down authority',
  async execute({phone,reply,args,prefix}){
   const clean=args.filter(x=>x!=='|'),action=(clean[0]||'').toLowerCase(),kind=(clean[1]||'').toLowerCase(),target=phoneDigits(clean[2]);
-  if(action==='list'){
+  const listKinds=['mods','officers','owners','creators'];
+  if(action==='list'||listKinds.includes(action)){
+   const filter=(listKinds.includes(action)?action:kind).toLowerCase().replace(/s$/,'');
+   if(filter&&!['creator','owner','officer','mod'].includes(filter))return reply('Usage: '+prefix+'staff list [mods|officers|owners|creators]');
    const db=await readDatabase();
    if(!['creator','owner','officer','mod'].includes(roleOf(db,phone)))return reply('⛔ Staff list is restricted to bot staff.');
-   const owners=db.botOwners||[],officers=db.botOfficers||[],mods=db.botMods||[];
-   const lines=[
-    '👑 *COCO STAFF ROLE LIST*','',
-    '*CREATOR*',...creators().map(n=>'• '+n),'',
-    '*OWNERS*',...(owners.length?owners.map(n=>'• '+n):['• None']),'',
-    '*OFFICERS*',...(officers.length?officers.map(n=>'• '+n):['• None']),'',
-    '*MODS*',...(mods.length?mods.map(n=>'• '+n):['• None'])
-   ];
-   return reply(lines.join('\n'));
+   const sections=[
+    ['CREATOR',creators()],
+    ['OWNERS',db.botOwners||[]],
+    ['OFFICERS',db.botOfficers||[]],
+    ['MODS',db.botMods||[]]
+   ].filter(([title])=>!filter||title.toLowerCase()===filter+'s');
+   const lines=['👑 *COCO STAFF ROLE LIST*',''];
+   for(const [title,numbers] of sections)lines.push('*'+title+'*',...(numbers.length?numbers.map(n=>'• '+n):['• None']),'');
+   return reply(lines.join('\n').trimEnd());
   }
   if(!['add','remove'].includes(action)||!['owner','officer','mod'].includes(kind)||target.length<8||target.length>15){
-   return reply('Usage: '+prefix+'staff list | '+prefix+'staff add|remove owner|officer|mod <country-code+number>');
+   return reply('Usage: '+prefix+'staff list [mods|officers|owners|creators] | '+prefix+'staff add|remove owner|officer|mod <country-code+number>');
   }
   const result=await updateDatabase(db=>{
    staffState(db);ensureRoles(db);

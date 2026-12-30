@@ -1,4 +1,4 @@
-import {readDatabase} from '../lib/database.js';
+import {readDatabase,updateDatabase} from '../lib/database.js';
 import {groupId,world} from '../lib/world-events.js';
 import {activeDragon} from '../lib/collection.js';
 import {ensureMoves,moveSlotLimit} from '../lib/moves.js';
@@ -6,6 +6,7 @@ import {colossusMoves} from '../lib/colossus-moves.js';
 import capture from './capture.js';
 import swapCommand from './swap.js';
 import {card,moveCard,safe} from '../lib/theme.js';
+import {BATTLE_EMOTES,emoteText} from '../lib/battle-announcement.js';
 
 export default {
  name:'battle',
@@ -33,6 +34,20 @@ export default {
    if(pvp)return reply('🎒 Items are not allowed in PvP.');
    return reply('🎒 Open '+prefix+'bag, then '+prefix+'use potion or '+prefix+'use guardtonic. Using an item ends your turn.');
   }
+  if(action==='emote'||action==='emotes'){
+   const key=(args[1]||'').toLowerCase();
+   if(!key)return reply(card('BATTLE EMOTES',[
+    '📣 Set a short line before your next attack:',
+    '• '+prefix+'battle emote roar',
+    '• '+prefix+'battle emote taunt',
+    '• '+prefix+'battle emote cheer',
+    '• '+prefix+'battle emote growl',
+    'Or add one to an attack: '+prefix+'battlefight 1 roar'
+   ]));
+   if(!Object.hasOwn(BATTLE_EMOTES,key))return reply('Unknown emote. Choose roar, taunt, cheer or growl.');
+   await updateDatabase(db=>{const pl=db.players[sender];if(pl)pl.battleEmote=key;});
+   return reply('📣 Battle emote set: '+emoteText(key,activeDragon(p)?.species||'Your dragon')+'\nIt will show before your next attack.');
+  }
   if(action==='fight'||action==='moves'){
    const d=activeDragon(p);
    if(!d)return reply('🐉 No healthy party dragon. Heal with '+prefix+'rest or '+prefix+'heal.');
@@ -41,18 +56,15 @@ export default {
    const colossal=Boolean(colossusMovesList);
    const moves=colossal?colossusMovesList:(d.moves||[]);
    const limit=moveSlotLimit(d);
-   const head=card(colossal?'COLOSSUS MOVE MENU':'DRAGON MOVE MENU',[
-    (colossal?'👑 ':'🐉 ')+'*'+safe(d.species)+'*  •  Lv '+d.level,
-    '❤️ HP: '+(d.hp??'?')+'/'+(d.maxHp??'?')+'  •  ⚡ Moves: '+moves.length+'/'+limit,
-    colossal?'👑 Colossus: choose any move 1-6.':'🐉 Dragon: choose a move 1-4.'
-   ]);
-   return reply([head,...moves.map((m,i)=>moveCard(m,i+1,prefix))].join('\n'));
+   const head=(colossal?'👑 ':'🐉 ')+'*Moves | '+safe(d.species)+' ATTACK*\n❤️ HP: '+(d.hp??'?')+'/'+(d.maxHp??'?')+'  •  ⚡ Moves: '+moves.length+'/'+limit;
+   return reply([head,'',...moves.map((m,i)=>moveCard(m,i+1,prefix))].join('\n'));
   }
   return reply(card('BATTLE COMMANDS',[
    '⚔️ '+prefix+'battle fight — see your moves',
    '💥 '+prefix+'battlefight <1-6> — use a move',
    pvp?'🔄 '+prefix+'swap <slot> — switch after a faint':'🔄 '+prefix+'swap <slot> — switch dragon',
    pvp?'':'🎒 '+prefix+'battle item — item help',
+   '📣 '+prefix+'battle emote <roar|taunt|cheer|growl> — battle line',
    '🏃 '+prefix+'flee — leave the battle'
   ]));
  }

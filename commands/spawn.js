@@ -2,7 +2,7 @@ import {roleOf,roleRank} from '../lib/roles.js';
 import {randomInt,randomUUID} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
-import {generateWild,REGIONS,speciesRegion} from '../lib/regions.js';
+import {generateWild,REGIONS,speciesRegion,rarityHint} from '../lib/regions.js';
 import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
 import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/spawn-fee.js';
@@ -43,7 +43,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- const caption='🐉 *A WILD '+e.species+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n💰 Spawn fee: '+DRAGON_SPAWN_FEE.toLocaleString('en-US')+' Berries\n\nUse *'+prefix+'catch* to catch this dragon.';
+ const caption='🐉 *A WILD '+e.species+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+' — '+rarityHint(e.rarity)+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n💰 Spawn fee: '+DRAGON_SPAWN_FEE.toLocaleString('en-US')+' Berries\n\nUse *'+prefix+'catch* to catch this dragon.';
  try{const artwork=await getDragonArtwork(e);return await sock.sendMessage(message.key.remoteJid,{image:artwork,caption},{quoted:message});}
  catch(error){console.error('[dragon-artwork] Spawn image failed:',error?.message||error);return reply(caption+'\n\n_(Artwork unavailable. Check the OpenAI API configuration.)_');}
 }};

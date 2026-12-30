@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ACHIEVEMENTS,achievementProgress,earnedAchievements,claimAchievement,unlockedTitles,activeTitle,selectTitle} from '../lib/achievements.js';
 test('achievement definitions are unique and rewards have valid targets',()=>{
- assert.equal(ACHIEVEMENTS.length,12);
- assert.equal(new Set(ACHIEVEMENTS.map(a=>a.id)).size,12);
- assert.equal(new Set(ACHIEVEMENTS.map(a=>a.title)).size,12);
+ assert.equal(ACHIEVEMENTS.length,14);
+ assert.equal(new Set(ACHIEVEMENTS.map(a=>a.id)).size,14);
+ assert.equal(new Set(ACHIEVEMENTS.map(a=>a.title)).size,14);
  for(const a of ACHIEVEMENTS){assert.ok(a.target>0);assert.ok(a.coins>0);}
 });
 test('achievements claim once and title equipping requires ownership',()=>{

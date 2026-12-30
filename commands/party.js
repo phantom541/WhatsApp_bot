@@ -73,29 +73,32 @@ export default {
    if(!d)return reply('That creature could not be found in your collection.');
    return reply(dragonDetails(d,slot-1,prefix,args.includes('--moves')));
   }
-  const lead=activeDragon(p);
-  const rows=p.party.slice(0,6).map((id,i)=>{
-   const d=p.dragons.find(x=>x.id===id);
-   if(!d)return '╭─ POSITION '+String(i+1).padStart(2,'0')+' ───────────\n│ VACANT\n╰────────────────────────';
+  const lead=activeDragon(p),username=safe(p.whatsappName||p.username||sender.split('@')[0]);
+  const rows=[];
+  for(let i=0;i<6;i++){
+   const id=p.party[i];
+   const d=id?p.dragons.find(x=>x&&typeof x==='object'&&String(x.id)===String(id)):null;
+   if(!d){rows.push('*#'+(i+1)+'*\n🔰 *Name:* Vacant');continue;}
    const hp=Number(d.hp)||0,max=Math.max(1,Number(d.maxHp)||hp||1);
-   const category=isColossus(d)?'COLOSSUS':'DRAGON';
-   const active=lead?.id===d.id?'  ◀ FIELD LEAD':'';
-   return '╭─ '+category+'  /  '+String(i+1).padStart(2,'0')+' ─────────\n│ '+safe(d.species)+active+'\n│ LEVEL '+(Number(d.level)||1)+'  •  XP '+(Number(d.xp)||0).toLocaleString('en-US')+'\n│ HP '+hp.toLocaleString('en-US')+'/'+max.toLocaleString('en-US')+'\n│ '+hpBar(d)+'  '+hpState(d).toUpperCase()+'\n╰────────────────────────';
-  });
-  while(rows.length<6)rows.push('╭─ POSITION '+String(rows.length+1).padStart(2,'0')+' ───────────\n│ VACANT\n╰────────────────────────');
-  const count=p.party.filter(id=>p.dragons.some(d=>d.id===id)).length;
+   rows.push([
+    '*#'+(i+1)+'*',
+    '🔰 *Name:* '+safe(d.species)+(lead?.id===d.id?' ⭐':'')+(isColossus(d)?' 🌌':''),
+    '🏹 *Level:* '+(Number(d.level)||1),
+    '⚡ *XP:* '+(Number(d.xp)||0).toLocaleString('en-US'),
+    '🔋 *HP:* '+hp.toLocaleString('en-US')+' / '+max.toLocaleString('en-US'),
+    '♻️ *State:* '+hpState(d)
+   ].join('\n'));
+  }
+  const count=p.party.filter(id=>p.dragons.some(d=>d&&typeof d==='object'&&String(d.id)===String(id))).length;
   return reply([
-   '✧ ═══ ◈ 𝐑𝐈𝐃𝐄𝐑 𝐅𝐎𝐑𝐌𝐀𝐓𝐈𝐎𝐍 ◈ ═══ ✧',
-   'RIDER  /  '+safe(p.whatsappName||p.username||sender.split('@')[0]),
-   '🧬 ROSTER  /  '+count+' OF 6 LINKS ACTIVE',
-   '⚡ FIELD LEAD  /  '+(lead?safe(lead.species):'NONE AVAILABLE'),
-   '━━━━━━━━━━ ✦ ━━━━━━━━━━',
-   ...rows,
-   '🔮 𝐅𝐎𝐑𝐌𝐀𝐓𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-   'Inspect: '+prefix+'party <1-6>',
-   'Techniques: '+prefix+'party <1-6> --moves',
-   'Transfer to den: '+prefix+'transfer <party position> den',
-   '⌬ END OF FORMATION SIGNAL ⌬'
-  ].join('\n\n'));
+   '🎡 *DRAGON PARTY* 🎡',
+   '🏮 *Username:* '+username,
+   '🐉 *Roster:* '+count+' / 6'+(lead?'  •  ⭐ Lead: '+safe(lead.species):''),
+   '',
+   rows.join('\n'),
+   '',
+   '_Use '+prefix+'party <1-6> to inspect stats & moves_',
+   '_Techniques: '+prefix+'party <1-6> --moves_'
+  ].join('\n'));
  }
 };
