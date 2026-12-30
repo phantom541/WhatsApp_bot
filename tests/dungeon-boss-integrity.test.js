@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DUNGEONS} from '../lib/dungeons.js';
-import {BESTIARY,BOSS_MOVES,BOSS_PROFILES,BOSS_SPECIALS,dungeonEnemy} from '../lib/dungeon-combat.js';
+import {BESTIARY,BOSS_MOVES,BOSS_PROFILES,BOSS_SPECIALS,dungeonEnemy,dungeonCounterDamage} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 
 test('every dungeon gate has complete boss battle data',()=>{
@@ -39,6 +39,32 @@ test('every regular dungeon monster has five valid attacks',()=>{
    for(const [name,power,accuracy] of moves){
     assert.ok(name&&power>0&&accuracy>=1&&accuracy<=100,species+' invalid move '+name);
    }
+  }
+ }
+});
+
+
+test('dungeon counterattacks scale for dragons and Colossi without one-damage fallbacks',()=>{
+ for(const [key,profile] of Object.entries(BOSS_PROFILES)){
+  const enemy={...profile,level:100,dungeonKey:key};
+  const move=['Test Boss Technique',500,100];
+  const dragonDamage=dungeonCounterDamage(enemy,move,100,false,false);
+  const colossusDamage=dungeonCounterDamage(enemy,move,100,true,false);
+  const specialDamage=dungeonCounterDamage(enemy,move,100,true,true);
+  assert.ok(dragonDamage>1,key+' dragon counter must exceed one damage');
+  assert.ok(colossusDamage>1,key+' Colossus counter must exceed one damage');
+  assert.ok(specialDamage>=colossusDamage,key+' boss special must not be weaker than normal counter');
+ }
+});
+
+test('all dungeon floors generate finite enemies with positive combat stats',()=>{
+ for(const key of Object.keys(DUNGEONS)){
+  for(let floor=1;floor<=15;floor++){
+   const enemy=dungeonEnemy(key,floor);
+   for(const stat of ['hp','maxHp','attack','defense','speed']){
+    assert.ok(Number.isFinite(enemy[stat])&&enemy[stat]>0,key+' floor '+floor+' invalid '+stat);
+   }
+   assert.equal(enemy.boss,floor===15);
   }
  }
 });
