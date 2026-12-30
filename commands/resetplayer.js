@@ -40,7 +40,7 @@ export default {
    '♻️ *PLAYER RESET OPTIONS*\n'+
    prefix+'resetplayer NUMBER all\n'+
    prefix+'resetplayer NUMBER <section>\n'+
-   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, cooldowns, engagement, travel\n'+
+   'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, engagement, travel\n'+
    'Example: '+prefix+'resetplayer 267XXXXXXXX pouch\n'+
    'Owner or Creator only. WhatsApp identity and staff roles are preserved.'
   );
