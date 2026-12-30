@@ -1,5 +1,5 @@
 import {speciesLore} from '../lib/species-lore.js';
-import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,searchDragonCatalog} from '../lib/dragons.js';
+import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,ALPHA_DRAGON_CLASS,searchDragonCatalog} from '../lib/dragons.js';
 import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,50);
 export default {
