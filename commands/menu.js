@@ -33,6 +33,7 @@ export default {
         [c('bank'), 'View pouch and bank balances'],
         [c('deposit 100'), 'Deposit pouch Berries into bank'],
         [c('withdraw 100'), 'Withdraw bank Berries into pouch'],
+        [c('pay 500 @player'), 'Send pouch Berries to another rider'],
         [c('register'), 'Register as a rider']
       ]],
       ['🏰 *GUILDS & ALLIANCES*', [

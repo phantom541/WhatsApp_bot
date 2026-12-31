@@ -1,5 +1,5 @@
 const CATEGORIES={
- 'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
+ 'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
  'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
@@ -31,6 +31,7 @@ const META={
  tournament:{aliases:['tourney'],category:'Phantom Arcade',usage:'start | join | begin | status | cancel',cooldown:'None',description:'Short group bracket for 2 to 8 riders. Matches use PvP. The champion wins Berries.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
+ pay:{category:'Rider Legacy',usage:'<amount> @player | <amount> <number>',cooldown:'None',description:'Send Berries from your pouch to another registered rider. Tag them, reply to their message, or use their number.'},
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a 3x3 slot machine. Bet 100-20,000 Berries; cherry pays 1x, clover pays 3x and money pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven premium-priced pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
  shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms from 3,000,000 Berries. Bought charms apply automatically to party position 1 for +30%.'},

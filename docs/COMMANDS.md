@@ -15,6 +15,7 @@ Default prefix: `!` (fixed; no environment override).
 - `!menu` shows commands.
 - `!register` creates a profile with 100 starter coins.
 - `!profile` shows player progress.
+- `!pay <amount> @player` sends Berries from your pouch to another registered rider. Reply to their message with `!pay <amount>`, or use their number: `!pay <amount> <country-code+number>`. The amount must be a whole number from 1 to 1,000,000,000. Only pouch Berries are used; bank Berries are not touched. You cannot pay yourself, and the command fails if your pouch balance is too low.
 - `!rank` generates a visual rider rank card using COCO's 12-rank, 42-phase progression and current rider XP.
 - `!classes` lists all seven dragon classes.
 - `!classes strike` displays known species in a class.
