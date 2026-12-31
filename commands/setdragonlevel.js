@@ -6,7 +6,7 @@ export default {name:'setdragonlevel',description:'Creator change a dragon level
  const target=phoneDigits(args[0]),index=Number(args[1]),level=Number(args[2]);
  if(target.length<8||!Number.isInteger(index)||index<1||!Number.isInteger(level)||level<1||level>100)return reply('Usage: '+prefix+'setdragonlevel NUMBER 1 50');
  const result=await updateDatabase(db=>{
- if(roleOf(db,phone)!=='creator')return 'Creator access required.';
+ if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access required.';
  const found=targetPlayer(db,target);if(!found)return 'Player not found.';
  const d=found.player.dragons?.[index-1];if(!d)return 'Dragon not found.';
  const difference=level-(d.level||1);

@@ -1,7 +1,7 @@
 const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
  'guilds & alliances':['guild','guilds','territory'],
- 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','breed','hatch','sovereign','transfer','rest','heal','recruit','swap','prepare'],
+ 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
  'realms & travel':['regions','travel','explore'],
  'the six forbidden gates':['dungeons','dungeon'],
@@ -11,7 +11,7 @@ const CATEGORIES={
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
  'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval']
 };
-const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',guild:'gu',guilds:'gs',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',tournament:'tn',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',reputation:'rep',artifacts:'art',raid:'rd',bond:'bd',bondskills:'bsk',awaken:'awk',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
+import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 const META={
  guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info [number|name]|members [number|name]|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers and inspect guild assets, member count and full roster. Rankings show only the leader.'},
  guilds:{aliases:['gs','guilddirectory'],category:'Guilds & Alliances',usage:'',cooldown:'None',description:'List all guild names only. Use guild info <number|name> to inspect a guild.'},
@@ -54,7 +54,12 @@ const META={
  hatch:{aliases:['eggs','hx'],category:'Dragon Sanctuary',usage:'',cooldown:'None',description:'Hatch breeding eggs that are ready. Hatchlings join your party or den.'},
  explore:{aliases:['exploration','expedition','ex'],category:'Realms & Travel',usage:'[status]',cooldown:'2m for Players and Officers; Mods and above bypass',description:'Explore your current region for Berries, items and secrets. Secrets unlock at 25, 50, 75 and 100 progress and raise active dragon bond.'},
  territory:{aliases:['territories','war','tw'],category:'Guilds & Alliances',usage:'[info <region>|challenge <region>]',cooldown:'None',description:'Seasonal guild territory wars. Leaders spend guild treasury Berries to challenge a region; members earn war points from normal activity.'},
- sovereign:{aliases:['sovereigns','trial','trials','sov'],category:'Dragon Sanctuary',usage:'[<slot> <trial>]',cooldown:'None',description:'Endgame trials for awakened level 100 Soulbound dragons. Spend a raid material to win a Sovereign title and +10% ATK, DEF and SPD.'}
+ sovereign:{aliases:['sovereigns','trial','trials','sov'],category:'Dragon Sanctuary',usage:'[<slot> <trial>]',cooldown:'None',description:'Endgame trials for awakened level 100 Soulbound dragons. Spend a raid material to win a Sovereign title and +10% ATK, DEF and SPD.'},
+ soul:{aliases:['souls','fragments','fragment','so'],category:'Dragon Sanctuary',usage:'[bind <slot> <fragment>|evolve <slot>|info <slot>]',cooldown:'None',description:'Collect Soul Fragments from legendary battles and level-100 milestones. Bind them for hidden traits and abilities, awaken ancient species and unlock a secret evolution.'},
+ corruption:{aliases:['corrupt','corrupted','cor'],category:'Dragon Sanctuary',usage:'[purify|stabilize|embrace <slot>]',cooldown:'None',description:'Manage dragon corruption. Corrupted dragons gain a mutation, ability and changed battle behavior. Purify, stabilize or embrace the power.'},
+ fuse:{aliases:['fusion','fs'],category:'Dragon Sanctuary',usage:'[<slotA> <slotB>|recipes]',cooldown:'10m after fusion',description:'Fuse two compatible level 40+ party dragons with Trusted bond into a unique Mythic species. Costs Berries and a Fusion Core. Both parents are preserved.'},
+ personality:{aliases:['personalities','nature','natures','per'],category:'Dragon Sanctuary',usage:'[<slot>|help]',cooldown:'None',description:'View each dragon dynamic personality: Fierce, Loyal, Cunning, Guardian, Wild or Ancient. Each one changes gameplay.'},
+ nemesis:{aliases:['rival','nemeses','nm'],category:'Dragon Sanctuary',usage:'[hunt|dismiss]',cooldown:'5m after a hunt',description:'Track your Nemesis rival dragon. A wild dragon that defeats you grows stronger and remembers the battle. Hunt it for revenge, Berries and a Soul Fragment.'}
 };
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}
@@ -63,11 +68,12 @@ export default {name:'help',aliases:['h'],description:'Show help for a command o
  if(!query)return reply('📘 *COCO HELP*\nUse '+prefix+'h <command> for command details, or '+prefix+'h <menu category> for a menu section.\nExample: '+prefix+'h slot\n'+Object.keys(CATEGORIES).map(x=>'• '+x).join('\n'));
  const key=normalize(query),entry=[...commands.values()].find(c=>normalize(c.name)===key||(c.aliases||[]).some(a=>normalize(a)===key));
  if(entry){
-  const meta=META[entry.name]||{},aliases=meta.aliases||entry.aliases||[];
+  const meta=META[entry.name]||{};
+  const aliases=[...new Set([...(meta.aliases||[]),...(entry.aliases||[]),...(COMMAND_ALIASES[entry.name]||[]),...(SHORTCUTS[entry.name]?[SHORTCUTS[entry.name]]:[])])];
   const usage=meta.usage??(entry.name==='battlefight'?'<slot>':entry.name==='buy'?'<item> [quantity]':entry.name==='ban'?'<player> <reason> <duration>':'');
   const cooldown=meta.cooldown||'No fixed cooldown listed';
   const description=meta.description||entry.description||'No description available.';
-  return reply('🎐 *Command:* '+entry.name+'\n🎴 *Aliases:* '+(aliases.join(', ')||'None')+'\n🔗 *Category:* '+(meta.category||categoryFor(entry.name))+'\n⏰ *Cooldown:* '+cooldown+'\n🎗 *Usage:* '+prefix+entry.name+(usage?' '+usage:'')+'\n🧧 *Description:* '+description);
+  return reply('🎐 *Command:* '+entry.name+'\n🎴 *Aliases:* '+(aliases.join(', ')||'None')+'\n⌨️ *Shortcut:* '+(SHORTCUTS[entry.name]||'None')+'\n🔗 *Category:* '+(meta.category||categoryFor(entry.name))+'\n⏰ *Cooldown:* '+cooldown+'\n🎗 *Usage:* '+prefix+entry.name+(usage?' '+usage:'')+'\n🧧 *Description:* '+description);
  }
  const category=Object.keys(CATEGORIES).find(x=>normalize(x)===key||normalize(x).includes(key)||key.includes(normalize(x)));
  if(category){

@@ -6,7 +6,7 @@ import { grantSeaEye, formatEyeBoost } from '../lib/sea-eyes.js';
 
 export default {
   name: 'grant-eye',
-  description: 'Creator-only grant of a Sea Eye to a registered player',
+  description: 'Owner or Creator grant of a Sea Eye to a registered player',
   async execute({ phone, reply, args, prefix, message }) {
     const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
     const eyeId = String(rest[0] || '').toLowerCase();
@@ -14,7 +14,7 @@ export default {
       return reply('Usage: ' + prefix + 'grant-eye NUMBER blazz, tag a player, or reply to their message with '+prefix+'grant-eye blazz.\nEyes: blazz, sino, dezer, aeria, beru, vapir, zite');
     }
     const result = await updateDatabase(db => {
-      if (roleOf(db, phone) !== 'creator') return { error: '⛔ Only the Creator can grant a Sea Eye.' };
+      if (!['owner','creator'].includes(roleOf(db, phone))) return { error: '⛔ Only an Owner or the Creator can grant a Sea Eye.' };
       const found = targetPlayer(db, target);
       if (!found) return { error: 'Player not found. The target must be registered.' };
       const granted = grantSeaEye(found.player, eyeId);

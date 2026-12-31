@@ -108,23 +108,26 @@ import hatch from '../commands/hatch.js';
 import explore from '../commands/explore.js';
 import territory from '../commands/territory.js';
 import sovereign from '../commands/sovereign.js';
+import soul from '../commands/soul.js';
+import corruption from '../commands/corruption.js';
+import fuse from '../commands/fuse.js';
+import personality from '../commands/personality.js';
+import nemesis from '../commands/nemesis.js';
 import tch from '../commands/tch.js';
 import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
 import {expireBans} from '../lib/admin.js';
 import {promoteMoveLearn} from '../lib/moves.js';
 import {reportError} from '../lib/error-handler.js';
+import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 
-const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign];
-const SHORTCUTS={ restart:'re', announce:'an',
- group:'gp',join:'jn',leave:'lv',play:'ply',dl:'vd',guild:'gu',guilds:'gs',colossus:'co',pvp:'pv',tournament:'tn',species:'sp',types:'ty',leaderboard:'lb',rank:'rk',achievements:'ach',titles:'ttl',trivia:'tq',ping:'pi',bot:'bo',menu:'mn',register:'reg',profile:'p',starter:'ss',dragons:'dr',allcreatures:'ac',dragon:'pc',classes:'cl',dungeons:'dg',dungeon:'du',starthunt:'sth',starterdrgon:'std',hunt:'ht',battle:'bt',flee:'fl',rest:'rs',heal:'hl',catch:'ct',capture:'cap',battlefight:'bf',recruit:'rc',swap:'sw',bag:'bg',moves:'mv',teach:'te',replacemove:'rm',removeMove:'delm',remove:'rmv',mart:'m',shop:'sh',buy:'by',equipcharm:'ec',use:'us',prepare:'prep',regions:'rg',travel:'tv',evolve:'ev',party:'pt',den:'dn',transfer:'tr',gdn:'gdn',spawn:'sn',wild:'wl',daily:'dy',staff:'st',quests:'qs',claimquest:'cq',ban:'bn',cmdban:'cb',unban:'ub',botmode:'bm',groupmode:'gm',grant:'gr',staffperks:'sk',stafflog:'sg',grantitem:'gi',staffheal:'gh',resetplayer:'rp',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',eyes:'ey',grantEye:'ge',addmod:'am',addowner:'ao',help:'h',slot:'sl',bank:'ba',deposit:'dep',withdraw:'wd',creator:'cr',tch:'tc',evalCommand:'ee',evalgrant:'eg',evalrevoke:'er',reputation:'rep',artifacts:'art',raid:'rd',bond:'bd',awaken:'awk',breed:'br',hatch:'hx',explore:'ex',territory:'tw',sovereign:'sov'
-};
+const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign,soul,corruption,fuse,personality,nemesis];
 const COMMAND_COOLDOWNS={hunt:60_000,spawn:60_000,heal:160_000,rest:5*60_000,trivia:2*60_000,slot:10_000};
 const cooldownText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<60)return total+'s';const minutes=Math.floor(total/60),seconds=total%60;return minutes+'m'+(seconds?' '+seconds+'s':'');};
 const commands=new Map();
 for(const c of commandList){
  commands.set(c.name,c);
- for(const alias of c.aliases||[])commands.set(alias,c);
+ for(const alias of [...(c.aliases||[]),...(COMMAND_ALIASES[c.name]||[])])commands.set(alias,c);
  const shortcut=SHORTCUTS[c.name];
  if(shortcut&&!commands.has(shortcut))commands.set(shortcut,c);
 }
@@ -218,16 +221,18 @@ export async function handleMessage(sock,message){
    return resolved;
   });
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
-  if(jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
+  // Owners and the Creator have full privileges on every command: no starter lock, pause lock, group lock or cooldown.
+  const ownerPrivileges=role==='owner'||role==='creator';
+  if(!ownerPrivileges&&jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
   const rescue=['botmode','groupmode','staff','ban','cmdban','unban','staffperks','stafflog','group','join','leave','addmod','addowner','creator','restart'];
-  if(db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
+  if(!ownerPrivileges&&db.botSettings?.enabled===false&&!rescue.includes(name?.toLowerCase()))return reply('🔌 COCO game commands are paused by staff.');
   const staffSpawnBypass=command?.name==='spawn'&&roleRank(role)>=1;
-  if(!staffSpawnBypass&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
+  if(!ownerPrivileges&&!staffSpawnBypass&&(['hunt','spawn','battle'].includes(name?.toLowerCase())||command?.requiresStarter)){
    if(!await requireStarter(sender,reply,config.prefix))return;
   }
   if(!command)return reply('That feature is not available yet.');
-  const commandName=command.name,cooldownMs=COMMAND_COOLDOWNS[commandName]||0,bypassCooldown=roleRank(role)>=1;
+  const commandName=command.name,cooldownMs=COMMAND_COOLDOWNS[commandName]||0,bypassCooldown=ownerPrivileges||roleRank(role)>=1;
   if(cooldownMs&&!bypassCooldown){
    const until=Number(db.players?.[sender]?.cooldowns?.[commandName])||0,remaining=until-Date.now();
    if(remaining>0)return reply('⏳ *'+commandName+'* is on cooldown. Try again in '+cooldownText(remaining)+'.');

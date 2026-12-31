@@ -6,7 +6,7 @@ export default {name:'setcoins',description:'Creator set a rider Berries balance
  const resolved=targetFromMessage(message,args),target=resolved.target,value=Number(resolved.fromContext?resolved.args[0]:resolved.args[1]);
  if(!target||!Number.isSafeInteger(value)||value<0||value>100000000)return reply('Usage: '+prefix+'setcoins NUMBER 100000 or reply/tag with '+prefix+'setcoins 100000');
  const r=await updateDatabase(db=>{
- if(roleOf(db,phone)!=='creator')return 'Creator only.';
+ if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator only.';
  const found=targetPlayer(db,target);if(!found)return 'Player not found.';
  found.player.coins=value;logStaff(db,phone,'setcoins',target);return '🪙 Berries balance set to '+value+'.';
  });return reply(r);

@@ -13,9 +13,9 @@ const amount=(value,max)=>{const n=Number(value);return Number.isSafeInteger(n)&
 export default {
  name:'creator',
  aliases:['console'],
- description:'Creator-only player asset administration console',
+ description:'Owner and Creator player asset administration console',
  async execute({phone,reply,args,prefix,message}){
-  if(roleOf(await readDatabase(),phone)!=='creator')return reply('⛔ Creator access only.');
+  if(!['owner','creator'].includes(roleOf(await readDatabase(),phone)))return reply('⛔ Owner or Creator access only.');
   const action=(args[0]||'help').toLowerCase();
   if(action==='help')return reply(
    '🛠️ *COCO CREATOR CONSOLE*\n'+
@@ -45,7 +45,7 @@ export default {
    );
   }
   const result=await updateDatabase(db=>{
-   if(roleOf(db,phone)!=='creator')return 'Creator access only.';
+   if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access only.';
    const found=targetPlayer(db,target);if(!found)return 'Player not found.';
    const p=found.player;
    if(action==='gold'||action==='bank'||action==='xp'){

@@ -158,6 +158,12 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
    r.bond?'💞 Bond: +'+r.bond.gain+' with '+ownName+' → '+r.bond.value+'/100 ('+r.bond.to+')'+(r.bond.tierUp?' • New bond tier!':''):'',
    r.reputation?.length?'🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'',
    r.bondSkill?'✦ Bond Skill: '+clean(r.bondSkill):'',
+   r.soulDrop?'🌟 Soul Fragment: '+r.soulDrop.icon+' '+clean(r.soulDrop.name)+' ×'+r.soulDrop.count+(r.soulDrop.unlockedSecret?'  •  🔓 Secret evolution unlocked!':''):'',
+   r.nemesisOutcome?r.nemesisOutcome.line:'',
+   r.nemesisAppeared?'💢 '+clean(r.nemesisAppeared.nemesis.species)+' survived and became your Nemesis!':'',
+   r.corruption?'🟣 Corruption: '+r.corruption.value+'/100'+(r.corruption.corrupted?' — CORRUPTED':'')+(r.corruption.mutation?' ('+r.corruption.mutation.icon+' '+r.corruption.mutation.name+')':''):'',
+   r.fusionCore?'🧪 Found: '+r.fusionCore.name+' ×1':'',
+   r.voidCrystal?'🧪 Found: '+r.voidCrystal.name+' ×1':'',
    ...guildEventLines(r.guildEvent),
    '',
    '🎯 Capture it: '+prefix+'capture masternet'

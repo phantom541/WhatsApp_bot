@@ -17,7 +17,7 @@ export default {
  async execute({phone,reply,args,prefix,message}){
   const result=await updateDatabase(db=>{
    staffState(db);
-   if(roleOf(db,phone)!=='creator')return {error:'Only the creator can issue an unrestricted command ban.'};
+   if(!['owner','creator'].includes(roleOf(db,phone)))return {error:'Only an Owner or the Creator can issue an unrestricted command ban.'};
    const parts=args.filter(x=>x!=='|');
    let found=null;
    if(parts.length&&(/^(?:\+?\d{8,15})$/.test(parts[0])||Object.values(db.players||{}).some(p=>p.playerId?.toLowerCase()===parts[0].toLowerCase()))){

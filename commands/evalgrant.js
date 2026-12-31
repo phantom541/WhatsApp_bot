@@ -37,11 +37,11 @@ export default {
  description:'Creator-only grant of eval access to a player',
  async execute({phone,reply,args,message,prefix}){
   const initialDb=await readDatabase();
-  if(phoneDigits(phone)!==CREATOR_NUMBER&&roleOf(initialDb,phone)!=='creator')return reply('⛔ Only the Creator can grant eval access.');
+  if(phoneDigits(phone)!==CREATOR_NUMBER&&!['owner','creator'].includes(roleOf(initialDb,phone)))return reply('⛔ Only an Owner or the Creator can grant eval access.');
   const target=targetNumber(args,message);
   if(target.length<8||target.length>15)return reply('Reply directly to the player or mention them. Usage: '+prefix+'evalgrant @player\nIf WhatsApp sends a hidden LID instead of a phone JID, use the player phone number with country code.');
   const result=await updateDatabase(db=>{
-   if(phoneDigits(phone)!==CREATOR_NUMBER&&roleOf(db,phone)!=='creator')return 'Creator access only.';
+   if(phoneDigits(phone)!==CREATOR_NUMBER&&!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access only.';
    db.evalAllowed||=[];
    if(db.evalAllowed.includes(target))return 'That player already has eval access.';
    if(roleOf(db,target)==='creator')return 'Creator already has permanent eval access.';

@@ -8,10 +8,10 @@ const redact = value => String(value ?? '')
   .replace(/\b[^\s@]+@(?:s\.whatsapp\.net|lid|g\.us)\b/gi, '[redacted]');
 export default {
   name: 'stafflog',
-  description: 'Officer and Creator privacy-safe audit history',
+  description: 'Owner, Officer and Creator privacy-safe audit history',
   async execute({ phone, reply }) {
     const db = await readDatabase();
-    if (!['creator','officer'].includes(roleOf(db, phone))) return reply('⛔ Officer or Creator access required.');
+    if (!['creator','owner','officer'].includes(roleOf(db, phone))) return reply('⛔ Officer, Owner or Creator access required.');
     const rows = (db.auditLog || []).slice(-15).reverse();
     const lines = rows.map(entry => {
       const time = Number.isNaN(Date.parse(entry.when)) ? 'Unknown time' : new Date(entry.when).toISOString().slice(0, 16);
