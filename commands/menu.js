@@ -98,7 +98,9 @@ export default {
         [c('achievements'), 'Milestones and rewards'],
         [c('titles'), 'Unlockable titles'],
         [c('leaderboard'), 'Top riders'],
-        [c('rank'), 'View your rider rank card']
+        [c('rank'), 'View your rider rank card'],
+        [c('reputation'), 'View Hunter, Protector and Rider reputation'],
+        [c('artifacts'), 'View and equip ancient artifacts']
       ]],
       ['🛒 *TRADER’S OUTPOST*', [
         [c('mart'), 'Supplies and evolution stones'],

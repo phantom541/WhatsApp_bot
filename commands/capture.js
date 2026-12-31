@@ -5,6 +5,7 @@ import {CAPTURE_TOOLS,captureChance} from '../lib/capture.js';
 import {inventoryCount,consumeItem} from '../lib/items.js';
 import {normalizeDragonName} from '../lib/dragons.js';
 import {recordQuest} from '../lib/quests.js';
+import {recordReputation} from '../lib/reputation.js';
 import {randomInt} from 'node:crypto';
 export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,description:'Use a Mart capture supply to catch a defeated wild dragon',async execute({sender,reply,args,prefix}){
  const normalized=args.map(x=>String(x).toLowerCase().replace(/[-_ ]/g,'')),toolIndex=normalized.findIndex(x=>CAPTURE_TOOLS[x]),tool=toolIndex>=0?normalized[toolIndex]:'';
@@ -18,7 +19,7 @@ export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,de
   e.captureTool=tool;const chance=captureChance(e);
   if(randomInt(100)>=chance){p.pendingCapture=null;return {failed:true,chance,species:e.species};}
   const d=createCapturedDragon(e);if(!d)return {error:'Could not create the captured dragon.'};
-  const location=addDragon(p,d);p.pendingCapture=null;p.wildCatches=(Number(p.wildCatches)||0)+1;recordQuest(p,'catch');return {caught:true,species:d.species,location,chance};
+  const location=addDragon(p,d);p.pendingCapture=null;p.wildCatches=(Number(p.wildCatches)||0)+1;recordQuest(p,'catch');recordReputation(p,'capture');return {caught:true,species:d.species,location,chance};
  });
  if(r.error)return reply(r.error);
  if(r.failed)return reply('🪤 *CAPTURE FAILED*\n'+r.species+' escaped your capture attempt. ('+r.chance+'% chance)\nNext time, try a stronger Mart supply.');
