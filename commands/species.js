@@ -21,6 +21,9 @@ export default {
   }else if(['colossal','archive'].includes(first)){
    entries=COLOSSAL_ARCHIVE_SPECIES;heading='Colossal Archive';
    page=Number(args[1]||1);
+  }else if(['mythical','mythic'].includes(first)){
+   entries=ALL_DRAGON_SPECIES.filter(d=>d.mythical&&!d.evolutionStage);heading='Mythical Dragons';
+   page=Number(args[1]||1);
   }else if(['common','uncommon','rare','epic','legendary'].includes(first)){
    entries=ALL_DRAGON_SPECIES.filter(d=>d.rarity.toLowerCase()===first);heading=first+' Dragons';
    page=Number(args[1]||1);

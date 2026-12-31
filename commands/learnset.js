@@ -71,7 +71,7 @@ function listSpecies(page){
 }
 function typesList(){
  const lines=Object.entries(TYPE_MOVE_LISTS).map(([cls,list])=>'*'+cls.toUpperCase()+'*: '+list.map(typeInfo).join(', '));
- return ['🎨 *40 DRAGON MOVE TYPES*','Every dragon also gets Normal moves shared by all dragons.','Each dragon uses ONE elemental type from its class list.','',...lines,'','Status moves have 0 power and 0 accuracy. Attack moves deal damage.'].join('\n');
+ return ['🎨 *'+ELEMENT_TYPES.length+' DRAGON MOVE TYPES*','Every dragon also gets Normal moves shared by all dragons.','Each dragon uses ONE elemental type from its class list.','',...lines,'','Status moves have 0 power and 0 accuracy. Attack moves deal damage.'].join('\n');
 }
 
 export default {

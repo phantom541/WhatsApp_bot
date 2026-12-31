@@ -1,5 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {ensureMoves,promoteMoveLearn,describeMove} from '../lib/moves.js';
+import {mythicalTypeConflict} from '../lib/mythicals.js';
 import {card} from '../lib/theme.js';
 
 export default {
@@ -27,6 +28,7 @@ export default {
    ensureMoves(dragon);
    const slot=dragon.moves.findIndex(m=>String(m.name).toLowerCase()===requested.toLowerCase());
    if(slot<0)return {error:'That move is not equipped. Choose one of: '+dragon.moves.map(m=>m.name).join(', ')};
+   if(mythicalTypeConflict(dragon,pending.move,slot))return {error:'Mythical dragons cannot equip two moves of the same type. Choose a different move to replace.'};
    const old=dragon.moves[slot];
    if(dragon.moves.length!==4)return {error:'Move loadout is invalid. Your dragon must have exactly four equipped moves.'};
    dragon.lostMoves||=[];

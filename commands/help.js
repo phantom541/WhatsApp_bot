@@ -1,7 +1,7 @@
 export const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
- 'dragon sanctuary':['dragons','dragon','species','allcreatures','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
+ 'dragon sanctuary':['dragons','dragon','species','allcreatures','mythicals','mythicalinfo','mythicalmoves','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
  'realms & travel':['regions','travel','explore'],
  'the six forbidden gates':['dungeons','dungeon'],
@@ -9,7 +9,7 @@ export const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank','reputation','artifacts'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval'],
+ 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','spawnmythical','gmythical','evalgrant','evalrevoke','eval'],
  'group & moderation':['open','close','lock','unlock','kick','add','promote','demote','mute','unmute','antilink','antispam','warn','warnings','delete','tagall','hidetag','setname','setdesc','setpp','link','revoke','welcome','goodbye','setwelcome','groupinfo','admins','members','owner','truth','dare','ship']
 };
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
