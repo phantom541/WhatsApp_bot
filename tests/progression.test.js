@@ -7,16 +7,20 @@ function dragon(level=9,xp=109){
  return {id:'d1',species:'Deadly Nadder',dragonClass:'Sharp',level,xp,hp:50,maxHp:50,attack:100,defense:5,speed:5,moves:[]};
 }
 
-test('hunt victory uses shared progression and unlocks milestone moves',()=>{
+test('hunt victory uses shared progression and unlocks moves at random learn levels',()=>{
  const d=dragon(),p={dragons:[d],coins:0,xp:0,riderLevel:1,riderPhase:1,riderXp:0};
  const result=resolveBattle(p,{level:5,hp:1,attack:1});
  assert.equal(result.victory,true);
  assert.equal(d.level,10);
  assert.equal(result.levels.includes(10),true);
  assert.equal(d.maxHp>50,true);
- assert.ok(d.pendingMoveLearn||d.pendingMoveQueue?.length);
  assert.equal(p.riderXp>0||p.riderLevel>1,true);
  assert.equal(p.xp,result.xp);
+ // Moves now unlock at the species random learn levels, so gain enough XP
+ // to pass at least one of them and check the pending lesson exists.
+ awardXp(d,500000);
+ assert.equal(d.level,100);
+ assert.ok(d.pendingMoveLearn||d.pendingMoveQueue?.length);
 });
 
 test('shared progression caps dragon level at 100 and clears overflow XP',()=>{

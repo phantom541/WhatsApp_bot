@@ -10,6 +10,7 @@ import { mkdir, rename } from 'node:fs/promises';
 import { config } from './config.js';
 import { extractMessageText, handleMessage } from './handlers/commands.js';
 import { updateDatabase } from './lib/database.js';
+import { handleGroupParticipants } from './lib/group-moderation.js';
 import { expireWorld } from './lib/world-events.js';
 import { reportError, isRecoverableSocketError } from './lib/error-handler.js';
 
@@ -126,6 +127,10 @@ async function start() {
     };
   }
   sock.ev.on('creds.update', saveCreds);
+  sock.ev.on('group-participants.update', event => {
+    if (closed || currentSocket !== sock) return;
+    handleGroupParticipants(sock, event).catch(error => reportError(error, { scope: 'group', operation: 'participants' }));
+  });
 
   let pairingRequested = false;
   let closed = false;

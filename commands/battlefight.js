@@ -47,6 +47,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   const defenderFainted=r.finished||r.needsSwap||Number(r.defenderHp)<=0;
   if(defenderFainted)lines.push(faintText(r.defenderDragon||'Dragon'),hpText(playerTag(defenderJid),r.defenderDragon||'Dragon',0,r.defenderMaxHp||0));
   else lines.push(hpText(playerTag(defenderJid),r.defenderDragon||'Dragon',r.defenderHp,r.defenderMaxHp||r.defenderHp));
+  if(r.statusEffect)lines.push('✨ '+clean(r.statusEffect));
   let text=lines.join('\n');
   if(r.finished){
    await send(text,[sender,r.winner||defenderJid]);
@@ -126,6 +127,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
  const playerBlock=()=>{
   const lines=[emote,attackText(pTag,ownName,r.move,enemyLabel),r.miss?missText(pTag,ownName):damageText(pTag,ownName,Number(r.damage)||0,enemyLabel)];
   const reaction=reactionText({missed:r.miss,damage:r.damage,targetMaxHp:Number(r.enemyMaxHp)||0,effectiveness:r.effectiveness});if(reaction)lines.push(reaction);
+  if(r.statusEffect)lines.push('✨ '+clean(r.statusEffect));
   if(r.won||Number(r.enemyHp)<=0)lines.push(faintText(enemyName),hpText('',enemySpecies,0,Number(r.enemyMaxHp)||0));
   else lines.push(hpText('',enemySpecies,r.enemyHp,Number(r.enemyMaxHp)||Number(r.enemyHp)||0));
   return lines.filter(Boolean).join('\n');
