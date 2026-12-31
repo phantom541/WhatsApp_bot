@@ -166,8 +166,8 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
    r.voidCrystal?'🧪 Found: '+r.voidCrystal.name+' ×1':'',
    ...guildEventLines(r.guildEvent),
    '',
-   '🎯 Capture it: '+prefix+'capture masternet'
-  ],'_Use a capture item to recruit this dragon._'));
+   '🎯 Catch it: '+prefix+'capture masternet  •  🕊️ Let it go: '+prefix+'capture release'
+  ],'_Catch it with a capture item, or let it go with '+prefix+'capture release._'));
  }
  if(r.lost||r.enemy?.lost){
   await send(text);

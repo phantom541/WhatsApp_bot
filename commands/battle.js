@@ -23,7 +23,9 @@ export default {
   ]));
   const action=(args[0]||'').toLowerCase();
   if(action==='capture'){
-   if((args[1]||'').toLowerCase()!=='use'||!args[2])return reply('🪤 *CAPTURE COMMAND*\nUse: '+prefix+'battle capture use <item name>\nExample: '+prefix+'battle capture use masternet');
+   const sub=(args[1]||'').toLowerCase();
+   if(['release','free','letgo','skip'].includes(sub))return capture.execute({sender,reply,args:[sub],prefix});
+   if(sub!=='use'||!args[2])return reply('🪤 *CAPTURE COMMAND*\nCatch: '+prefix+'battle capture use <item name>\nExample: '+prefix+'battle capture use masternet\nRelease: '+prefix+'battle capture release');
    return capture.execute({sender,reply,args:[args.slice(2).join(' ')],prefix});
   }
   if(action==='switch'||action==='swap'||action==='swi'){

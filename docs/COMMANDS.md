@@ -43,6 +43,7 @@ Combat, capture, item use, PvP, and economy are implemented in code; balance and
 - `!swap 2` switches to party slot two, ending the turn.
 - `!flee` forfeits without XP.
 - `!recruit party` or `!recruit den` collects a defeated wild dragon.
+- After you defeat a wild dragon, use `!capture <item name>` to catch it. If you do not want to catch it, use `!capture release` (also `!capture free`, `!capture skip`, or `!battle capture release`). This lets the dragon go and clears the wait. Starting a new `!hunt` also releases an ignored dragon.
 - `!bag` shows inventory; 
 - `!moves 1` shows the first dragon's moves and available replacements.
 - `!teach 1-4` teaches the waiting move by replacing that slot. `!teach` can also accept the exact old move name. `!remove --Dragon Breath` forgets the named equipped move. The choice expires after 60 seconds.
