@@ -135,6 +135,13 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - **Slot Tournament:** In a WhatsApp group, `!slottourney start <100-5000>` opens a lobby for 5 minutes. Riders join with `!slottourney join`. The host or staff runs `!slottourney begin`. Each rider with enough Berries pays the entry and gets 5 scored spins. The highest total wins the entry pot. Up to 6 riders. `!slottourney status` and `!slottourney cancel` also work. Aliases: `slottournament`, `spinwar`. Shortcut: `stn`.
 - **Arcade Leaderboard:** `!arcadelb` shows the top 10 riders ranked by total mini-game wins, then by total Berries won from mini-games. It also shows win counts for each game. Each mini-game saves your win count per game in your player profile. Aliases: `arcadeleaderboard`, `arcadeboard`. Shortcut: `alb`.
 
+## Media commands
+
+- **Sticker:** reply to an image with `!sticker` (or send an image with the caption `!sticker`). COCO downloads the image and sends back a square 512x512 WebP sticker. Max image size: 16 MB. Aliases: `stick`, `makesticker`. Shortcut: `stk`. Cooldown: 10 seconds.
+- **Download video:** `!dl <link>` checks the link, downloads the video and sends it to the chat. Works with TikTok, Instagram, YouTube, X and Facebook links. If the file is too large for 720p, COCO retries at 360p. Max size: 64 MB; larger videos get an error message. Aliases: `video`, `download`. Shortcut: `vd`. Cooldown: 30 seconds.
+- **Play music:** `!play <song name>` searches YouTube for the best match, downloads the audio and sends it as an mp3 with the title and thumbnail. Links also work. Max size: 16 MB. Aliases: `song`, `music`. Shortcut: `ply`. Cooldown: 30 seconds.
+- All three use commands have a cooldown for Players and Officers. Mods and above bypass it. A failed download sends an error message. They need `yt-dlp` and `ffmpeg` on the bot host.
+
 ## Dragon Sovereigns (continued)
 
 - **Dragon Sovereigns:** `!sovereign` lists five trials: Trial of Ash (`ashen`, 1 Volcanic Ore), Trial of Tides (`tidal`, 1 Ocean Heart), Trial of Storms (`storm`, 1 Sky Shard), Trial of Shadows (`shadow`, 1 Fury Crystal) and Trial of the World (`world`, 1 Ancient Scale). `!sovereign <slot> <trial>` needs an awakened level 100 dragon with Soulbound bond. The trial is a solo battle of up to 12 rounds. On victory the material is consumed, the dragon gains a Sovereign title and +10% attack, defense and speed, and the rider gets 5,000 Berries, 500 Rider XP, Hunter +5, Rider +5 and +60 Guild XP. On defeat the material is lost and the dragon drops to 1 HP.
