@@ -110,6 +110,13 @@ export default {
         [c('pvp'), 'Player versus player (reply with '+c('pvp challenge')+')'],
         [c('tournament'), 'Group bracket event with a Berry prize'],
         [c('slot'), 'Virtual Berries slot machine'],
+        [c('egghunt'), 'Hide three eggs and dig for rewards'],
+        [c('guessdragon'), 'Guess a dragon from three clues'],
+        [c('dice 500'), 'Open a dice duel, then another rider runs dice accept'],
+        [c('memory'), 'Flip cards and match three dragon pairs'],
+        [c('nest 1'), 'Open one lucky nest each day'],
+        [c('race'), 'Group speed quiz with Berry prizes'],
+        [c('slottourney start 500'), 'Group slot tournament for the entry pot'],
         [c('play'), 'Download a song by name or link'],
         [c('dl'), 'Download a video from a link']
       ]],

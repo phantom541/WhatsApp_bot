@@ -1,6 +1,6 @@
 import {randomInt} from 'node:crypto';
 import {updateDatabase} from '../lib/database.js';
-const QUESTIONS=[
+export const QUESTIONS=[
  {q:'Which class is known for speed and accuracy?',options:['Strike','Boulder','Tidal'],answer:1},
  {q:'Which class specializes in aquatic defense?',options:['Sharp','Mystery','Tidal'],answer:3},
  {q:'What is the maximum number of dragons in your party?',options:['6','8','12'],answer:1},
