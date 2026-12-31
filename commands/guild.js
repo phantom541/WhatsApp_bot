@@ -2,13 +2,14 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {riderScore} from '../lib/rider-progression.js';
 import {phoneDigits} from '../lib/identity.js';
+import {ensureGuild,guildProgressLines,guildLevel,donateToGuild,fundGuildProject,GUILD_PROJECT_COST,GUILD_MAX_LEVEL,GUILD_WEEKLY_MISSION_REWARD} from '../lib/guild-progression.js';
 
 const INVITE_LIFETIME=24*60*60*1000;
 const clean=(value,max=36)=>String(value||'').replace(/[\r\n*_~`]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 const display=player=>clean(player?.whatsappName||player?.username||'Rider')||'Rider';
 const points=player=>Math.max(0,Number(riderScore(player))||0);
-function ensure(db){db.guilds||={};db.guildInvites||={};}
-function findGuild(db,id){return Object.values(db.guilds||{}).find(g=>g.id===id)||null;}
+function ensure(db){db.guilds||={};db.guildInvites||={};for(const guild of Object.values(db.guilds))ensureGuild(guild);}
+function findGuild(db,id){const g=Object.values(db.guilds||{}).find(g=>g.id===id);return g?ensureGuild(g):null;}
 function memberGuild(db,sender){return findGuild(db,db.players?.[sender]?.guildId);}
 function role(guild,sender){return sender===guild.leader?'leader':guild.officers?.includes(sender)?'officer':guild.members?.includes(sender)?'member':null;}
 function roster(db,guild){return (guild.members||[]).map(id=>({id,player:db.players?.[id]||{},role:role(guild,id)}));}
@@ -21,6 +22,7 @@ export function guildRows(db){
  return Object.values(db.guilds).map(g=>({guild:g,count:(g.members||[]).length,score:(g.members||[]).reduce((n,id)=>n+points(db.players?.[id]||{}),0)})).sort((a,b)=>b.score-a.score||b.count-a.count||a.guild.name.localeCompare(b.guild.name));
 }
 export function guildCard(db,guild){
+ ensureGuild(guild);
  const rank={leader:0,officer:1,member:2};
  const members=roster(db,guild).sort((a,b)=>(rank[a.role]??9)-(rank[b.role]??9)||display(a.player).localeCompare(display(b.player)));
  const total=members.reduce((sum,m)=>sum+points(m.player),0);
@@ -37,6 +39,7 @@ export function guildCard(db,guild){
   '💰 Assets: '+guildAssets(db,guild).toLocaleString('en-US')+' Berries',
   '🐉 Guild dragons: '+dragonCount.toLocaleString('en-US'),
   '💠 Combined rider score: '+total.toLocaleString('en-US'),
+  ...guildProgressLines(guild),
   '',
   '*Guild members*',
   ...rosterLines,
@@ -48,7 +51,8 @@ export function formatGuildList(db,rows,prefix='!'){
  const body=rows.length?rows.map((r,i)=>{
   const medal=['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕';
   const leader=display(db.players?.[r.guild.leader]);
-  return medal+' *'+r.guild.name+'*\n👑 Leader: '+leader+'\n👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';
+  const level=guildLevel(r.guild.xp||0);
+  return medal+' *'+r.guild.name+'*\n👑 Leader: '+leader+'\n🏅 Level '+level+'  •  👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';
  }).join('\n\n'):'No guilds have been founded yet.';
  return '✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐂𝐎𝐃𝐄𝐗 ◈ ═══ ✧\n\n'+body+'\n\n⌬ '+prefix+'guild info <number|name>';
 }
@@ -74,6 +78,9 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '• '+prefix+'guild demote <number>  · Demote an officer',
   '• '+prefix+'guild kick <number>  · Remove a member',
   '• '+prefix+'guild leader <number>  · Transfer leadership',
+  '• '+prefix+'guild donate <amount>  · Move Berries into the guild treasury',
+  '• '+prefix+'guild upgrade  · Leader spends '+GUILD_PROJECT_COST+' treasury Berries for +100 Guild XP',
+  '• '+prefix+'guild mission  · View the weekly guild mission',
   '• '+prefix+'guild leave  · Leave your guild',
   '• '+prefix+'guild disband  · Disband your guild',
   '',
@@ -81,7 +88,11 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '• One guild per rider',
   '• Unlimited guild members',
   '• Invites expire after 24 hours',
-  '• Guild creation is free'
+  '• Guild creation is free',
+  '• Guild XP grows from members\' wild wins, captures, dungeon floors, bosses, PvP, raids and tournaments',
+  '• Guild levels unlock perks such as +3% Berries from wild and PvP wins per level above 1',
+  '• Each week the guild gets one shared mission. Completing it adds '+GUILD_WEEKLY_MISSION_REWARD+' Berries to the treasury',
+  '• Max guild level: '+GUILD_MAX_LEVEL
  ].join('\n'));
  if(action==='create'){
   const name=clean(tail.join(' '));
@@ -90,7 +101,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    ensure(db);const p=db.players?.[sender];if(!p)return {error:'Register as a rider first.'};
    if(memberGuild(db,sender))return {error:'You already belong to a guild. Leave it before creating another.'};
    if(Object.values(db.guilds).some(g=>g.name.toLowerCase()===name.toLowerCase()))return {error:'That guild name is already taken.'};
-   const id=randomUUID(),guild={id,name,leader:sender,officers:[],members:[sender],createdAt:Date.now()};
+   const id=randomUUID(),guild={id,name,leader:sender,officers:[],members:[sender],createdAt:Date.now(),xp:0,treasury:0,level:1};
    db.guilds[id]=guild;p.guildId=id;return {guild};
   });
   return reply(result.error||'✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐅𝐎𝐔𝐍𝐃𝐄𝐃 ◈ ═══ ✧\n\n🏰 *'+result.guild.name+'*\n👑 Founder  /  '+display((await readDatabase()).players?.[sender])+'\n👥 Member capacity  /  Unlimited\n\n📨 Create an invite: '+prefix+'guild invite\n⌬ Manage your guild: '+prefix+'guild help');
@@ -177,6 +188,20 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    guild.officers=guild.officers.filter(id=>id!==target);return {message:'⬇️ '+display(db.players?.[target])+' is now a regular member.'};
   });
   return reply(result.error||result.message);
+ }
+ if(action==='donate'){
+  const result=await updateDatabase(db=>{ensure(db);return donateToGuild(db,sender,args[1]);});
+  return reply(result.error||'🏦 You donated '+result.donated.toLocaleString('en-US')+' Berries to *'+result.guildName+'*.\n💰 Guild treasury: '+result.treasury.toLocaleString('en-US')+' Berries\n👛 Your pouch: '+result.pouch.toLocaleString('en-US')+' Berries');
+ }
+ if(action==='upgrade'||action==='project'){
+  const result=await updateDatabase(db=>{ensure(db);return fundGuildProject(db,sender);});
+  if(result.error)return reply(result.error);
+  return reply('🏗️ *GUILD PROJECT COMPLETE*\n\n🏰 '+result.guildName+' gained +'+result.xpGain+' Guild XP.\n🏅 Guild level: '+result.fromLevel+' → '+result.level+(result.leveledUp?'  •  New level!':'')+'\n🏦 Treasury: '+result.treasury.toLocaleString('en-US')+' Berries');
+ }
+ if(action==='mission'||action==='missions'){
+  const db=await readDatabase(),guild=memberGuild(db,sender);
+  if(!guild)return reply('You are not in a guild. Use '+prefix+'guilds to browse guilds.');
+  return reply(['🎯 *GUILD MISSION*','','🏰 '+guild.name,...guildProgressLines(guild)].join('\n'));
  }
  return reply('Unknown guild action. Use '+prefix+'guild help.');
 }};

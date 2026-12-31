@@ -1,8 +1,8 @@
 const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
  'guilds & alliances':['guild','guilds'],
- 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','transfer','rest','heal','recruit','swap','prepare'],
- 'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus'],
+ 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','transfer','rest','heal','recruit','swap','prepare'],
+ 'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
  'realms & travel':['regions','travel'],
  'the six forbidden gates':['dungeons','dungeon'],
  'phantom arcade':['trivia','pvp','tournament','tch','slot','play','dl'],
@@ -11,7 +11,7 @@ const CATEGORIES={
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
  'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval']
 };
-const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',guild:'gu',guilds:'gs',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',tournament:'tn',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',reputation:'rep',artifacts:'art',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
+const SHORTCUTS={profile:'p',party:'pt',den:'dn',mart:'m',guild:'gu',guilds:'gs',battle:'bt',battlefight:'bf',dragon:'pc',dragons:'dr',allcreatures:'ac',register:'reg',rank:'rk',leaderboard:'lb',help:'h',menu:'mn',bank:'ba',deposit:'dep',withdraw:'wd',heal:'hl',rest:'rs',hunt:'ht',spawn:'sn',catch:'ct',capture:'cap',flee:'fl',swap:'sw',moves:'mv',bag:'bg',buy:'by',use:'us',shop:'sh',species:'sp',types:'ty',classes:'cl',evolve:'ev',transfer:'tr',colossus:'co',pvp:'pv',tournament:'tn',trivia:'tq',slot:'sl',daily:'dy',quests:'qs',claimquest:'cq',achievements:'ach',titles:'ttl',eyes:'ey',staff:'st',grant:'gr',ban:'bn',unban:'ub',addmod:'am',addowner:'ao',stafflog:'sg',staffperks:'sk',botmode:'bm',group:'gp',join:'jn',leave:'lv',creator:'cr',eval:'ee',evalgrant:'eg',evalrevoke:'er',ping:'pi',bot:'bo',prepare:'prep',regions:'rg',travel:'tv',dungeons:'dg',dungeon:'du',starter:'ss',starthunt:'sth',starterdrgon:'std',recruit:'rc',party:'pt',den:'dn',grantitem:'gi',staffheal:'gh',resetcooldown:'rr',reputation:'rep',artifacts:'art',raid:'rd',bond:'bd',bondskills:'bsk',awaken:'awk',setcoins:'sc',staffdragon:'sd',inspectrider:'ir',forgedragon:'fd',setdragonlevel:'dl',grantEye:'ge',tch:'tc',mart:'m',profile:'p'};
 const META={
  guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info [number|name]|members [number|name]|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers and inspect guild assets, member count and full roster. Rankings show only the leader.'},
  guilds:{aliases:['gs','guilddirectory'],category:'Guilds & Alliances',usage:'',cooldown:'None',description:'List all guild names only. Use guild info <number|name> to inspect a guild.'},
@@ -45,7 +45,11 @@ const META={
  staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'},
  resetcooldown:{category:'Staff & Management',usage:'<number>',cooldown:'None',description:'Clear a rider’s command cooldowns. Owner or Creator access required.'},
  reputation:{aliases:['rep','renown'],category:'Rewards & Legacy',cooldown:'None',description:'View the three rider reputation tracks: Hunter, Protector and Rider. Reputation grows from captures, wins, dungeon floors, PvP, tournaments and Bond Treats.'},
- artifacts:{aliases:['artifact','relics'],category:'Rewards & Legacy',usage:'[equip|unequip <name|id>]',cooldown:'None',description:'View ancient artifacts and equip up to three. Artifacts drop from dungeon bosses and Colossi and give small permanent stat bonuses.'}
+ artifacts:{aliases:['artifact','relics'],category:'Rewards & Legacy',usage:'[equip|unequip <name|id>]',cooldown:'None',description:'View ancient artifacts and equip up to three. Artifacts drop from dungeon bosses and Colossi and give small permanent stat bonuses.'},
+ bond:{aliases:['bonds'],category:'Dragon Sanctuary',usage:'[<slot 1-6>|skills]',cooldown:'None',description:'View dragon bond titles, personality traits, Bond Skills and Awakening status. Traits unlock at Trusted bond (25).'},
+ bondskills:{aliases:['bsk'],category:'Dragon Sanctuary',cooldown:'None',description:'List Bond Skills for your party. A Soulbound dragon (bond 100) can use its Bond Skill once per wild battle with !battlefight bond.'},
+ awaken:{aliases:['awk'],category:'Dragon Sanctuary',usage:'<party slot 1-6>',cooldown:'None',description:'Awaken a level 100 dragon with Soulbound bond. Awakening gives +10% attack, defense and speed and raises Bond Skill power.'},
+ raid:{aliases:['raids','rd'],category:'The Hunting Grounds',usage:'start <boss>|join|begin|attack <slot|bond>|status|leave|rewards',cooldown:'None',description:'Team up with 1 to 5 riders against a shared raid boss with phases. Rewards follow damage share.'}
 };
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}

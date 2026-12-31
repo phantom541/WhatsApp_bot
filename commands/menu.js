@@ -41,7 +41,10 @@ export default {
         [c('guild create Eclipse'), 'Found a new guild'],
         [c('guild invite'), 'Create a member invitation'],
         [c('guild info 1'), 'View guild assets, members and full roster'],
-        [c('guild top'), 'View guild rankings with leaders only']
+        [c('guild top'), 'View guild rankings with leaders only'],
+        [c('guild donate 1000'), 'Donate Berries to the guild treasury'],
+        [c('guild upgrade'), 'Leader starts a guild project for Guild XP'],
+        [c('guild mission'), 'View the weekly guild mission']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
         [c('dragons'), 'View your collection'],
@@ -54,6 +57,9 @@ export default {
         [c('moves'), 'Inspect dragon moves'],
         [c('teach 1'), 'Teach a new move (replace slot 1-4)'],
         [c('evolve'), 'Evolve an eligible dragon'],
+        [c('bond'), 'View dragon bond, traits and Bond Skills'],
+        [c('bondskills'), 'View all Bond Skills'],
+        [c('awaken 1'), 'Awaken a level 100 Soulbound dragon'],
         [c('transfer'), 'Move dragons between party and den'],
         [c('gdn 2 @to @player'), 'Gift a non-starter party dragon to a tagged player or message reply'],
         [c('rest'), 'Rest party dragons only (not den)'],
@@ -70,7 +76,11 @@ export default {
         [c('battlefight 1'), 'Use a battle move (1-4, Colossus 1-6)'],
         [c('swap 2'), 'Switch active dragon'],
         [c('flee'), 'Flee from battle'],
-        [c('colossus'), 'Check Colossal Beasts']
+        [c('colossus'), 'Check Colossal Beasts'],
+        [c('raid'), 'Open the Dragon Raid guide'],
+        [c('raid start ashentitan'), 'Open a raid lobby in this group'],
+        [c('raid join'), 'Join the open raid lobby'],
+        [c('raid attack 1'), 'Attack the raid boss on your turn']
       ]],
       ['🧭 *REALMS & TRAVEL*', [
         [c('regions'), 'Discover regions'],

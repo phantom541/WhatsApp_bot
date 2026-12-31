@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BOND_MAX,BOND_GAINS,bondValue,bondTier,bondMultiplier,addBond,bondLine} from '../lib/bond.js';
+import {BOND_MAX,BOND_GAINS,bondValue,bondTier,bondMultiplier,addBond,bondLine,traitBonuses} from '../lib/bond.js';
 import {ensureReputation,reputationRank,nextReputationRank,recordReputation,reputationSummary} from '../lib/reputation.js';
 import {ARTIFACT_LIMIT,ARTIFACTS,ensureArtifacts,artifactBonuses,equipArtifact,unequipArtifact,grantRandomArtifact,findArtifact} from '../lib/artifacts.js';
 import {effectiveDragonStats} from '../lib/collection.js';
@@ -40,13 +40,14 @@ test('bond bonus applies to every dragon and stacks with the lead charm',()=>{
  const lead={id:'d1',species:'Night Fury',dragonClass:'Strike',hp:100,maxHp:100,attack:20,defense:10,speed:20,bond:100};
  const other={id:'d2',species:'Skrill',dragonClass:'Strike',hp:100,maxHp:100,attack:20,defense:10,speed:20,bond:50};
  const p={dragons:[lead,other],party:['d1','d2'],charms:{powercharm:1}};
+ const otherBonus=traitBonuses(other),leadBonus=traitBonuses(lead);
  const otherStats=effectiveDragonStats(p,other);
- assert.equal(otherStats.attack,22);
- assert.equal(otherStats.defense,11);
- assert.equal(otherStats.speed,22);
+ assert.equal(otherStats.attack,Math.round(20*1.1*(1+(otherBonus.attack||0))*100)/100);
+ assert.equal(otherStats.defense,Math.round(10*1.1*(1+(otherBonus.defense||0))*100)/100);
+ assert.equal(otherStats.speed,Math.round(20*1.1*(1+(otherBonus.speed||0))*100)/100);
  const leadStats=effectiveDragonStats(p,lead);
- assert.equal(leadStats.attack,Math.round(20*1.2*1.3*100)/100);
- assert.equal(leadStats.defense,12);
+ assert.equal(leadStats.attack,Math.round(20*1.2*(1+(leadBonus.attack||0))*1.3*100)/100);
+ assert.equal(leadStats.defense,Math.round(10*1.2*(1+(leadBonus.defense||0))*100)/100);
  assert.equal(lead.attack,20);
  assert.equal(lead.bond,100);
 });

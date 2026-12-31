@@ -62,6 +62,7 @@ export default {
   return reply(card('BATTLE COMMANDS',[
    '⚔️ '+prefix+'battle fight — see your moves',
    '💥 '+prefix+'battlefight <1-6> — use a move',
+   '✦ '+prefix+'battlefight bond — Soulbound Bond Skill (wild battles)',
    pvp?'🔄 '+prefix+'swap <slot> — switch after a faint':'🔄 '+prefix+'swap <slot> — switch dragon',
    pvp?'':'🎒 '+prefix+'battle item — item help',
    '📣 '+prefix+'battle emote <roar|taunt|cheer|growl> — battle line',

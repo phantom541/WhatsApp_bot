@@ -12,6 +12,7 @@ import {formatEyeBoost} from '../lib/sea-eyes.js';
 import {card,safe as clean} from '../lib/theme.js';
 import {attackText,damageText,missText,faintText,hpText,turnText,playerTag,reactionText,BATTLE_EMOTES,emoteText,randomEmote} from '../lib/battle-announcement.js';
 import {recordTournamentWin,tournamentUpdateText} from '../lib/tournament.js';
+import {recordGuildEvent,guildEventLines} from '../lib/guild-progression.js';
 
 export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:true,description:'Use a move by slot number (dragons 1-4, Colossus 1-6)',async execute({sender,reply,args,prefix,message,sock}){
  const dbCheck=await readDatabase();const playerCheck=dbCheck.players?.[sender];const groupCheck=groupId(message?.key?.remoteJid),battleCheck=groupCheck&&world(dbCheck).battles[groupCheck];const inPvp=battleCheck?.kind==='pvp'&&[battleCheck.player,battleCheck.opponent].includes(sender);
@@ -21,18 +22,20 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   return reply('🐉 No active battle. Use '+prefix+'hunt or '+prefix+'dungeon next to begin.');
  }
  if(playerCheck?.pendingBattleSwitch&&!inPvp)return reply(card('DRAGON FAINTED',['🚨 Your active dragon has fainted!','🐉 Choose a healthy party dragon: '+prefix+'swap <1-6>','⏸️ The battle is paused until you switch.']));
- const slot=Number(args[0]);
+ const bondMode=String(args[0]||'').toLowerCase()==='bond';
+ const slot=bondMode?1:Number(args[0]);
+ if(inPvp&&bondMode)return reply('✦ Bond Skill is not available in PvP. Use it in wild battles and raids.');
  const activeCheck=activeDragon(playerCheck);
  if(activeCheck)ensureMoves(activeCheck);
  const availableMoves=activeCheck?(colossusMoves(activeCheck)||activeCheck.moves||[]):[];
  const limit=activeCheck?moveSlotLimit(activeCheck):6;
  const maxSlot=activeCheck?Math.min(limit,availableMoves.length||limit):6;
- if(!Number.isInteger(slot)||slot<1||slot>maxSlot)return reply('🐉 Choose a move slot from 1 to '+maxSlot+'. See your moves with '+prefix+'battle fight.');
+ if(!bondMode&&(!Number.isInteger(slot)||slot<1||slot>maxSlot))return reply('🐉 Choose a move slot from 1 to '+maxSlot+', or use '+prefix+'battlefight bond for a Soulbound Bond Skill. See your moves with '+prefix+'battle fight.');
  const group=groupId(message.key.remoteJid);
  const requestedEmote=(args[1]||'').toLowerCase(),storedEmote=String(playerCheck.battleEmote||'').toLowerCase();
  const emoteKey=Object.hasOwn(BATTLE_EMOTES,requestedEmote)?requestedEmote:Object.hasOwn(BATTLE_EMOTES,storedEmote)?storedEmote:null;
  const emote=emoteKey?emoteText(emoteKey,activeCheck?.species):randomEmote(activeCheck?.species);
- const r=await updateDatabase(db=>{const p=db.players[sender];if(p.battleEmote)delete p.battleEmote;if(group&&world(db).battles[group]?.kind==='pvp'){const result=pvpMove(db,group,sender,slot);if(result.finished&&result.winner){const tournament=recordTournamentWin(db,group,result.winner);if(tournament)result.tournament=tournament;}return {...result,pvp:true};}if(group&&world(db).battles[group]?.player!==sender&&world(db).battles[group])return {error:'Another player is battling in this group.'};if(group&&world(db).spawns[group]&&!world(db).battles[group])return {error:'Use '+prefix+'catch to begin battling the spawned dragon.'};if(p.dungeonBattle){const result=dungeonFight(p,slot);if(group)touchBattleAfterAction(db,group,sender,result);if((result.won||result.lost)&&group)endBattle(db,group);return {...result,dungeon:true}}if(group&&world(db).battles[group]?.kind==='wild'&&!p.activeEncounter)return {error:'Begin the encounter with '+prefix+'catch.'};const result=useMove(p,slot);if(group&&world(db).spawns[group]&&p.activeEncounter)world(db).spawns[group].hp=p.activeEncounter.hp;if(!result.error&&group)touchBattle(db,group,sender);if(group&&(result.won||result.lost||result.enemy?.lost))endBattle(db,group);return result});
+ const r=await updateDatabase(db=>{const p=db.players[sender];if(p.battleEmote)delete p.battleEmote;if(group&&world(db).battles[group]?.kind==='pvp'){const result=pvpMove(db,group,sender,slot);if(result.finished&&result.winner){const tournament=recordTournamentWin(db,group,result.winner);if(tournament)result.tournament=tournament;}return {...result,pvp:true};}if(group&&world(db).battles[group]?.player!==sender&&world(db).battles[group])return {error:'Another player is battling in this group.'};if(group&&world(db).spawns[group]&&!world(db).battles[group])return {error:'Use '+prefix+'catch to begin battling the spawned dragon.'};if(group&&world(db).battles[group]?.kind==='raid')return {error:'A raid is running in this group. Use '+prefix+'raid attack instead.'};if(p.dungeonBattle){const result=dungeonFight(p,slot);if(result.won)result.guildEvent=recordGuildEvent(db,sender,result.boss?'dungeonBoss':'dungeonFloor');if(group)touchBattleAfterAction(db,group,sender,result);if((result.won||result.lost)&&group)endBattle(db,group);return {...result,dungeon:true}}if(group&&world(db).battles[group]?.kind==='wild'&&!p.activeEncounter)return {error:'Begin the encounter with '+prefix+'catch.'};const result=useMove(p,slot,db,bondMode);if(result.won)result.guildEvent=recordGuildEvent(db,sender,'wildWin');if(group&&world(db).spawns[group]&&p.activeEncounter)world(db).spawns[group].hp=p.activeEncounter.hp;if(!result.error&&group)touchBattle(db,group,sender);if(group&&(result.won||result.lost||result.enemy?.lost))endBattle(db,group);return result});
  if(r.error)return reply('🐉 *BATTLE*\n'+r.error);
  const send=async(text,mentions=[sender])=>{if(!text)return;if(sock?.sendMessage)return sock.sendMessage(message.key.remoteJid,{text,mentions},{quoted:message});return reply(text)};
 
@@ -58,6 +61,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
     '🏅 PvP wins: '+(winner?.pvpWins||1),
     r.bond?'💞 Bond: +'+r.bond.gain+' with '+clean(r.winnerDragonName||'Dragon')+' → '+r.bond.value+'/100 ('+r.bond.to+')'+(r.bond.tierUp?' • New bond tier!':''):'',
     r.reputation?.length?'🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'',
+    ...guildEventLines(r.guildEvent),
     '🎯 Move: '+clean(r.move||'Unknown'),
     '',
     '⚔️ '+(r.reason||'Victory confirmed!')
@@ -94,8 +98,8 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   }
   const text=blocks.join('\n\n');
   if(r.cleared||r.won||r.lost)await send(text);
-  if(r.cleared)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐎𝐍𝐂𝐋𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧\n\n🏆 *FLOOR 15 BOSS DEFEATED*\n\n🌌 RIFT SEALED  /  ALL FLOORS CLEARED\n\n✨ EXPERIENCE  /  +'+r.xp+' XP\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🎁 REWARD  /  '+r.reward+' ×1  +  XP MANUAL ×1'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+(r.bond?'\n💞 '+dName+' bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.reputation?.length?'\n🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ HUNTER SYSTEM  /  CLEAR CONFIRMED');
-  if(r.won)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐕𝐈𝐂𝐓𝐎𝐑𝐘 ◈ ═══ ✧\n\n🏰 FLOOR  /  '+String(r.floor).padStart(2,'0')+' OF 15\n\n👾 *TARGET ELIMINATED*\n\nThe creature dissolves into fading mana. The dungeon falls silent, but only for a moment.\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n📦 𝐇𝐔𝐍𝐓𝐄𝐑 𝐑𝐄𝐖𝐀𝐑𝐃𝐒\n\n✨ EXPERIENCE  /  +'+r.xp+' XP\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🔓 NEXT FLOOR  /  '+String(r.floor+1).padStart(2,'0')+' OF 15\n\n━━━━━━━━━━ ◈ ━━━━━━━━━━\n\n📡 DEEPER MANA DETECTED\n⚔️ '+prefix+'dungeon next  •  '+prefix+'dungeon status'+(r.bond?'\n💞 Bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':''));
+  if(r.cleared)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐎𝐍𝐂𝐋𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧\n\n🏆 *FLOOR 15 BOSS DEFEATED*\n\n🌌 RIFT SEALED  /  ALL FLOORS CLEARED\n\n✨ EXPERIENCE  /  +'+r.xp+' XP\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🎁 REWARD  /  '+r.reward+' ×1  +  XP MANUAL ×1'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+(r.bond?'\n💞 '+dName+' bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.reputation?.length?'\n🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ HUNTER SYSTEM  /  CLEAR CONFIRMED');
+  if(r.won)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐕𝐈𝐂𝐓𝐎𝐑𝐘 ◈ ═══ ✧\n\n🏰 FLOOR  /  '+String(r.floor).padStart(2,'0')+' OF 15\n\n👾 *TARGET ELIMINATED*\n\nThe creature dissolves into fading mana. The dungeon falls silent, but only for a moment.\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n📦 𝐇𝐔𝐍𝐓𝐄𝐑 𝐑𝐄𝐖𝐀𝐑𝐃𝐒\n\n✨ EXPERIENCE  /  +'+r.xp+' XP\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🔓 NEXT FLOOR  /  '+String(r.floor+1).padStart(2,'0')+' OF 15\n\n━━━━━━━━━━ ◈ ━━━━━━━━━━\n\n📡 DEEPER MANA DETECTED\n⚔️ '+prefix+'dungeon next  •  '+prefix+'dungeon status'+(r.bond?'\n💞 Bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):''));
   if(r.lost)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐅𝐀𝐋𝐋 ◈ ═══ ✧\n\n💤 *HUNTER PARTY DEFEATED*\n\n🌌 RIFT LINK  /  TERMINATED\n🌀 RUN STATUS  /  FAILED\n\n⌬ Return stronger. The gate remains.');
   if(r.needsSwitch)return send(text+'\n🐉 Choose a healthy dragon or Colossus: '+prefix+'swap <slot 1-6>');
   return send(text+'\n\n⌬ '+prefix+'battlefight 1-4  /  '+prefix+'swap <slot>');
@@ -153,6 +157,8 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
    r.milestones.length?'📜 New technique scroll unlocked at Lv '+r.milestones.join(', ')+'! Check the next message.':'',
    r.bond?'💞 Bond: +'+r.bond.gain+' with '+ownName+' → '+r.bond.value+'/100 ('+r.bond.to+')'+(r.bond.tierUp?' • New bond tier!':''):'',
    r.reputation?.length?'🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'',
+   r.bondSkill?'✦ Bond Skill: '+clean(r.bondSkill):'',
+   ...guildEventLines(r.guildEvent),
    '',
    '🎯 Capture it: '+prefix+'capture masternet'
   ],'_Use a capture item to recruit this dragon._'));
