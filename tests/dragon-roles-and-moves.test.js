@@ -12,7 +12,12 @@ test('all species have exactly 16 deterministic identity moves with accuracy and
   const pool=speciesMoves(d);
   assert.equal(pool.length,16,info.species);
   assert.equal(new Set(pool.map(m=>m.name)).size,16,info.species);
-  for(const m of pool){assert.ok(m.power>0);assert.ok([65,70,75,80,85,90,95,100].includes(m.accuracy));assert.ok(m.type);}
+  for(const m of pool){
+   assert.ok(m.type&&m.element);
+   assert.ok(typeof m.description==='string'&&m.description.length>10);
+   if(m.status===true){assert.equal(m.power,0);assert.equal(m.accuracy,0);}
+   else{assert.ok(m.power>0);assert.ok([65,70,75,80,85,90,95,100].includes(m.accuracy));}
+  }
   ensureMoves(d);
   assert.equal(d.moves.length,4);
   assert.equal(d.moves[3].name,signatureMove(d).name);
@@ -69,7 +74,7 @@ test('every numbered bestiary entry, including former archive entries, has norma
   assert.ok(stats.maxHp>0&&stats.attack>0&&stats.defense>0&&stats.speed>0,info.species+' stats');
   const moves=speciesMoves({species:info.species,dragonClass:info.dragonClass,powerTier:info.powerTier});
   assert.equal(moves.length,16,info.species+' move count');
-  assert.ok(moves.every(m=>m.name&&m.power>0&&m.accuracy>0&&m.type&&m.maxPP>0),info.species+' valid move fields');
+  assert.ok(moves.every(m=>m.name&&m.type&&m.maxPP>0&&((m.power===0&&m.accuracy===0&&m.status===true)||(m.power>0&&m.accuracy>0))),info.species+' valid move fields');
   const captured=createCapturedDragon({species:info.species,level:25});
   assert.ok(captured,info.species+' factory');
   assert.equal(captured.species,info.species);

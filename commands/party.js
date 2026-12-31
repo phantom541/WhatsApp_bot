@@ -48,7 +48,7 @@ function dragonDetails(d,index,prefix,allMoves=false){
   '',
   '⚔️ 𝐄𝐐𝐔𝐈𝐏𝐏𝐄𝐃 𝐓𝐄𝐂𝐇𝐍𝐈𝐐𝐔𝐄𝐒',
   ...d.moves.slice(0,(colossus?6:4)).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+'  '+safe(m.name)),
-  allMoves?'\n◈ *SKILL ARCHIVE / SIX TECHNIQUES*\n'+moves.slice(0,colossus?6:16).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
+  allMoves?'\n◈ *SKILL ARCHIVE / SIX TECHNIQUES*\n'+moves.slice(0,colossus?6:16).map((m,i)=>'▸ '+String(i+1).padStart(2,'0')+' '+safe(m.name)+'  ['+safe(m.element||m.type||'Unknown')+' | POW '+(m.power??'—')+' | ACC '+(m.accuracy??100)+'%]').join('\n'):'',
   '',
   '━━━━━━━━━━ ✦ ━━━━━━━━━━',
   '🐉 FORMATION LINK  /  '+prefix+'party',

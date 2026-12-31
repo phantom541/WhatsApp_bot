@@ -12,7 +12,8 @@ Default prefix: `!` (fixed; no environment override).
 - Owners and the Creator have full privileges on every command. They bypass the starter requirement, command cooldowns, the bot pause lock and group deactivation. Owner-only, staff-only and creator-style management commands accept the Owner role.
 
 - `!ping` checks connectivity.
-- `!menu` shows commands.
+- `!menu` shows the command list. Group admin tools are in the `group & moderation` section.
+- `!menu` shows the command list. `!help` and `!h` are aliases of `!menu`. Use `!h <command>` for details of one command.
 - `!register` creates a profile with 100 starter coins.
 - `!profile` shows player progress.
 - `!pay <amount> @player` sends Berries from your pouch to another registered rider. Reply to their message with `!pay <amount>`, or use their number: `!pay <amount> <country-code+number>`. The amount must be a whole number from 1 to 1,000,000,000. Only pouch Berries are used; bank Berries are not touched. You cannot pay yourself, and the command fails if your pouch balance is too low.

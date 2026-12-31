@@ -2,7 +2,7 @@ import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
 import {staffState,logStaff} from '../lib/admin.js';
-export default {name:'addowner',aliases:['owner'],description:'Owner or Creator appoints a bot Owner',async execute({phone,reply,args,prefix}){
+export default {name:'addowner',aliases:['appointowner'],description:'Owner or Creator appoints a bot Owner',async execute({phone,reply,args,prefix}){
  const target=phoneDigits(args.filter(x=>x!=='|')[0]||''),flags=args.slice(1).map(x=>x.toLowerCase()),override=flags.includes('override'),withheld=flags.includes('banwitheld');
  if(target.length<8||target.length>15)return reply('Usage: '+prefix+'addowner <country-code+number> [banwitheld override]');
  const result=await updateDatabase(db=>{

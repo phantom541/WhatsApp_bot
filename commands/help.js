@@ -1,7 +1,7 @@
-const CATEGORIES={
+export const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
- 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
+ 'dragon sanctuary':['dragons','dragon','species','allcreatures','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
  'realms & travel':['regions','travel','explore'],
  'the six forbidden gates':['dungeons','dungeon'],
@@ -9,7 +9,8 @@ const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank','reputation','artifacts'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','staffspawn','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval']
+ 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval'],
+ 'group & moderation':['open','close','lock','unlock','kick','add','promote','demote','mute','unmute','antilink','antispam','warn','warnings','delete','tagall','hidetag','setname','setdesc','setpp','link','revoke','welcome','goodbye','setwelcome','groupinfo','admins','members','owner','truth','dare','ship']
 };
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 const META={
@@ -23,6 +24,8 @@ const META={
  evalrevoke:{aliases:['revoke-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only revoke eval access from a player.'},
  bank:{aliases:['balance'],category:'Rider Legacy',cooldown:'None',description:'View your pouch and bank balances.'},
  moves:{aliases:['skills','moveset'],category:'Dragon Sanctuary',usage:'[dragon number]',cooldown:'None',description:'View equipped moves, reserve moves and a waiting move unlock.'},
+ learnset:{aliases:['learnsets','movepool','movelist'],category:'Dragon Sanctuary',usage:'<dragon name | bestiary number> | list [page] | colossus [name] | types',cooldown:'None',description:'Browse any dragon moveset. Shows the random learn level, element type, power, accuracy and description of every move.'},
+ allcreatures:{aliases:['creaturelist','allspecies'],category:'Dragon Sanctuary',usage:'[page] | get',cooldown:'None',description:'Paginated list of every dragon and Colossus. Creator only: allcreatures get gives the Creator every creature at level 100, max stats, 2,000,000 XP and best moves.'},
  teach:{aliases:['learn'],category:'Dragon Sanctuary',usage:'<slot 1-4 | old move name>',cooldown:'None',description:'Teach the waiting move by replacing one equipped move. Offer lasts 60 seconds.'},
  remove:{aliases:[],category:'Dragon Sanctuary',usage:'--<old move name>',cooldown:'None',description:'Forget a named equipped move when a dragon is waiting to learn a new move.'},
  battlefight:{aliases:['fight','attack'],category:'The Hunting Grounds',usage:'<slot>',cooldown:'None',description:'Use a battle move. Dragons use slots 1-4; Colossal Beasts use slots 1-6.'},
@@ -70,11 +73,41 @@ const META={
  personality:{aliases:['personalities','nature','natures','per'],category:'Dragon Sanctuary',usage:'[<slot>|help]',cooldown:'None',description:'View each dragon dynamic personality: Fierce, Loyal, Cunning, Guardian, Wild or Ancient. Each one changes gameplay.'},
  nemesis:{aliases:['rival','nemeses','nm'],category:'Dragon Sanctuary',usage:'[hunt|dismiss]',cooldown:'5m after a hunt',description:'Track your Nemesis rival dragon. A wild dragon that defeats you grows stronger and remembers the battle. Hunt it for revenge, Berries and a Soul Fragment.'}
 };
+Object.assign(META,{
+ kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. Group admins only, and the bot must be a group admin.'},
+ add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. Group admins only.'},
+ promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
+ demote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove group admin rights from a member.'},
+ mute:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Mute the group: only admins can send messages.'},
+ unmute:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Unmute the group: all members can send messages.'},
+ antilink:{category:'Group & Moderation',usage:'on | off',cooldown:'None',description:'Delete links posted by non-admin members.'},
+ antispam:{category:'Group & Moderation',usage:'on | off',cooldown:'None',description:'Delete rapid repeated messages from non-admin members.'},
+ warn:{category:'Group & Moderation',usage:'@member [reason]',cooldown:'None',description:'Warn a member. Three warnings remove the member.'},
+ warnings:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Show warnings and reasons for a member.'},
+ delete:{category:'Group & Moderation',usage:'reply to a message',cooldown:'None',description:'Delete the message you replied to.'},
+ tagall:{category:'Group & Moderation',usage:'[message]',cooldown:'None',description:'Mention everyone in the group.'},
+ hidetag:{category:'Group & Moderation',usage:'<message>',cooldown:'None',description:'Mention everyone without showing tags.'},
+ setname:{category:'Group & Moderation',usage:'<new name>',cooldown:'None',description:'Change the group name.'},
+ setdesc:{category:'Group & Moderation',usage:'<description>',cooldown:'None',description:'Change the group description.'},
+ setpp:{category:'Group & Moderation',usage:'reply to an image',cooldown:'None',description:'Set the group picture from a replied image.'},
+ link:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Get the group invite link.'},
+ revoke:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Reset the group invite link.'},
+ welcome:{category:'Group & Moderation',usage:'on | off',cooldown:'None',description:'Turn welcome messages on or off.'},
+ goodbye:{category:'Group & Moderation',usage:'on | off',cooldown:'None',description:'Turn goodbye messages on or off.'},
+ setwelcome:{category:'Group & Moderation',usage:'<text with {user} and {group}>',cooldown:'None',description:'Set the welcome message text.'},
+ groupinfo:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Show the group summary, settings and owner.'},
+ admins:{category:'Group & Moderation',usage:'',cooldown:'None',description:'List the group admins.'},
+ members:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Show the group member count and list.'},
+ owner:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Show the group owner.'},
+ truth:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Ask a random truth question in the group.'},
+ dare:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Ask a random dare challenge in the group.'},
+ ship:{category:'Group & Moderation',usage:'@user1 @user2',cooldown:'None',description:'Show a fun love score for two members.'}
+});
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}
-export default {name:'help',aliases:['h'],description:'Show help for a command or menu category',async execute({reply,args,prefix,commands}){
+export function helpReply({reply,args,prefix,commands}){
  const query=args.join(' ').trim();
- if(!query)return reply('📘 *COCO HELP*\nUse '+prefix+'h <command> for command details, or '+prefix+'h <menu category> for a menu section.\nExample: '+prefix+'h slot\n'+Object.keys(CATEGORIES).map(x=>'• '+x).join('\n'));
+ if(!query)return reply('📘 *COCO HELP*\nUse '+prefix+'h <command> for command details, or '+prefix+'h <category> for a category list.\nExample: '+prefix+'h slot\n'+Object.keys(CATEGORIES).map(x=>'• '+x).join('\n'));
  const key=normalize(query),entry=[...commands.values()].find(c=>normalize(c.name)===key||(c.aliases||[]).some(a=>normalize(a)===key));
  if(entry){
   const meta=META[entry.name]||{};
@@ -90,4 +123,4 @@ export default {name:'help',aliases:['h'],description:'Show help for a command o
   return reply('📚 *'+category.toUpperCase()+'*\n'+lines.join('\n')+'\n\nUse '+prefix+'h <command> for full details.');
  }
  return reply('No command or menu section found for "'+query+'". Try '+prefix+'menu or '+prefix+'h slot.');
-}};
+}
