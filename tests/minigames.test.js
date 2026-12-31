@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SHORTCUTS} from '../lib/command-aliases.js';
-import {checkGuess,createMemoryGame,dicePot,EGG_SPOTS,eggHuntDud,flipMemory,guessClues,guessReward,GUESS_REWARD,GUESS_SPEED_BONUS,GUESS_SPEED_WINDOW,MEMORY_FAST_TRIES,MEMORY_MAX_TRIES,MEMORY_PAIRS,MEMORY_REWARDS,memoryReward,nestStreak,openEgg,openNest,raceReward,resolveDiceDuel,rollTwo,SLOT_TOURNEY_SPINS,slotTourneyScores,slotTourneyWinner} from '../lib/minigames.js';
+import {arcadeStandings,arcadeWins,checkGuess,createMemoryGame,dicePot,EGG_SPOTS,eggHuntDud,flipMemory,guessClues,guessReward,GUESS_REWARD,GUESS_SPEED_BONUS,GUESS_SPEED_WINDOW,MEMORY_FAST_TRIES,MEMORY_MAX_TRIES,MEMORY_PAIRS,MEMORY_REWARDS,memoryReward,nestStreak,openEgg,openNest,raceReward,recordArcadeWin,resolveDiceDuel,rollTwo,SLOT_TOURNEY_SPINS,slotTourneyScores,slotTourneyWinner} from '../lib/minigames.js';
 import egghunt from '../commands/egghunt.js';
 import guessdragon from '../commands/guessdragon.js';
 import dice from '../commands/dice.js';
@@ -9,6 +9,7 @@ import memory from '../commands/memory.js';
 import nest from '../commands/nest.js';
 import race from '../commands/race.js';
 import slottourney from '../commands/slottourney.js';
+import arcadelb from '../commands/arcadelb.js';
 
 const seq=values=>{let i=0;return ()=>{const value=values[i%values.length];i++;return value;};};
 
@@ -111,8 +112,36 @@ test('slot tournament scores five spins and picks the highest total',()=>{
  assert.equal(slotTourneyScores(['a'],()=>-5)[0].total,0);
 });
 
+test('arcade record saves wins per game and total Berry rewards',()=>{
+ const a={whatsappName:'A',minigames:{}};
+ assert.deepEqual(recordArcadeWin(a,'eggHunt',30),{game:'eggHunt',wins:1,totalWins:1,rewards:30});
+ assert.deepEqual(recordArcadeWin(a,'race',20),{game:'race',wins:1,totalWins:2,rewards:50});
+ assert.deepEqual(recordArcadeWin(a,'eggHunt',0),{game:'eggHunt',wins:2,totalWins:3,rewards:50});
+ assert.equal(a.minigames.wins.eggHunt,2);
+ assert.equal(a.minigames.wins.race,1);
+ assert.equal(a.minigames.rewards,50);
+ assert.equal(arcadeWins(a),3);
+ assert.equal(arcadeWins({}),0);
+ assert.equal(arcadeWins({minigames:{wins:{dice:2,memory:1}}}),3);
+ assert.ok(recordArcadeWin(a,'unknown',10).error);
+ const b={whatsappName:'B',minigames:{}};
+ recordArcadeWin(b,'dice',100);recordArcadeWin(b,'dice',100);recordArcadeWin(b,'dice',100);
+ const c={whatsappName:'C',minigames:{}};
+ recordArcadeWin(c,'nest',500);
+ const d={whatsappName:'D',minigames:{}};
+ recordArcadeWin(d,'memory',60);recordArcadeWin(d,'memory',60);
+ const idle={whatsappName:'Idle',minigames:{}};
+ const rows=arcadeStandings({a,b,c,d,idle,ghost:null},10);
+ assert.deepEqual(rows.map(row=>row.name),['B','A','D','C']);
+ assert.equal(rows[0].wins,3);
+ assert.equal(rows[0].rewards,300);
+ assert.equal(rows[0].games.dice,3);
+ assert.equal(rows[0].games.race,0);
+ assert.equal(arcadeStandings({a,b,c,d},2).length,2);
+});
+
 test('new mini-game commands have aliases and unique shortcuts',()=>{
- const commands=[egghunt,guessdragon,dice,memory,nest,race,slottourney];
+ const commands=[egghunt,guessdragon,dice,memory,nest,race,slottourney,arcadelb];
  for(const command of commands){
   assert.ok(command.name, 'command name missing');
   assert.ok(Array.isArray(command.aliases)&&command.aliases.length>0, command.name+' needs an alias');

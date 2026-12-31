@@ -132,6 +132,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - **Lucky Nest:** `!nest` shows three nests. `!nest <1-3>` opens one nest per day. Rewards are 10-30 Berries, 20-50 dragon XP for your active dragon, or a common item. A 7-day streak doubles the reward. Aliases: `luckynest`, `lucky`. Shortcut: `ns`.
 - **Speed Quiz Race:** In a WhatsApp group, `!race` starts a question. Players answer with `!race 1`, `2` or `3`. The first three correct answers win 30, 20 and 10 Berries. A wrong answer locks you out of that round. The round lasts 2 minutes. Aliases: `speedquiz`, `quizrace`. Shortcut: `ra`.
 - **Slot Tournament:** In a WhatsApp group, `!slottourney start <100-5000>` opens a lobby for 5 minutes. Riders join with `!slottourney join`. The host or staff runs `!slottourney begin`. Each rider with enough Berries pays the entry and gets 5 scored spins. The highest total wins the entry pot. Up to 6 riders. `!slottourney status` and `!slottourney cancel` also work. Aliases: `slottournament`, `spinwar`. Shortcut: `stn`.
+- **Arcade Leaderboard:** `!arcadelb` shows the top 10 riders ranked by total mini-game wins, then by total Berries won from mini-games. It also shows win counts for each game. Each mini-game saves your win count per game in your player profile. Aliases: `arcadeleaderboard`, `arcadeboard`. Shortcut: `alb`.
 
 ## Dragon Sovereigns (continued)
 

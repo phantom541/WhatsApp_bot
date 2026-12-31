@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {creditCurrency} from '../lib/economy.js';
-import {createMemoryGame,flipMemory,MEMORY_DAILY_LIMIT,MEMORY_FAST_TRIES,MEMORY_MAX_TRIES,MEMORY_REWARDS,todayKey} from '../lib/minigames.js';
+import {createMemoryGame,flipMemory,MEMORY_DAILY_LIMIT,MEMORY_FAST_TRIES,MEMORY_MAX_TRIES,MEMORY_REWARDS,recordArcadeWin,todayKey} from '../lib/minigames.js';
 
 const render=(game,reveal=[])=>{
  const matched=Array.isArray(game.matched)?game.matched:[];
@@ -42,6 +42,7 @@ export default {
    if(flip.complete){
     const credited=creditCurrency(p,flip.reward);
     if(credited.error)return credited;
+    recordArcadeWin(p,'memory',flip.reward);
     flip.balance=credited.balance;
    }
    return flip;

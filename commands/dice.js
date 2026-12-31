@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {creditCurrency} from '../lib/economy.js';
-import {canPay,DICE_CUT_RATE,DICE_LOBBY_MS,DICE_MAX_BET,DICE_MIN_BET,dicePot,resolveDiceDuel} from '../lib/minigames.js';
+import {canPay,DICE_CUT_RATE,DICE_LOBBY_MS,DICE_MAX_BET,DICE_MIN_BET,dicePot,recordArcadeWin,resolveDiceDuel} from '../lib/minigames.js';
 
 const nameOf=p=>p?.whatsappName||p?.username||'Rider';
 
@@ -38,6 +38,7 @@ export default {
     const challengerWon=roll.aTotal>roll.bTotal,winner=challengerWon?challenger:p;
     const credited=creditCurrency(winner,pot.prize);
     if(credited.error)return credited;
+    recordArcadeWin(winner,'dice',pot.prize);
     delete db.minigames.dice[chat];
     return {done:true,...roll,...pot,winner:challengerWon?'challenger':'opponent',winnerName:nameOf(winner),challengerName:nameOf(challenger),opponentName:nameOf(p),bet,challengerPouch:challenger.coins,opponentPouch:p.coins};
    }

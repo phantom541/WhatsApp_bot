@@ -121,6 +121,7 @@ import memory from '../commands/memory.js';
 import nest from '../commands/nest.js';
 import race from '../commands/race.js';
 import slottourney from '../commands/slottourney.js';
+import arcadelb from '../commands/arcadelb.js';
 import tch from '../commands/tch.js';
 import {requireStarter} from '../lib/eligibility.js';
 import {config} from '../config.js';
@@ -129,7 +130,7 @@ import {promoteMoveLearn} from '../lib/moves.js';
 import {reportError} from '../lib/error-handler.js';
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 
-const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign,soul,corruption,fuse,personality,nemesis,pay,egghunt,guessdragon,dice,memory,nest,race,slottourney];
+const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,help,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign,soul,corruption,fuse,personality,nemesis,pay,egghunt,guessdragon,dice,memory,nest,race,slottourney,arcadelb];
 const COMMAND_COOLDOWNS={hunt:60_000,spawn:60_000,heal:160_000,rest:5*60_000,trivia:2*60_000,slot:10_000};
 const cooldownText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<60)return total+'s';const minutes=Math.floor(total/60),seconds=total%60;return minutes+'m'+(seconds?' '+seconds+'s':'');};
 const commands=new Map();

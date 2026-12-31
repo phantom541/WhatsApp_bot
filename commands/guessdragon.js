@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {creditCurrency} from '../lib/economy.js';
-import {checkGuess,guessClues,guessReward,GUESS_COOLDOWN,GUESS_DURATION,GUESS_MAX_TRIES,GUESS_SPEED_WINDOW,pickGuessSpecies} from '../lib/minigames.js';
+import {checkGuess,guessClues,guessReward,GUESS_COOLDOWN,GUESS_DURATION,GUESS_MAX_TRIES,GUESS_SPEED_WINDOW,pickGuessSpecies,recordArcadeWin} from '../lib/minigames.js';
 
 const riddle=state=>[
  '🧩 *GUESS THE DRAGON*',
@@ -42,6 +42,7 @@ export default {
     const credited=creditCurrency(p,reward);
     if(credited.error)return credited;
     p.minigames.guess={last:state.species,nextAt:now+GUESS_COOLDOWN};
+    recordArcadeWin(p,'guess',reward);
     return {won:true,species:state.species,reward,fast:elapsed<=GUESS_SPEED_WINDOW,balance:credited.balance};
    }
    const tries=(Number(state.tries)||0)+1;

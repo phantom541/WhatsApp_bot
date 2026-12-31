@@ -117,6 +117,7 @@ export default {
         [c('nest 1'), 'Open one lucky nest each day'],
         [c('race'), 'Group speed quiz with Berry prizes'],
         [c('slottourney start 500'), 'Group slot tournament for the entry pot'],
+        [c('arcadelb'), 'Arcade leaderboard: top riders by wins and rewards'],
         [c('play'), 'Download a song by name or link'],
         [c('dl'), 'Download a video from a link']
       ]],

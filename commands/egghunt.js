@@ -3,7 +3,7 @@ import {creditCurrency} from '../lib/economy.js';
 import {giveItem,ITEMS} from '../lib/items.js';
 import {awardXp} from '../lib/progression.js';
 import {activeDragon} from '../lib/collection.js';
-import {EGG_HUNT_COOLDOWN,EGG_SPOTS,eggHuntDud,openEgg} from '../lib/minigames.js';
+import {EGG_HUNT_COOLDOWN,EGG_SPOTS,eggHuntDud,openEgg,recordArcadeWin} from '../lib/minigames.js';
 
 export default {
  name:'egghunt',
@@ -33,17 +33,20 @@ export default {
    if(open.kind==='berries'){
     const credited=creditCurrency(p,open.amount);
     if(credited.error)return credited;
+    recordArcadeWin(p,'eggHunt',open.amount);
     return {...open,balance:credited.balance};
    }
    if(open.kind==='xp'){
     const dragon=activeDragon(p);
-    if(dragon){const levels=awardXp(dragon,open.amount);return {...open,dragon:dragon.species,levels};}
+    if(dragon){const levels=awardXp(dragon,open.amount);recordArcadeWin(p,'eggHunt');return {...open,dragon:dragon.species,levels};}
     const credited=creditCurrency(p,10);
     if(credited.error)return credited;
+    recordArcadeWin(p,'eggHunt',10);
     return {kind:'berries',amount:10,balance:credited.balance};
    }
    if(open.kind==='item'){
     if(!giveItem(p,open.item,1))return {error:'Could not add the item to your bag.'};
+    recordArcadeWin(p,'eggHunt');
     return {...open,name:ITEMS[open.item]?.name||open.item};
    }
    return open;

@@ -3,7 +3,7 @@ import {creditCurrency} from '../lib/economy.js';
 import {giveItem,ITEMS} from '../lib/items.js';
 import {awardXp} from '../lib/progression.js';
 import {activeDragon} from '../lib/collection.js';
-import {NEST_CHOICES,NEST_STREAK_BONUS,nestStreak,openNest,todayKey} from '../lib/minigames.js';
+import {NEST_CHOICES,NEST_STREAK_BONUS,nestStreak,openNest,recordArcadeWin,todayKey} from '../lib/minigames.js';
 
 export default {
  name:'nest',
@@ -26,16 +26,19 @@ export default {
    if(open.kind==='berries'){
     const credited=creditCurrency(p,open.amount);
     if(credited.error)return credited;
+    recordArcadeWin(p,'nest',open.amount);
     return {...open,streak,balance:credited.balance};
    }
    if(open.kind==='xp'){
     const dragon=activeDragon(p);
-    if(dragon){const levels=awardXp(dragon,open.amount);return {...open,streak,dragon:dragon.species,levels};}
+    if(dragon){const levels=awardXp(dragon,open.amount);recordArcadeWin(p,'nest');return {...open,streak,dragon:dragon.species,levels};}
     const credited=creditCurrency(p,10);
     if(credited.error)return credited;
+    recordArcadeWin(p,'nest',10);
     return {kind:'berries',amount:10,streak,balance:credited.balance};
    }
    if(!giveItem(p,open.item,1))return {error:'Could not add the item to your bag.'};
+   recordArcadeWin(p,'nest');
    return {...open,streak,name:ITEMS[open.item]?.name||open.item};
   });
   if(result.error)return reply('🪺 '+result.error);

@@ -3,7 +3,7 @@ import {creditCurrency} from '../lib/economy.js';
 import {roleRank,roleOf} from '../lib/roles.js';
 import {groupId} from '../lib/world-events.js';
 import {rollGrid,settleSpin} from './slot.js';
-import {canPay,SLOT_TOURNEY_LOBBY_MS,SLOT_TOURNEY_MAX_ENTRY,SLOT_TOURNEY_MAX_PLAYERS,SLOT_TOURNEY_MIN_ENTRY,SLOT_TOURNEY_SPINS,slotTourneyScores,slotTourneyWinner} from '../lib/minigames.js';
+import {canPay,recordArcadeWin,SLOT_TOURNEY_LOBBY_MS,SLOT_TOURNEY_MAX_ENTRY,SLOT_TOURNEY_MAX_PLAYERS,SLOT_TOURNEY_MIN_ENTRY,SLOT_TOURNEY_SPINS,slotTourneyScores,slotTourneyWinner} from '../lib/minigames.js';
 
 const nameOf=(db,id)=>{const p=db.players?.[id];return p?.whatsappName||p?.username||String(id||'').split('@')[0];};
 const lobbyOpen=(lobby,now)=>lobby&&lobby.status==='open'&&Number(lobby.expiresAt)>now;
@@ -58,6 +58,7 @@ export default {
     const winner=slotTourneyWinner(scores),pot=entry*paid.length;
     const credited=creditCurrency(db.players[winner.id],pot);
     if(credited.error)return credited;
+    recordArcadeWin(db.players[winner.id],'slotTourney',pot);
     const scoreLines=scores
      .sort((a,b)=>b.total-a.total||b.best-a.best)
      .map((score,index)=>(index+1)+'. '+nameOf(db,score.id)+' — '+score.total.toLocaleString('en-US')+' total (best spin '+score.best.toLocaleString('en-US')+')');

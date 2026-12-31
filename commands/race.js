@@ -3,7 +3,7 @@ import {updateDatabase} from '../lib/database.js';
 import {creditCurrency} from '../lib/economy.js';
 import {groupId} from '../lib/world-events.js';
 import {QUESTIONS} from './trivia.js';
-import {RACE_DURATION,RACE_MAX_WINNERS,RACE_PLACES,raceReward} from '../lib/minigames.js';
+import {RACE_DURATION,RACE_MAX_WINNERS,RACE_PLACES,raceReward,recordArcadeWin} from '../lib/minigames.js';
 
 const questionText=(index,prefix)=>[
  '🏁 *SPEED QUIZ RACE*',
@@ -46,6 +46,7 @@ export default {
    const place=race.winners.length+1,reward=raceReward(place);
    const credited=creditCurrency(p,reward);
    if(credited.error)return credited;
+   recordArcadeWin(p,'race',reward);
    race.winners.push({player:sender,place,reward});
    return {correct:true,place,reward,balance:credited.balance,done:race.winners.length>=RACE_MAX_WINNERS};
   });
