@@ -2,6 +2,7 @@ import {readDatabase,updateDatabase} from '../lib/database.js';
 import {groupId} from '../lib/world-events.js';
 import {RAID_BOSSES,RAID_MAX_RIDERS,RAID_MATERIALS,findRaidBoss,raidStart,raidJoin,raidBegin,raidAttack,raidLeave,raidStatus,raidProfile} from '../lib/raids.js';
 import {guildEventLines} from '../lib/guild-progression.js';
+import {sendRaidBossImage} from '../lib/raid-images.js';
 
 const tag=jid=>'@'+String(jid||'').split('@')[0];
 const bossTable=()=>Object.values(RAID_BOSSES).map(b=>b.icon+' *'+b.name+'* — Lv '+b.level+' • '+b.hp.toLocaleString('en-US')+' HP • '+b.phases+' phases\n   Drop: '+(RAID_MATERIALS[b.material]||b.material));
@@ -54,7 +55,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   if(!query)return reply('Usage: '+prefix+'raid start <boss>\nBosses: '+Object.values(RAID_BOSSES).map(b=>b.name).join(', '));
   const r=await updateDatabase(db=>raidStart(db,group,sender,query));
   if(r.error)return reply('🐉 *RAID* \n'+r.error);
-  return reply([
+  return sendRaidBossImage(sock,message,r.boss.id,[
    '✧ ═══ ◈ 𝐑𝐀𝐈𝐃 𝐋𝐎𝐁𝐁𝐘 ◈ ═══ ✧',
    '',
    r.boss.icon+' *'+r.boss.name+'* — Lv '+r.boss.level,
@@ -67,7 +68,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '📨 Friends join with: '+prefix+'raid join',
    '⚔️ Leader starts with: '+prefix+'raid begin',
    '_The lobby closes in 3 minutes._'
-  ].join('\n'),[sender]);
+  ].join('\n'),reply,[sender]);
  }
  if(action==='join'){
   const r=await updateDatabase(db=>raidJoin(db,group,sender));
@@ -77,7 +78,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
  if(action==='begin'){
   const r=await updateDatabase(db=>raidBegin(db,group,sender));
   if(r.error)return reply('🐉 *RAID* \n'+r.error);
-  return reply([
+  return sendRaidBossImage(sock,message,r.bossId,[
    '✧ ═══ ◈ 𝐑𝐀𝐈𝐃 𝐁𝐄𝐆𝐈𝐍𝐒 ◈ ═══ ✧',
    '',
    '🐉 *'+r.bossName+'* awakens!',
@@ -86,7 +87,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '',
    '⚔️ Turn order: '+tag(r.order[0])+' attacks first.',
    'Use: '+prefix+'raid attack <1-4|bond>'
-  ].join('\n'),r.order);
+  ].join('\n'),reply,r.order);
  }
  if(action==='status'){
   const db=await readDatabase(),s=raidStatus(db,group);
@@ -102,7 +103,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '',
    s.state==='lobby'?'⚔️ Leader starts with '+prefix+'raid begin':'🎯 Next turn: '+tag(s.turn)+' — '+prefix+'raid attack <1-4|bond>'
   ];
-  return reply(body.join('\n'),s.order);
+  return sendRaidBossImage(sock,message,s.bossId,body.join('\n'),reply,s.order);
  }
  if(action==='leave'){
   const r=await updateDatabase(db=>raidLeave(db,group,sender));
@@ -134,7 +135,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
     '🎖️ Reputation: Hunter +4, Rider +3 for every rider'
    ];
    for(const x of r.rewards)lines2.push(...guildEventLines(x.guild));
-   return reply(lines2.join('\n'),r.rewards.map(x=>x.id));
+   return sendRaidBossImage(sock,message,r.bossId,lines2.join('\n'),reply,r.rewards.map(x=>x.id));
   }
   lines.push('💥 '+tag(sender)+' used *'+r.move+'*'+(r.bondSkill?' ✦ BOND SKILL':'')+'!');
   lines.push(r.miss?'🌀 The attack missed!':'⚔️ Damage: '+r.damage.toLocaleString('en-US'));
@@ -145,7 +146,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   else lines.push('❤️ '+r.dragonSpecies+' HP: '+r.dragonHp+'/'+r.dragonMaxHp);
   lines.push('');
   lines.push('🎯 Next turn: '+tag(r.nextPlayer)+' — '+prefix+'raid attack <1-4|bond>');
-  return sock?.sendMessage?sock.sendMessage(message.key.remoteJid,{text:lines.join('\n'),mentions:[sender,r.nextPlayer].filter(Boolean)},{quoted:message}):reply(lines.join('\n'));
+  return sendRaidBossImage(sock,message,r.bossId,lines.join('\n'),reply,[sender,r.nextPlayer].filter(Boolean));
  }
  return reply('Unknown raid action. Use '+prefix+'raid for the guide.');
 }};
