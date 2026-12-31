@@ -1,9 +1,9 @@
 const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw'],
- 'guilds & alliances':['guild','guilds'],
- 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','transfer','rest','heal','recruit','swap','prepare'],
+ 'guilds & alliances':['guild','guilds','territory'],
+ 'dragon sanctuary':['dragons','dragon','species','types','classes','party','den','moves','evolve','bond','bondskills','awaken','breed','hatch','sovereign','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
- 'realms & travel':['regions','travel'],
+ 'realms & travel':['regions','travel','explore'],
  'the six forbidden gates':['dungeons','dungeon'],
  'phantom arcade':['trivia','pvp','tournament','tch','slot','play','dl'],
  'the seven eyes':['eyes'],
@@ -49,7 +49,12 @@ const META={
  bond:{aliases:['bonds'],category:'Dragon Sanctuary',usage:'[<slot 1-6>|skills]',cooldown:'None',description:'View dragon bond titles, personality traits, Bond Skills and Awakening status. Traits unlock at Trusted bond (25).'},
  bondskills:{aliases:['bsk'],category:'Dragon Sanctuary',cooldown:'None',description:'List Bond Skills for your party. A Soulbound dragon (bond 100) can use its Bond Skill once per wild battle with !battlefight bond.'},
  awaken:{aliases:['awk'],category:'Dragon Sanctuary',usage:'<party slot 1-6>',cooldown:'None',description:'Awaken a level 100 dragon with Soulbound bond. Awakening gives +10% attack, defense and speed and raises Bond Skill power.'},
- raid:{aliases:['raids','rd'],category:'The Hunting Grounds',usage:'start <boss>|join|begin|attack <slot|bond>|status|leave|rewards',cooldown:'None',description:'Team up with 1 to 5 riders against a shared raid boss with phases. Rewards follow damage share.'}
+ raid:{aliases:['raids','rd'],category:'The Hunting Grounds',usage:'start <boss>|join|begin|attack <slot|bond>|status|leave|rewards',cooldown:'None',description:'Team up with 1 to 5 riders against a shared raid boss with phases. Rewards follow damage share.'},
+ breed:{aliases:['breeding','br'],category:'Dragon Sanctuary',usage:'[<slotA> <slotB>|info <slot>]',cooldown:'5m after breeding',description:'Breed two healthy party dragons at level 20+ with Trusted bond. Eggs inherit genes and a trait, and can carry a rare mutation.'},
+ hatch:{aliases:['eggs','hx'],category:'Dragon Sanctuary',usage:'',cooldown:'None',description:'Hatch breeding eggs that are ready. Hatchlings join your party or den.'},
+ explore:{aliases:['exploration','expedition','ex'],category:'Realms & Travel',usage:'[status]',cooldown:'2m for Players and Officers; Mods and above bypass',description:'Explore your current region for Berries, items and secrets. Secrets unlock at 25, 50, 75 and 100 progress and raise active dragon bond.'},
+ territory:{aliases:['territories','war','tw'],category:'Guilds & Alliances',usage:'[info <region>|challenge <region>]',cooldown:'None',description:'Seasonal guild territory wars. Leaders spend guild treasury Berries to challenge a region; members earn war points from normal activity.'},
+ sovereign:{aliases:['sovereigns','trial','trials','sov'],category:'Dragon Sanctuary',usage:'[<slot> <trial>]',cooldown:'None',description:'Endgame trials for awakened level 100 Soulbound dragons. Spend a raid material to win a Sovereign title and +10% ATK, DEF and SPD.'}
 };
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function categoryFor(name){for(const [category,names] of Object.entries(CATEGORIES))if(names.includes(name))return category;return 'Other';}

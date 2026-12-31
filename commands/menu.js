@@ -44,7 +44,9 @@ export default {
         [c('guild top'), 'View guild rankings with leaders only'],
         [c('guild donate 1000'), 'Donate Berries to the guild treasury'],
         [c('guild upgrade'), 'Leader starts a guild project for Guild XP'],
-        [c('guild mission'), 'View the weekly guild mission']
+        [c('guild mission'), 'View the weekly guild mission'],
+        [c('territory'), 'View guild territory wars'],
+        [c('territory challenge forest'), 'Leader declares a war for a region']
       ]],
       ['🐲 *DRAGON SANCTUARY*', [
         [c('dragons'), 'View your collection'],
@@ -60,6 +62,11 @@ export default {
         [c('bond'), 'View dragon bond, traits and Bond Skills'],
         [c('bondskills'), 'View all Bond Skills'],
         [c('awaken 1'), 'Awaken a level 100 Soulbound dragon'],
+        [c('breed'), 'View breeding parents and eggs'],
+        [c('breed 1 2'), 'Breed two party dragons for an egg'],
+        [c('hatch'), 'Hatch ready breeding eggs'],
+        [c('sovereign'), 'View Sovereign trials for awakened dragons'],
+        [c('sovereign 1 ashen'), 'Attempt a Sovereign trial'],
         [c('transfer'), 'Move dragons between party and den'],
         [c('gdn 2 @to @player'), 'Gift a non-starter party dragon to a tagged player or message reply'],
         [c('rest'), 'Rest party dragons only (not den)'],
@@ -84,7 +91,9 @@ export default {
       ]],
       ['🧭 *REALMS & TRAVEL*', [
         [c('regions'), 'Discover regions'],
-        [c('travel'), 'Travel between unlocked regions']
+        [c('travel'), 'Travel between unlocked regions'],
+        [c('explore'), 'Explore the current region for secrets'],
+        [c('explore status'), 'View exploration progress for all regions']
       ]],
       ['🌀 *THE SIX FORBIDDEN GATES*', [
         [c('dungeons'), 'Discover dungeon gates'],
