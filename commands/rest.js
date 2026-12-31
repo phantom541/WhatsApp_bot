@@ -1,5 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {world} from '../lib/world-events.js';
+import {raidFainted} from '../lib/raids.js';
 import {ensureMoves} from '../lib/moves.js';
 import {ensureCollection} from '../lib/collection.js';
 import {card} from '../lib/theme.js';
@@ -9,6 +10,7 @@ export default {name:'rest',requiresStarter:true,description:'Restore your party
   const p=db.players?.[sender];if(!p)return {error:'Register first.'};
   const activeBattle=Object.values(world(db).battles).some(b=>b&&(b.player===sender||b.opponent===sender));
   if(p.activeEncounter||p.dungeonBattle||activeBattle)return {error:'⚔️ You cannot rest during a battle. Finish, lose, or leave the battle first.'};
+  if(raidFainted(db,sender))return {error:'💀 Your dragon fell in this raid. You cannot rest until the raid ends.'};
   ensureCollection(p);
   const party=[];
   for(const id of p.party){

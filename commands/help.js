@@ -1,23 +1,24 @@
 export const CATEGORIES={
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
- 'dragon sanctuary':['dragons','dragon','species','allcreatures','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
+ 'dragon sanctuary':['dragons','dragon','species','allcreatures','mythicals','mythicalinfo','mythicalmoves','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
  'the hunting grounds':['hunt','spawn','catch','battle','battlefight','flee','colossus','raid'],
  'realms & travel':['regions','travel','explore'],
  'the six forbidden gates':['dungeons','dungeon'],
- 'phantom arcade':['trivia','pvp','tournament','tch','slot','play','dl','egghunt','guessdragon','dice','memory','nest','race','slottourney','arcadelb'],
+ 'phantom arcade':['trivia','pvp','tournament','tch','slot','play','dl','sticker','egghunt','guessdragon','dice','memory','nest','race','slottourney','arcadelb'],
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank','reputation','artifacts'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','evalgrant','evalrevoke','eval'],
+ 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','spawnmythical','gmythical','evalgrant','evalrevoke','eval'],
  'group & moderation':['open','close','lock','unlock','kick','add','promote','demote','mute','unmute','antilink','antispam','warn','warnings','delete','tagall','hidetag','setname','setdesc','setpp','link','revoke','welcome','goodbye','setwelcome','groupinfo','admins','members','owner','truth','dare','ship']
 };
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 const META={
  guild:{aliases:['g'],category:'Guilds & Alliances',usage:'[create <name>|invite|join <code>|info [number|name]|members [number|name]|leave|list|top|promote|demote|kick|leader|disband]',cooldown:'None',description:'Found a rider guild, invite members, assign officers and inspect guild assets, member count and full roster. Rankings show only the leader.'},
  guilds:{aliases:['gs','guilddirectory'],category:'Guilds & Alliances',usage:'',cooldown:'None',description:'List all guild names only. Use guild info <number|name> to inspect a guild.'},
- play:{aliases:['song','music'],category:'Phantom Arcade',usage:'<song name or link>',cooldown:'None',description:'Download a song by name or link and send it as a WhatsApp audio file. Needs yt-dlp and ffmpeg on the bot host.'},
- dl:{aliases:['video','download'],category:'Phantom Arcade',usage:'<link>',cooldown:'None',description:'Download a video up to 720p and 64 MB from a link and send it to the chat. Needs yt-dlp and ffmpeg on the bot host.'},
+ play:{aliases:['song','music'],category:'Phantom Arcade',usage:'<song name or link>',cooldown:'30s for Players and Officers; Mods and above bypass',description:'Search YouTube for a song, download the audio and send it as an mp3 with the title and thumbnail. Max 16 MB. Needs yt-dlp and ffmpeg on the bot host.'},
+ dl:{aliases:['video','download'],category:'Phantom Arcade',usage:'<link>',cooldown:'30s for Players and Officers; Mods and above bypass',description:'Download a video from TikTok, Instagram, YouTube, X or Facebook and send it to the chat. Max 64 MB; falls back to 360p when the file is too large. Needs yt-dlp and ffmpeg on the bot host.'},
+ sticker:{aliases:['stick','makesticker'],category:'Phantom Arcade',usage:'reply to an image',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Turn a replied image, or an image with the caption '+ '!sticker, into a square 512x512 WebP sticker. Max 16 MB.'},
  creator:{aliases:['console'],category:'Staff & Management',cooldown:'None',description:'Creator-only player asset console. Inspect riders, set gold/bank/XP, adjust dragon levels, grant dragons and items.'},
  eval:{aliases:['exec'],category:'Staff & Management',usage:'<JavaScript code>',cooldown:'None',description:'Run JavaScript in COCO runtime. Creator or explicitly granted eval users only; private chat only.'},
  evalgrant:{aliases:['grant-eval'],category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Creator-only grant of eval access to a trusted player.'},

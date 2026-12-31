@@ -3,6 +3,9 @@ import {roleOf} from '../lib/roles.js';
 import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
+import {dragonSpeciesInfo} from '../lib/dragons.js';
+import {recordMythicalAcquisition} from '../lib/mythicals.js';
+import {equipTopMythicalMoves} from '../lib/moves.js';
 import {addDragon,ensureCollection} from '../lib/collection.js';
 import {ALL_GOODS} from '../lib/catalog.js';
 import {giveItem} from '../lib/items.js';
@@ -74,8 +77,11 @@ export default {
    }
    if(action==='dragon'){
     const species=args.slice(2).join(' ');
-    const dragon=createCapturedDragon({species,level:10});
+    const metadata=dragonSpeciesInfo(species);
+    if(metadata?.mythical&&roleOf(db,phone)!=='creator')return '⛔ Only the Creator can grant Mythical dragons.';
+    const dragon=createCapturedDragon({species,level:metadata?.mythical?100:10});
     if(!dragon)return 'Unknown dragon species. Check '+prefix+'classes.';
+    if(dragon.mythical){equipTopMythicalMoves(dragon);recordMythicalAcquisition(dragon,'creator-dragon',phoneDigits(phone));}
     dragon.isStarter=false;dragon.tradable=true;
     const location=addDragon(p,dragon);
     logStaff(db,phone,'creator-dragon',dragon.species+' to '+target);

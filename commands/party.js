@@ -36,7 +36,7 @@ function dragonDetails(d,index,prefix,allMoves=false){
   '『 '+safe(d.species)+' 』',
   'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.combatType||d.dragonClass|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
   'THREAT  ▸ '+(colossus?'UNIQUE • LV.100':'LV.'+(Number(d.level)||1)),
-  'EXPERIENCE  ▸ '+xp.totalXp.toLocaleString('en-US')+' XP total',
+  'EXPERIENCE  ▸ '+xp.totalXp.toLocaleString('en-US')+' XP',
   'LEVEL PROGRESS  ▸ '+(xp.maxed?'MAX LEVEL':xp.xp.toLocaleString('en-US')+' / '+xp.needed.toLocaleString('en-US')+' XP  ('+xp.toNext.toLocaleString('en-US')+' to next)'),
   '',
   '❤️ 𝐕𝐈𝐓𝐀𝐋𝐒  /  𝐂𝐎𝐌𝐁𝐀𝐓 𝐃𝐀𝐓𝐀',
@@ -86,7 +86,7 @@ export default {
     '*#'+(i+1)+'*',
     '🔰 *Name:* '+safe(d.species)+(lead?.id===d.id?' ⭐':'')+(isColossus(d)?' 🌌':''),
     '🏹 *Level:* '+xp.level,
-    '⚡ *XP:* '+xp.totalXp.toLocaleString('en-US')+' total',
+    '⚡ *XP:* '+xp.totalXp.toLocaleString('en-US'),
     '📈 *Progress:* '+(xp.maxed?'MAX LEVEL':xp.xp.toLocaleString('en-US')+' / '+xp.needed.toLocaleString('en-US')+' XP'),
     '🔋 *HP:* '+hp.toLocaleString('en-US')+' / '+max.toLocaleString('en-US'),
     '♻️ *State:* '+hpState(d)

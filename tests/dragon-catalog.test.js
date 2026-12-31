@@ -26,7 +26,8 @@ test('wild encounters respect regional class and species rarity',()=>{
   const species=dragonSpeciesInfo(wild.species);
   assert.ok(species,wild.species);
   assert.equal(wild.rarity,species.rarity);
-  if(species.classes?.includes('alpha'))assert.equal(wild.region,region);
+  if(species.mythical){assert.ok(wild.level>=18&&wild.level<=26,wild.species);}
+  else if(species.classes?.includes('alpha'))assert.equal(wild.region,region);
   else assert.ok(REGIONS[region].classes.includes(species.dragonClass),wild.species);
  }
 });

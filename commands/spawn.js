@@ -4,6 +4,8 @@ import {updateDatabase} from '../lib/database.js';
 import {ensureCollection} from '../lib/collection.js';
 import {generateWild,REGIONS,speciesRegion,rarityHint} from '../lib/regions.js';
 import {dragonSpeciesInfo,DRAGON_CLASSES} from '../lib/dragons.js';
+import {mythicalInfo} from '../lib/mythicals.js';
+import {combatStats,dragonProfile} from '../lib/dragon-combat-profile.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
 import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/spawn-fee.js';
 import {logStaff,staffState} from '../lib/admin.js';
@@ -20,6 +22,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
   // Non-staff arguments are deliberately ignored. Only recognized staff can choose a species.
   const selectedInfo=isStaff&&requested?dragonSpeciesInfo(requested):null;
   if(isStaff&&requested&&!selectedInfo)return {error:'Unknown dragon: '+requested+'. Use an exact species name, or '+prefix+'spawndragon for a random dragon.'};
+  if(selectedInfo?.mythical&&role!=='creator')return {error:'⛔ Only the Creator can manually spawn a Mythical dragon. Mythicals can still appear through natural hunts.'};
   const now=Date.now();
   if(group&&(world(db).spawns[group]||world(db).battles[group]))return {error:'This group already has a spawn or battle.'};
   if(p.activeEncounter||p.pendingRecruit)return {error:'Finish your current encounter first.'};
@@ -32,8 +35,14 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
    const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===selectedInfo.dragonClass||d.label.toLowerCase()===String(selectedInfo.dragonClass).toLowerCase());
    const dragonClass=classEntry?.[1];
    const forcedRegion=speciesRegion(selectedInfo),encounterRegion=forcedRegion||region;
-   const level=Math.max(1,Math.min(30,p.dragons?.[0]?.level||1)),hp=24+level*9;
-   encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:dragonClass?.label||selectedInfo.dragonClass||'Unknown',emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region:encounterRegion,createdAt:now};
+   const label=dragonClass?.label||selectedInfo.dragonClass||'Unknown';
+   if(selectedInfo.mythical){
+    const myth=mythicalInfo(selectedInfo.species),level=100,stats=combatStats(selectedInfo.species,selectedInfo.dragonClass,level,5),profile=dragonProfile(selectedInfo.species,selectedInfo.dragonClass);
+    encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:label,classes:[selectedInfo.dragonClass],isAlpha:false,mythical:true,mythicalClass:selectedInfo.mythicalClass,mythicalWeakness:myth?.weakness,mythicalResist:myth?.passive?.resist,ability:myth?.ability,emoji:'🌟',level,hp:stats.maxHp,maxHp:stats.maxHp,attack:stats.attack,defense:stats.defense,speed:stats.speed,armor:stats.armor,firepower:stats.firepower,shotLimit:stats.shotLimit,venom:stats.venom,jawStrength:stats.jawStrength,stealth:stats.stealth,explorerRatings:stats.explorerRatings,explorerEstimated:stats.explorerEstimated,role:profile.role,combatType:profile.type,rarity:selectedInfo.rarity||'Mythic',region:encounterRegion,powerTier:5,origin:'Mythical',mythicalTopMoves:true,createdAt:now};
+   }else{
+    const level=Math.max(1,Math.min(30,p.dragons?.[0]?.level||1)),hp=24+level*9;
+    encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:label,emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region:encounterRegion,createdAt:now};
+   }
   }
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group is busy.'};}
   else p.activeEncounter=encounter;

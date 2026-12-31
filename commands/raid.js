@@ -142,7 +142,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   if(r.phaseUp)lines.push('🌀 *Phase '+r.phase+'!* '+r.bossName+' changes its attack pattern.');
   lines.push('❤️ '+r.bossName+' HP: '+r.hp.toLocaleString('en-US')+'/'+r.maxHp.toLocaleString('en-US')+'  •  Phase '+r.phase+'/'+r.phaseCount);
   lines.push('🛡️ '+r.bossName+' used *'+r.counter.move+'*: '+r.counter.damage+' damage to *'+r.dragonSpecies+'*');
-  if(r.fainted)lines.push('💀 *'+r.dragonSpecies+'* fainted! Swap or heal before your next turn.');
+  if(r.fainted)lines.push('💀 *'+r.dragonSpecies+'* fainted! Swap to a healthy dragon before your next turn. Healing is locked for the rest of this raid.');
   else lines.push('❤️ '+r.dragonSpecies+' HP: '+r.dragonHp+'/'+r.dragonMaxHp);
   lines.push('');
   lines.push('🎯 Next turn: '+tag(r.nextPlayer)+' — '+prefix+'raid attack <1-4|bond>');

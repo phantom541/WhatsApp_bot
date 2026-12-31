@@ -5,7 +5,8 @@ import {phoneDigits} from '../lib/identity.js';
 import {dragonSpeciesInfo} from '../lib/dragons.js';
 import {addDragon} from '../lib/collection.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
-import {speciesMoves} from '../lib/moves.js';
+import {speciesMoves,equipRandomMythicalMoves,equipTopMythicalMoves} from '../lib/moves.js';
+import {recordMythicalAcquisition} from '../lib/mythicals.js';
 import {combatStats} from '../lib/dragon-combat-profile.js';
 import {COLOSSI,createColossus} from '../lib/colossi.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
@@ -24,11 +25,14 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
    d=createColossus(index);d.level=100;d.hp=d.maxHp;d.moves=colossusMoves(d).map(move=>({...move}));
   }else{
    const metadata=dragonSpeciesInfo(species);if(!metadata)return 'Unknown dragon species. Check '+prefix+'species.';
-   const info={species:metadata.species,level,maxHp:1,hp:1,attack:1,defense:1,speed:1,rarity:'Rare'};
+   if(metadata.mythical&&roleOf(db,phone)!=='creator')return '⛔ Only the Creator can manually spawn or give Mythical dragons.';
+   const isMythical=Boolean(metadata.mythical),grantedLevel=isMythical?100:level;
+   const info={species:metadata.species,level:grantedLevel,maxHp:1,hp:1,attack:1,defense:1,speed:1,rarity:'Rare'};
    d=createCapturedDragon(info);if(!d)return 'Could not create that dragon.';
-   const stats=combatStats(d.species,d.dragonClass,level,d.powerTier);Object.assign(d,{level,xp:0,maxHp:stats.maxHp,hp:stats.maxHp,attack:stats.attack,defense:stats.defense,speed:stats.speed});
+   const stats=combatStats(d.species,d.dragonClass,grantedLevel,d.powerTier);Object.assign(d,{level:grantedLevel,xp:0,maxHp:stats.maxHp,hp:stats.maxHp,attack:stats.attack,defense:stats.defense,speed:stats.speed});
    d.moves=shuffle(speciesMoves(d)).slice(0,4);d.isStarter=false;d.tradable=true;
+   if(d.mythical){equipTopMythicalMoves(d);recordMythicalAcquisition(d,'staff-spawn',phone);}
   }
-  const location=addDragon(recipient.player,d,destination);logStaff(db,phone,'staffcreature',kind+' '+d.species+' Lv'+level+' to '+target+' '+location);return {species:d.species,level,location};
- });return reply(r.error||'✨ Granted *'+r.species+' Lv '+r.level+'* to the player’s '+r.location+'.\n🎲 Four techniques assigned at random.');
+  const location=addDragon(recipient.player,d,destination);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical)};
+ });return reply(r.error||'✨ Granted *'+r.species+' Lv '+r.level+'* to the player’s '+r.location+'.\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.'));
 }};

@@ -2,6 +2,9 @@ import {updateDatabase,readDatabase} from '../lib/database.js';
 import {ensureCollection,addDragon,activeDragon} from '../lib/collection.js';
 import {hasStarter} from '../lib/eligibility.js';
 import {groupId,world} from '../lib/world-events.js';
+import {roleOf} from '../lib/roles.js';
+import {logStaff} from '../lib/admin.js';
+import {isMythicalSpecies} from '../lib/mythicals.js';
 
 const starterDragon=(p,d)=>Boolean(d?.creatorBound||d?.isStarter===true||d?.starterGrowth===true||d?.starterOrigin||(p?.starterDragonId&&d?.id===p.starterDragonId));
 const cleanName=p=>String(p?.whatsappName||p?.username||p?.name||'Rider').replace(/[\\*_~]/g,'').slice(0,50);
@@ -10,7 +13,7 @@ export default {
  name:'gdn',
  aliases:['give dragon'],
  description:'Gift a non-starter dragon from your party to another player',
- async execute({sender,reply,args,prefix,message}){
+ async execute({sender,reply,args,prefix,message,phone}){
   const mentions=message.message?.extendedTextMessage?.contextInfo?.mentionedJid||[];
   const quoted=message.message?.extendedTextMessage?.contextInfo?.participant;
   const target=quoted&&quoted!==sender?quoted:mentions.find(jid=>jid!==sender);
@@ -35,12 +38,15 @@ export default {
    const dragon=giver.dragons.find(d=>d&&typeof d==='object'&&d.id===id);
    if(!dragon)return {error:'That dragon is missing from your collection.'};
    if(starterDragon(giver,dragon))return {error:'Starter dragons are permanently non-tradable. Choose another party dragon.'};
+   const mythical=Boolean(dragon.mythical)||isMythicalSpecies(dragon.species);
+   if(mythical&&roleOf(db,phone)!=='creator')return {error:'Only the Creator can give a Mythical dragon to another player.'};
    if(receiver.dragons.some(d=>d&&typeof d==='object'&&d.id===dragon.id))return {error:'That dragon is already registered to the recipient.'};
    giver.dragons=giver.dragons.filter(d=>d.id!==id);
    giver.party=giver.party.filter(x=>x!==id);
    giver.den=(giver.den||[]).filter(x=>x!==id);
    if(giver.activeDragonId===id)giver.activeDragonId=activeDragon(giver)?.id||giver.party[0];
    dragon.giftedFrom=sender;dragon.giftedAt=Date.now();
+   if(mythical)logStaff(db,phone,'gmythical',dragon.species+' from '+sender+' to '+target);
    const destination=addDragon(receiver,dragon);
    return {species:dragon.species,level:dragon.level||1,destination,giver:cleanName(giver),receiver:cleanName(receiver)};
   });

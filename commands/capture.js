@@ -8,6 +8,7 @@ import {recordQuest} from '../lib/quests.js';
 import {recordReputation} from '../lib/reputation.js';
 import {recordGuildEvent,guildEventLines} from '../lib/guild-progression.js';
 import {randomInt} from 'node:crypto';
+import {recordMythicalAcquisition} from '../lib/mythicals.js';
 const RELEASE_WORDS=['release','free','letgo','skip','no','ignore'];
 export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,description:'Catch a defeated wild dragon with a Mart supply, or release it',async execute({sender,reply,args,prefix}){
  const action=String(args[0]||'').toLowerCase().replace(/[-_ ]/g,'');
@@ -31,6 +32,7 @@ export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,de
   e.captureTool=tool;const chance=captureChance(e);
   if(randomInt(100)>=chance){p.pendingCapture=null;return {failed:true,chance,species:e.species};}
   const d=createCapturedDragon(e);if(!d)return {error:'Could not create the captured dragon.'};
+  if(d.mythical)recordMythicalAcquisition(d,'natural-capture',sender);
   const location=addDragon(p,d);p.pendingCapture=null;p.wildCatches=(Number(p.wildCatches)||0)+1;recordQuest(p,'catch');recordReputation(p,'capture');const guildEvent=recordGuildEvent(db,sender,'capture');return {caught:true,species:d.species,location,chance,guildEvent};
  });
  if(r.error)return reply(r.error);

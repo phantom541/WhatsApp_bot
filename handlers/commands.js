@@ -5,9 +5,15 @@ import join from '../commands/join.js';
 import leave from '../commands/leave.js';
 import play from '../commands/play.js';
 import downloadMedia from '../commands/dl.js';
+import sticker from '../commands/sticker.js';
 import guild from '../commands/guild.js';
 import guilds from '../commands/guilds.js';
 import colossus from '../commands/colossus.js';
+import mythicals from '../commands/mythicals.js';
+import mythicalinfo from '../commands/mythicalinfo.js';
+import mythicalmoves from '../commands/mythicalmoves.js';
+import spawnmythical from '../commands/spawnmythical.js';
+import gmythical from '../commands/gmythical.js';
 import pvp from '../commands/pvp.js';
 import tournament from '../commands/tournament.js';
 import species from '../commands/species.js';
@@ -163,8 +169,8 @@ import {reportError} from '../lib/error-handler.js';
 import {moderateGroupMessage} from '../lib/group-moderation.js';
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
 
-const commandList=[restart,announce,group,join,leave,play,downloadMedia,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,learnset,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign,soul,corruption,fuse,personality,nemesis,pay,egghunt,guessdragon,dice,memory,nest,race,slottourney,arcadelb,kick,add,promote,demote,mute,unmute,antilink,antispam,warn,warnings,deleteCmd,tagall,hidetag,setname,setdesc,setpp,link,revoke,welcome,goodbye,setwelcome,groupinfo,admins,members,owner,truth,dare,ship,openCmd,closeCmd,lockCmd,unlockCmd];
-const COMMAND_COOLDOWNS={hunt:60_000,spawn:60_000,heal:160_000,rest:5*60_000,trivia:2*60_000,slot:10_000};
+const commandList=[restart,announce,group,join,leave,play,downloadMedia,sticker,guild,guilds,achievements,titles,trivia,pvp,tournament,colossus,mythicals,mythicalinfo,mythicalmoves,spawnmythical,gmythical,species,types,leaderboard,rank,ping,cococheck,bot,menu,register,profile,starter,dragons,allcreatures,learnset,dragon,classes,dungeons,dungeon,starthunt,starterdrgon,hunt,battle,flee,rest,heal,catchDragon,capture,battlefight,recruit,swap,bag,moves,teach,replacemove,removeMove,mart,shop,buy,equipcharm,use,prepare,regions,travel,evolve,party,den,transfer,gdn,spawn,wild,daily,staff,quests,claimquest,ban,cmdban,unban,botmode,groupmode,grant,staffperks,stafflog,grantitem,staffheal,resetplayer,setcoins,staffdragon,inspectrider,forgedragon,setdragonlevel,eyes,grantEye,addmod,addowner,slot,bank,deposit,withdraw,creator,tch,evalCommand,evalgrant,evalrevoke,reputation,artifacts,raid,bond,awaken,breed,hatch,explore,territory,sovereign,soul,corruption,fuse,personality,nemesis,pay,egghunt,guessdragon,dice,memory,nest,race,slottourney,arcadelb,kick,add,promote,demote,mute,unmute,antilink,antispam,warn,warnings,deleteCmd,tagall,hidetag,setname,setdesc,setpp,link,revoke,welcome,goodbye,setwelcome,groupinfo,admins,members,owner,truth,dare,ship,openCmd,closeCmd,lockCmd,unlockCmd];
+const COMMAND_COOLDOWNS={hunt:60_000,spawn:60_000,heal:160_000,rest:5*60_000,trivia:2*60_000,slot:10_000,play:30_000,dl:30_000,sticker:10_000};
 const cooldownText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<60)return total+'s';const minutes=Math.floor(total/60),seconds=total%60;return minutes+'m'+(seconds?' '+seconds+'s':'');};
 const commands=new Map();
 for(const c of commandList){
