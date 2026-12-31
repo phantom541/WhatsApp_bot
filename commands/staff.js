@@ -30,8 +30,9 @@ export default {
   const result=await updateDatabase(db=>{
    staffState(db);ensureRoles(db);
    const actor=roleOf(db,phone),other=roleOf(db,target);
-   if(!canManage(actor,kind))return 'Bot staff permissions required. Your role ('+actor+') cannot manage '+kind+'s.';
-   if(other!=='player'&&!canManage(actor,other))return 'That staff member is protected from your role.';
+   const ownerOverride=kind==='owner'&&['owner','creator'].includes(actor);
+   if(!canManage(actor,kind)&&!ownerOverride)return 'Bot staff permissions required. Your role ('+actor+') cannot manage '+kind+'s.';
+   if(other!=='player'&&!canManage(actor,other)&&!(actor==='owner'&&other==='owner'))return 'That staff member is protected from your role.';
    const list=kind==='owner'?db.botOwners:kind==='officer'?db.botOfficers:db.botMods;
    if(action==='add'){
     if(db.staffDiscipline?.[target]?.promotionLockedUntil&&Date.parse(db.staffDiscipline[target].promotionLockedUntil)>Date.now()){

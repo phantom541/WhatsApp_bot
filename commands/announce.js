@@ -10,8 +10,8 @@ export default {
  aliases:['announcement','broadcast'],
  description:'Preview and confirm a creator announcement to every group COCO has joined',
  async execute({phone,reply,args,prefix,sock}){
-  if(roleOf(await readDatabase(),phone)!=='creator'){
-   return reply('⛔ Only the Creator can send group-wide announcements.');
+  if(!['owner','creator'].includes(roleOf(await readDatabase(),phone))){
+   return reply('⛔ Only an Owner or the Creator can send group-wide announcements.');
   }
   const action=(args[0]||'').toLowerCase();
   const key=String(phone||'creator');

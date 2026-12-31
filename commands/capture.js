@@ -8,10 +8,21 @@ import {recordQuest} from '../lib/quests.js';
 import {recordReputation} from '../lib/reputation.js';
 import {recordGuildEvent,guildEventLines} from '../lib/guild-progression.js';
 import {randomInt} from 'node:crypto';
-export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,description:'Use a Mart capture supply to catch a defeated wild dragon',async execute({sender,reply,args,prefix}){
+const RELEASE_WORDS=['release','free','letgo','skip','no','ignore'];
+export default {name:'capture',aliases:['catchdefeated'],requiresStarter:true,description:'Catch a defeated wild dragon with a Mart supply, or release it',async execute({sender,reply,args,prefix}){
+ const action=String(args[0]||'').toLowerCase().replace(/[-_ ]/g,'');
+ if(RELEASE_WORDS.includes(action)){
+  const released=await updateDatabase(db=>{
+   const p=db.players[sender],e=p.pendingCapture;
+   if(!e)return {error:'No defeated wild dragon is waiting. Defeat one first.'};
+   p.pendingCapture=null;
+   return {species:e.species};
+  });
+  return reply(released.error||'🕊️ You let '+released.species+' go. It is free, and you can hunt again.');
+ }
  const normalized=args.map(x=>String(x).toLowerCase().replace(/[-_ ]/g,'')),toolIndex=normalized.findIndex(x=>CAPTURE_TOOLS[x]),tool=toolIndex>=0?normalized[toolIndex]:'';
  const name=args.filter((_,i)=>i!==toolIndex).join(' ').trim();
- if(!tool)return reply('Usage: '+prefix+'battle capture use <item name>');
+ if(!tool)return reply('Usage: '+prefix+'capture <item name> to catch the defeated dragon, or '+prefix+'capture release to let it go.');
  const r=await updateDatabase(db=>{
   const p=db.players[sender],e=p.pendingCapture;if(!e)return {error:'No defeated wild dragon waiting to be caught. Defeat one first.'};
   if(name&&normalizeDragonName(name)!==normalizeDragonName(e.species))return {error:'The defeated dragon waiting is '+e.species+'.'};

@@ -2,6 +2,7 @@ import {readDatabase} from '../lib/database.js';
 import {ensureCollection,activeDragon} from '../lib/collection.js';
 import {ensureMoves,speciesMoves} from '../lib/moves.js';
 import {isColossusEntity} from '../lib/colossus-moves.js';
+import {dragonXpState} from '../lib/progression.js';
 
 const safe=value=>String(value??'').replace(/[\u0000-\u001F*_~]/g,'').slice(0,80);
 const hpState=d=>{
@@ -25,7 +26,7 @@ function dragonDetails(d,index,prefix,allMoves=false){
  const maxHp=Math.max(1,Number(d.maxHp??d.hp??1)),moves=allMoves?speciesMoves(d).slice(0,6):d.moves.slice(0,isColossus(d)?6:4);
  const colossus=isColossus(d),title=colossus?'🌌 *SHANGRI-LA FRONTIER | COLOSSUS*':'🐉 *HUNTER SYSTEM | DRAGON*';
  const hp=Number(d.hp)||0,atk=Number(d.attack)||0,def=Number(d.defense)||0,spd=Number(d.speed)||0;
- const bar=hpBar(d),totalXp=Math.max(0,Math.floor(Number(d.totalXp)||0))||Math.max(0,Math.floor(Number(d.xp)||0));
+ const bar=hpBar(d),xp=dragonXpState(d);
  return [
   '✧ ═══ ◈ '+(colossus?'𝐂𝐎𝐋𝐎𝐒𝐒𝐔𝐒 𝐃𝐎𝐒𝐒𝐈𝐄𝐑':'𝐃𝐑𝐀𝐆𝐎𝐍 𝐒𝐎𝐔𝐋 𝐒𝐂𝐀𝐍')+' ◈ ═══ ✧',
   title,
@@ -35,7 +36,8 @@ function dragonDetails(d,index,prefix,allMoves=false){
   '『 '+safe(d.species)+' 』',
   'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.combatType||d.dragonClass|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
   'THREAT  ▸ '+(colossus?'UNIQUE • LV.100':'LV.'+(Number(d.level)||1)),
-  'EXPERIENCE  ▸ '+totalXp.toLocaleString('en-US')+' XP',
+  'EXPERIENCE  ▸ '+xp.totalXp.toLocaleString('en-US')+' XP total',
+  'LEVEL PROGRESS  ▸ '+(xp.maxed?'MAX LEVEL':xp.xp.toLocaleString('en-US')+' / '+xp.needed.toLocaleString('en-US')+' XP  ('+xp.toNext.toLocaleString('en-US')+' to next)'),
   '',
   '❤️ 𝐕𝐈𝐓𝐀𝐋𝐒  /  𝐂𝐎𝐌𝐁𝐀𝐓 𝐃𝐀𝐓𝐀',
   '❤️ HP  '+hp.toLocaleString('en-US')+' / '+maxHp.toLocaleString('en-US'),
@@ -79,12 +81,13 @@ export default {
    const id=p.party[i];
    const d=id?p.dragons.find(x=>x&&typeof x==='object'&&String(x.id)===String(id)):null;
    if(!d){rows.push('*#'+(i+1)+'*\n🔰 *Name:* Vacant');continue;}
-   const hp=Number(d.hp)||0,max=Math.max(1,Number(d.maxHp)||hp||1),totalXp=Math.max(0,Math.floor(Number(d.totalXp)||0))||Math.max(0,Math.floor(Number(d.xp)||0));
+   const hp=Number(d.hp)||0,max=Math.max(1,Number(d.maxHp)||hp||1),xp=dragonXpState(d);
    rows.push([
     '*#'+(i+1)+'*',
     '🔰 *Name:* '+safe(d.species)+(lead?.id===d.id?' ⭐':'')+(isColossus(d)?' 🌌':''),
-    '🏹 *Level:* '+(Number(d.level)||1),
-    '⚡ *XP:* '+totalXp.toLocaleString('en-US'),
+    '🏹 *Level:* '+xp.level,
+    '⚡ *XP:* '+xp.totalXp.toLocaleString('en-US')+' total',
+    '📈 *Progress:* '+(xp.maxed?'MAX LEVEL':xp.xp.toLocaleString('en-US')+' / '+xp.needed.toLocaleString('en-US')+' XP'),
     '🔋 *HP:* '+hp.toLocaleString('en-US')+' / '+max.toLocaleString('en-US'),
     '♻️ *State:* '+hpState(d)
    ].join('\n'));

@@ -35,11 +35,11 @@ export default {
  aliases:['revoke-eval'],
  description:'Creator-only revoke eval access from a player',
  async execute({phone,reply,args,message,prefix}){
-  if(roleOf(await readDatabase(),phone)!=='creator')return reply('⛔ Only the Creator can revoke eval access.');
+  if(!['owner','creator'].includes(roleOf(await readDatabase(),phone)))return reply('⛔ Only an Owner or the Creator can revoke eval access.');
   const target=targetNumber(args,message);
   if(target.length<8||target.length>15)return reply('Reply directly to the player or mention them. Usage: '+prefix+'evalrevoke @player\nIf WhatsApp sends a hidden LID instead of a phone JID, use the player phone number with country code.');
   const result=await updateDatabase(db=>{
-   if(roleOf(db,phone)!=='creator')return 'Creator access only.';
+   if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access only.';
    db.evalAllowed||=[];
    const index=db.evalAllowed.indexOf(target);
    if(index<0)return 'That player does not have eval access.';

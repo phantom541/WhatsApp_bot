@@ -4,7 +4,7 @@ import {bondLine,bondTraitLine,bondSkillLine,awakeningLine,bondValue,bondTrait,B
 
 const clean=value=>String(value||'').replace(/[\r\n*_~`]/g,' ').slice(0,50);
 
-export default {name:'bond',aliases:['bonds','bondskills','skills'],description:'View dragon bond, trait, Bond Skill and Awakening status',async execute({sender,reply,args,prefix}){
+export default {name:'bond',aliases:['bonds','bondskills'],description:'View dragon bond, trait, Bond Skill and Awakening status',async execute({sender,reply,args,prefix}){
  const db=await readDatabase(),p=db.players?.[sender];
  if(!p)return reply('Register first with '+prefix+'register.');
  ensureCollection(p);
