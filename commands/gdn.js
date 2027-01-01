@@ -38,6 +38,7 @@ export default {
    const dragon=giver.dragons.find(d=>d&&typeof d==='object'&&d.id===id);
    if(!dragon)return {error:'That dragon is missing from your collection.'};
    if(starterDragon(giver,dragon))return {error:'Starter dragons are permanently non-tradable. Choose another party dragon.'};
+   if(dragon.guildBound||dragon.guildDragon)return {error:'Guild Dragons are bound to their guild and cannot be gifted or traded.'};
    const mythical=Boolean(dragon.mythical)||isMythicalSpecies(dragon.species);
    if(mythical&&roleOf(db,phone)!=='creator')return {error:'Only the Creator can give a Mythical dragon to another player.'};
    if(receiver.dragons.some(d=>d&&typeof d==='object'&&d.id===dragon.id))return {error:'That dragon is already registered to the recipient.'};
