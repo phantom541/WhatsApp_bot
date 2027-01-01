@@ -56,13 +56,7 @@ export default {
   const query=args.join(' ').trim();
   if(!query)return reply('Usage: '+prefix+'dragon 1 | '+prefix+'dragon Red Fury | '+prefix+'dragon owned 1');
   const result=lookupDragon(player,query);
-  if(result.text&&sock&&message){
-   const collectionNumber=/^(?:owned|collection)\\s+#?(\\d+)$/i.exec(query)?.[1];
-   const directNumber=/^#?(\\d+)$/.exec(query)?.[1];
-   const ownedSpecies=collectionNumber?player.dragons[Number(collectionNumber)-1]?.species:directNumber?player.dragons[Number(directNumber)-1]?.species:player.dragons.find(d=>sameSpecies(d.species,query))?.species;
-   const species=ownedSpecies||dragonSpeciesInfo(query)?.species;
-   if(species&&isMythicalSpecies(species)&&await sendMythicalArtwork(sock,message.key.remoteJid,species,result.text,message))return;
-  }
+  if(result.text&&result.species&&sock&&message&&isMythicalSpecies(result.species)&&await sendMythicalArtwork(sock,message.key.remoteJid,result.species,result.text,message))return;
   return reply(result.text||result.error);
  }
 };
