@@ -46,7 +46,7 @@ if(fee){
  if(treasury>Number.MAX_SAFE_INTEGER-fee)return 'The guild treasury is at its maximum safe limit. Entry was cancelled.';
  p.coins=balance-fee;guild.treasury=treasury+fee;
 }
-p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return fee?'ENTRY_FEE:'+fee:null});if(typeof result==='string'&&result)return reply(result);return sendGateImage(sock,message,key,[
+p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return fee?'ENTRY_FEE:'+fee:null});if(typeof result==='string'&&result&&!result.startsWith('ENTRY_FEE:'))return reply(result);return sendGateImage(sock,message,key,[
  '✧ ═══ ◈ 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐁𝐑𝐄𝐀𝐂𝐇 ◈ ═══ ✧',
  '🔷 *'+DUNGEONS[key].name.toUpperCase()+'*',
  '╚══════════════════════════════╝',
