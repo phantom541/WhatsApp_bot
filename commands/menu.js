@@ -38,7 +38,7 @@ export default {
       '👤 *RIDER:* ' + safe(p?.whatsappName),
       '🏷️ *RANK:* ' + (p ? riderRank(p) : 'Unregistered'),
       '🎖️ *TITLE:* ' + (p ? activeTitle(p) : 'None'),
-      '🪙 *POUCH:* ' + (p?.coins || 0),
+      '🍓 *POUCH:* ' + (p?.coins || 0),
       '🏦 *BANK:* ' + (p?.bank || 0),
       line
     ];
