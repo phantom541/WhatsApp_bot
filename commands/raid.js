@@ -78,7 +78,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
  if(action==='begin'){
   const r=await updateDatabase(db=>raidBegin(db,group,sender));
   if(r.error)return reply('🐉 *RAID* \n'+r.error);
-  return sendRaidBossImage(sock,message,r.bossId,[
+  return reply([
    '✧ ═══ ◈ 𝐑𝐀𝐈𝐃 𝐁𝐄𝐆𝐈𝐍𝐒 ◈ ═══ ✧',
    '',
    '🐉 *'+r.bossName+'* awakens!',
@@ -87,7 +87,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '',
    '⚔️ Turn order: '+tag(r.order[0])+' attacks first.',
    'Use: '+prefix+'raid attack <1-4|bond>'
-  ].join('\n'),reply,r.order);
+  ].join('\n'),r.order);
  }
  if(action==='status'){
   const db=await readDatabase(),s=raidStatus(db,group);
@@ -103,7 +103,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '',
    s.state==='lobby'?'⚔️ Leader starts with '+prefix+'raid begin':'🎯 Next turn: '+tag(s.turn)+' — '+prefix+'raid attack <1-4|bond>'
   ];
-  return sendRaidBossImage(sock,message,s.bossId,body.join('\n'),reply,s.order);
+  return reply(body.join('\n'),s.order);
  }
  if(action==='leave'){
   const r=await updateDatabase(db=>raidLeave(db,group,sender));
@@ -135,7 +135,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
     '🎖️ Reputation: Hunter +4, Rider +3 for every rider'
    ];
    for(const x of r.rewards)lines2.push(...guildEventLines(x.guild));
-   return sendRaidBossImage(sock,message,r.bossId,lines2.join('\n'),reply,r.rewards.map(x=>x.id));
+   return reply(lines2.join('\n'),r.rewards.map(x=>x.id));
   }
   lines.push('💥 '+tag(sender)+' used *'+r.move+'*'+(r.bondSkill?' ✦ BOND SKILL':'')+'!');
   lines.push(r.miss?'🌀 The attack missed!':'⚔️ Damage: '+r.damage.toLocaleString('en-US'));
@@ -146,7 +146,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   else lines.push('❤️ '+r.dragonSpecies+' HP: '+r.dragonHp+'/'+r.dragonMaxHp);
   lines.push('');
   lines.push('🎯 Next turn: '+tag(r.nextPlayer)+' — '+prefix+'raid attack <1-4|bond>');
-  return sendRaidBossImage(sock,message,r.bossId,lines.join('\n'),reply,[sender,r.nextPlayer].filter(Boolean));
+  return reply(lines.join('\n'),[sender,r.nextPlayer].filter(Boolean));
  }
  return reply('Unknown raid action. Use '+prefix+'raid for the guide.');
 }};
