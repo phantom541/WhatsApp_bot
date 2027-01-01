@@ -157,7 +157,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   const result=await updateDatabase(db=>{
    ensure(db);const guild=memberGuild(db,sender);if(!guild)return {error:'You are not in a guild.'};
    if(guild.leader!==sender)return {error:'Only the guild leader can disband this guild.'};
-   for(const id of guild.members||[])if(db.players?.[id])delete db.players[id].guildId;
+   releaseGuildDragons(db,guild,sender);for(const id of guild.members||[])if(db.players?.[id])delete db.players[id].guildId;
    delete db.guilds[guild.id];for(const [code,invite] of Object.entries(db.guildInvites))if(invite.guildId===guild.id)delete db.guildInvites[code];
    return {name:guild.name};
   });
@@ -175,6 +175,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    if(action==='leader'){
     if(actorRole!=='leader')return {error:'Only the current leader can transfer leadership.'};
     if(target===sender)return {error:'You are already the leader.'};
+    const oldLeader=guild.leader;const movedGuildDragons=transferGuildDragons(db,guild,oldLeader,target);
     guild.leader=target;guild.officers=(guild.officers||[]).filter(id=>id!==target);return {message:'👑 Leadership transferred to '+display(db.players?.[target])+'.'+(movedGuildDragons?' '+movedGuildDragons+' Guild Dragon(s) moved with guild ownership.':'')};
    }
    if(target===guild.leader||target===sender&&action==='kick')return {error:'That action cannot target the guild leader or yourself.'};
