@@ -36,7 +36,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
    const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===selectedInfo.dragonClass||d.label.toLowerCase()===String(selectedInfo.dragonClass).toLowerCase());
    const dragonClass=classEntry?.[1];
    const forcedRegion=speciesRegion(selectedInfo),encounterRegion=forcedRegion||region;
-   if(encounterRegion&&REGIONS[encounterRegion]){const access=canAccessRegionalSpawn(db,encounterRegion,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,encounterRegion,sender);if(payment.error)return payment;var regionalFee=payment.fee||0;}
+   if(forcedRegion){const access=canAccessRegionalSpawn(db,encounterRegion,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,encounterRegion,sender);if(payment.error)return payment;var regionalFee=payment.fee||0;}
    const label=dragonClass?.label||selectedInfo.dragonClass||'Unknown';
    if(selectedInfo.mythical){
     const myth=mythicalInfo(selectedInfo.species),level=100,stats=combatStats(selectedInfo.species,selectedInfo.dragonClass,level,5),profile=dragonProfile(selectedInfo.species,selectedInfo.dragonClass);
@@ -46,7 +46,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
     encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:label,emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region:encounterRegion,createdAt:now};
    }
   }
-  if(!selectedInfo||speciesRegion(selectedInfo)===null){const access=canAccessRegionalSpawn(db,region,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,region,sender);if(payment.error)return payment;regionalFee=payment.fee||0;}
+  if(!selectedInfo){const access=canAccessRegionalSpawn(db,region,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,region,sender);if(payment.error)return payment;regionalFee=payment.fee||0;}
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group is busy.'};}
   else p.activeEncounter=encounter;
   const fee=chargeDragonSpawn(p);const creatorPayment=creditCreatorRevenue(db,DRAGON_SPAWN_FEE,'dragon-spawn');
