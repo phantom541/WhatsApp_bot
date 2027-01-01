@@ -1,10 +1,11 @@
 import {speciesLore} from '../lib/species-lore.js';
 import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,ALPHA_DRAGON_CLASS,searchDragonCatalog} from '../lib/dragons.js';
 import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
+import {sendMythicalArtwork} from '../lib/mythical-artwork.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,50);
 export default {
  name:'species',description:'Browse the complete numbered dragon catalog, by class, rarity, or name',
- async execute({args,reply,prefix}){
+ async execute({args,reply,prefix,sock,message}){
   const first=(args[0]||'').toLowerCase();
   const fullCatalog=[...new Map([...COLOSSAL_ARCHIVE_SPECIES,...ALL_DRAGON_SPECIES].map(d=>[d.species.toLowerCase(),d])).values()];
   const listPageSize=25;
@@ -36,7 +37,10 @@ export default {
    if(found.archiveOnly)return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+clean(found.origin)+'\nStatus: Archive entry only\n'+clean(found.description));
    const lore=speciesLore(found.baseSpecies||found.species);
    const classNames=(found.classes||[found.dragonClass]).map(key=>key==='alpha'?ALPHA_DRAGON_CLASS.label:(DRAGON_CLASSES[key]?.label||key)).join(', ');
-   return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nClasses: '+clean(classNames)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:''));
+   const caption='🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nClasses: '+clean(classNames)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:''));
+ ;
+   if(found.mythical&&sock&&message&&await sendMythicalArtwork(sock,message.key.remoteJid,found.species,caption,message))return;
+   return reply(caption);
   }
   const pageSize=heading==='Complete Dragon Bestiary'?listPageSize:12;
   const pages=Math.ceil(entries.length/pageSize);
