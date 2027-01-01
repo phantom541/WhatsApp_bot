@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {join,dirname} from 'node:path';
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {DUNGEONS,dungeonKey,dungeonCaption} from '../lib/dungeons.js';
+import {canEnterDungeon} from '../lib/territories.js';
 import {BESTIARY,BOSS_MOVES,dungeonEnemy} from '../lib/dungeon-combat.js';
 import {MONSTER_MOVES} from '../lib/dungeon-monster-moves.js';
 import {groupId,world,beginBattle,endBattle} from '../lib/world-events.js';
@@ -32,7 +33,9 @@ const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',pu
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
  const action=(args[0]||'').toLowerCase(),group=groupId(message.key.remoteJid);
  if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
- if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return sendGateImage(sock,message,key,[
+ if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';
+const access=canEnterDungeon(db,key,sender);
+if(!access.allowed)return '🚪 '+access.reason;p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return sendGateImage(sock,message,key,[
  '✧ ═══ ◈ 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐁𝐑𝐄𝐀𝐂𝐇 ◈ ═══ ✧',
  '🔷 *'+DUNGEONS[key].name.toUpperCase()+'*',
  '╚══════════════════════════════╝',
