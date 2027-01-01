@@ -37,7 +37,7 @@ export default {
    if(found.archiveOnly)return reply('🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+clean(found.origin)+'\nStatus: Archive entry only\n'+clean(found.description));
    const lore=speciesLore(found.baseSpecies||found.species);
    const classNames=(found.classes||[found.dragonClass]).map(key=>key==='alpha'?ALPHA_DRAGON_CLASS.label:(DRAGON_CLASSES[key]?.label||key)).join(', ');
-   const caption='🐉 *'+clean(found.species)+'*\\nClass: '+clean(found.dragonClass)+'\\nClasses: '+clean(classNames)+'\\nRarity: '+found.rarity+'\\nPower tier: '+found.powerTier+'/5\\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\\nHabitat: '+lore.habitat+'\\nAttack style: '+lore.combat+'\\nNotable trait: '+lore.trait:'');
+   const caption='🐉 *'+clean(found.species)+'*\nClass: '+clean(found.dragonClass)+'\nClasses: '+clean(classNames)+'\nRarity: '+found.rarity+'\nPower tier: '+found.powerTier+'/5\nOrigin: '+(found.origin==='original'?'Original Dragon Bot':'HTTYD catalog')+'\n'+clean(found.description||'Dragon species from the franchise.')+(lore?'\nHabitat: '+lore.habitat+'\nAttack style: '+lore.combat+'\nNotable trait: '+lore.trait:'');
    if(found.mythical&&sock&&message&&await sendMythicalArtwork(sock,message.key.remoteJid,found.species,caption,message))return;
    return reply(caption);
   }
