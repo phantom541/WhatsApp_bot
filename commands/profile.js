@@ -22,7 +22,7 @@ export default {name:'profile',aliases:['p'],description:'View rider profile, pr
  '🎖️ Reputation: 🎯 '+reputationOf(p).hunter+' ('+reputationRank(p.reputation.hunter).name+') | 🛡️ '+reputationOf(p).protector+' ('+reputationRank(p.reputation.protector).name+') | 🐉 '+reputationOf(p).rider+' ('+reputationRank(p.reputation.rider).name+')\n'+
  '🗿 Artifacts equipped: '+ensureArtifacts(p).equipped.length+'/3\n'+
  '🐲 Dragon level: '+(p.level||1)+' | XP: '+(p.xp||0)+'\n'+
- '🪙 Pouch: '+(p.coins||0)+' Berries\n🏦 Bank: '+(p.bank||0)+' Berries\n🐉 Collection: '+(p.dragons?.length||0)+' creatures\n'+
+ '🍓 Pouch: '+(p.coins||0)+' Berries\n🏦 Bank: '+(p.bank||0)+' Berries\n🐉 Collection: '+(p.dragons?.length||0)+' creatures\n'+
  '━━━━━━━━━━━━━━━━━━\n📌 Shortcuts: '+prefix+'p | '+prefix+'party | '+prefix+'den | '+prefix+'rank';
  try{const url=await sock.profilePictureUrl(sender,'image');if(url){const response=await fetch(url);if(response.ok){const image=Buffer.from(await response.arrayBuffer());return sock.sendMessage(message.key.remoteJid,{image,caption},{quoted:message});}}}catch(error){console.warn('Profile picture unavailable:',error?.message||error);}
  return reply(caption+'\n🖼️ WhatsApp profile picture could not be loaded, showing text profile.');
