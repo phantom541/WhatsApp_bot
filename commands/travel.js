@@ -4,6 +4,7 @@ import {randomInt} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {canAccessRegionalSpawn} from '../lib/territories.js';
 
 const regionImages=join(dirname(fileURLToPath(import.meta.url)),'..','assets','regions');
 const imageExtensions=new Set(['.png','.jpg','.jpeg','.webp']);
@@ -33,6 +34,7 @@ export default {
    const p=db.players[sender];
    if(!p)return {error:'Register first with '+prefix+'register.'};
    if(p.activeEncounter||p.pendingRecruit)return {error:'Finish the current encounter first.'};
+   const access=canAccessRegionalSpawn(db,destinationKey,sender);if(!access.allowed)return {error:access.reason};
    p.region=destinationKey;
    const caption=key==='random'
     ?'🎲 *Random travel complete!*\n\n📍 Destination: *'+destination.name+'*\n🐉 Your future hunts and spawns will use this region.'
