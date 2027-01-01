@@ -37,7 +37,7 @@ export default {name:'explore',aliases:['exploration','expedition'],requiresStar
   r.text,
   '🧭 Progress: '+r.oldProgress+' → '+r.progress+'/'+100+' (+'+r.gain+')'
  ];
- if(r.coins)lines.push('🪙 Berries: +'+r.coins.toLocaleString('en-US'));
+ if(r.coins)lines.push('🍓 Berries: +'+r.coins.toLocaleString('en-US'));
  if(r.items?.length)lines.push('🎁 Items: '+r.items.map(i=>i.name).join(', '));
  for(const secret of r.discovered){
   lines.push('','🔎 *SECRET FOUND: '+secret.icon+' '+clean(secret.name)+'*','   '+secret.text);
