@@ -8,6 +8,6 @@ export default {name:'setcoins',description:'Creator set a rider Berries balance
  const r=await updateDatabase(db=>{
  if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator only.';
  const found=targetPlayer(db,target);if(!found)return 'Player not found.';
- found.player.coins=value;logStaff(db,phone,'setcoins',target);return '🪙 Berries balance set to '+value+'.';
+ found.player.coins=value;logStaff(db,phone,'setcoins',target);return '🍓 Berries balance set to '+value+'.';
  });return reply(r);
 }};
