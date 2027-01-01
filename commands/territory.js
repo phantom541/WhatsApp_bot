@@ -73,7 +73,7 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
    const db=await readDatabase(),settings=regionalHuntingSettings(db,found.id);
    const guild=settings.owner?(db.guilds?.[settings.owner]||Object.values(db.guilds||{}).find(g=>g?.id===settings.owner)):null;
    const active=settings.permits.filter(p=>!p.expiresAt||Number(p.expiresAt)>Date.now());
-   return reply(['🌍 *REGIONAL HUNTING CONTROL*','',found.icon+' *'+found.name+'*','👑 Controlling guild: '+(guild?.name||'Unclaimed / Public'),'💰 Visitor fee per spawn: '+settings.visitorFee.toLocaleString('en-US')+' Berries','🎟️ Active hunting permits: '+active.length,'','Only the leader of the controlling guild can change regional settings.','Use '+prefix+'territory region '+found.id+' fee <berries|off> or permit <number> [hours] [price].'].join('\\n'));
+   return reply(['🌍 *REGIONAL HUNTING CONTROL*','',found.icon+' *'+found.name+'*','👑 Controlling guild: '+(guild?.name||'Unclaimed / Public'),'💰 Visitor fee per spawn: '+settings.visitorFee.toLocaleString('en-US')+' Berries','🎟️ Active hunting permits: '+active.length,'','Only the leader of the controlling guild can change regional settings.','Use '+prefix+'territory region '+found.id+' fee <berries|off> or permit <number> [hours] [price].'].join('\n'));
   }
   if(sub==='fee'){
    const raw=String(args[3]||'').toLowerCase();
