@@ -25,7 +25,8 @@ export default {
    p[source]=p[source].filter(dragonId=>dragonId!==id);
    p[destination].push(id);
    if(p.activeDragonId===id&&destination==='den')p.activeDragonId=p.party[0];
-   return d.species+' moved from '+source+' position '+position+' to '+destination+'.';
+   if(destination==='den')return 'Successfully transferred Party Position '+position+' to your Den!';
+   return 'Successfully transferred Den Position '+position+' to your Party!';
   });
   return reply('🐉 '+result);
  }
