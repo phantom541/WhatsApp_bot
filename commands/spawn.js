@@ -11,6 +11,7 @@ import {checkDragonSpawnFunds,chargeDragonSpawn,DRAGON_SPAWN_FEE} from '../lib/s
 import {logStaff,staffState} from '../lib/admin.js';
 import {getDragonArtwork} from '../lib/dragon-artwork.js';
 import {creditCreatorRevenue} from '../lib/economy.js';
+import {canAccessRegionalSpawn,chargeRegionalVisitorFee} from '../lib/territories.js';
 
 export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,description:'Spawn a random dragon, or let staff choose a species',async execute({sender,reply,prefix,phone,args=[],message,sock}){
  const group=groupId(message?.key?.remoteJid);
@@ -35,6 +36,7 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
    const classEntry=Object.entries(DRAGON_CLASSES).find(([key,d])=>key===selectedInfo.dragonClass||d.label.toLowerCase()===String(selectedInfo.dragonClass).toLowerCase());
    const dragonClass=classEntry?.[1];
    const forcedRegion=speciesRegion(selectedInfo),encounterRegion=forcedRegion||region;
+   if(encounterRegion&&REGIONS[encounterRegion]){const access=canAccessRegionalSpawn(db,encounterRegion,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,encounterRegion,sender);if(payment.error)return payment;var regionalFee=payment.fee||0;}
    const label=dragonClass?.label||selectedInfo.dragonClass||'Unknown';
    if(selectedInfo.mythical){
     const myth=mythicalInfo(selectedInfo.species),level=100,stats=combatStats(selectedInfo.species,selectedInfo.dragonClass,level,5),profile=dragonProfile(selectedInfo.species,selectedInfo.dragonClass);
@@ -44,15 +46,16 @@ export default {name:'spawn',aliases:['spawndragon'],requiresStarter:true,descri
     encounter={...encounter,id:randomUUID(),species:selectedInfo.species,dragonClass:label,emoji:dragonClass?.emoji||'🐉',level,hp,maxHp:hp,attack:4+level*2,rarity:selectedInfo.rarity||'Rare',region:encounterRegion,createdAt:now};
    }
   }
+  if(!selectedInfo||speciesRegion(selectedInfo)===null){const access=canAccessRegionalSpawn(db,region,sender);if(!access.allowed)return {error:access.reason};const payment=chargeRegionalVisitorFee(db,region,sender);if(payment.error)return payment;regionalFee=payment.fee||0;}
   if(group){if(!createSpawn(db,group,encounter,sender,true))return {error:'Group is busy.'};}
   else p.activeEncounter=encounter;
   const fee=chargeDragonSpawn(p);const creatorPayment=creditCreatorRevenue(db,DRAGON_SPAWN_FEE,'dragon-spawn');
   if(isStaff)logStaff(db,phone,'spawndragon',encounter.species);
-  return {encounter,balance:fee.balance,creatorPayment,isStaff,selected:Boolean(selectedInfo),wildMode:!!db.wildMode};
+  return {encounter,balance:fee.balance,creatorPayment,isStaff,selected:Boolean(selectedInfo),wildMode:!!db.wildMode,regionalFee:regionalFee||0};
  });
  if(r.error)return reply(r.error);
  const e=r.encounter;
- const caption='🐉 *A WILD '+e.species+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+' — '+rarityHint(e.rarity)+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n💰 Spawn fee: '+DRAGON_SPAWN_FEE.toLocaleString('en-US')+' Berries\n\nUse *'+prefix+'catch* to catch this dragon.';
+ const caption='🐉 *A WILD '+e.species+' HAS APPEARED!*\n\n'+(e.emoji||'🐉')+' Class: '+(e.dragonClass||'Unknown')+'\n💠 Rarity: '+(e.rarity||'Unknown')+' — '+rarityHint(e.rarity)+'\n📈 Level: '+e.level+'\n🌍 Region: '+(e.region||'Unknown')+'\n💰 Spawn fee: '+DRAGON_SPAWN_FEE.toLocaleString('en-US')+' Berries'+(r.regionalFee?'\n🏰 Regional visitor fee: '+r.regionalFee.toLocaleString('en-US')+' Berries':'')+'\n\nUse *'+prefix+'catch* to catch this dragon.';
  try{const artwork=await getDragonArtwork(e);return await sock.sendMessage(message.key.remoteJid,{image:artwork,caption},{quoted:message});}
  catch(error){console.error('[dragon-artwork] Spawn image failed:',error?.message||error);return reply(caption+'\n\n_(Artwork unavailable. Check the OpenAI API configuration.)_');}
 }};
