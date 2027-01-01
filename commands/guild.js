@@ -1,4 +1,5 @@
 import {randomBytes,randomUUID} from 'node:crypto';
+import {transferGuildDragons,releaseGuildDragons} from '../lib/guild-dragons.js';
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {riderScore} from '../lib/rider-progression.js';
 import {phoneDigits} from '../lib/identity.js';
@@ -174,7 +175,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
    if(action==='leader'){
     if(actorRole!=='leader')return {error:'Only the current leader can transfer leadership.'};
     if(target===sender)return {error:'You are already the leader.'};
-    guild.leader=target;guild.officers=(guild.officers||[]).filter(id=>id!==target);return {message:'👑 Leadership transferred to '+display(db.players?.[target])+'.'};
+    guild.leader=target;guild.officers=(guild.officers||[]).filter(id=>id!==target);return {message:'👑 Leadership transferred to '+display(db.players?.[target])+'.'+(movedGuildDragons?' '+movedGuildDragons+' Guild Dragon(s) moved with guild ownership.':'')};
    }
    if(target===guild.leader||target===sender&&action==='kick')return {error:'That action cannot target the guild leader or yourself.'};
    if(action==='kick'){
