@@ -46,7 +46,7 @@ export function lookupDragon(player,query){
  const lore=speciesLore(catalog?.baseSpecies||catalog?.species);
  if(lore)result.push('🌍 Habitat: '+lore.habitat,'⚔️ Attack style: '+lore.combat,'🔎 Trait: '+lore.trait);
  result.push('','','━━━━━━━━━━ ✦ ━━━━━━━━━━','','⌬ DOSSIER SCAN  /  COMPLETE');
- return {text:result.join('\n')};
+ return {text:result.join('\\n'),species:speciesName};
 }
 export default {
  name:'dragon',aliases:['pc'],description:'Look up a dragon by permanent bestiary number, name or owned position',
