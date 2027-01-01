@@ -1,5 +1,7 @@
 import {readDatabase,updateDatabase} from '../lib/database.js';
-import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory} from '../lib/territories.js';
+import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit} from '../lib/territories.js';
+import {DUNGEONS,dungeonKey} from '../lib/dungeons.js';
+import {phoneDigits} from '../lib/identity.js';
 
 const leftText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<3600)return Math.ceil(total/60)+'m';const d=Math.floor(total/86400),h=Math.floor((total%86400)/3600);return (d?d+'d ':'')+h+'h';};
 const warLine=war=>{
@@ -20,9 +22,46 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   '• '+prefix+'territory  · View all regions',
   '• '+prefix+'territory info <region>  · View owner and war status',
   '• '+prefix+'territory challenge <region>  · Leader starts a war (cost '+TERRITORY_CHALLENGE_COST+' treasury Berries)',
+  '• '+prefix+'territory dungeon <gate> info  · View dungeon access settings',
+  '• '+prefix+'territory dungeon <gate> fee <berries>  · Set entry fee',
+  '• '+prefix+'territory dungeon <gate> members on|off  · Control guild member access',
+  '• '+prefix+'territory dungeon <gate> outsiders on|off  · Allow or restrict outsiders',
+  '• '+prefix+'territory dungeon <gate> permit <player number> [hours]  · Issue a permit',
   '',
   'Regions: '+Object.values(TERRITORIES).map(t=>t.name).join(', ')
  ].join('\n'));
+ if(action==='dungeon'){
+  const key=dungeonKey(args[1]);
+  if(!key)return reply('Usage: '+prefix+'territory dungeon <gate> info|fee|members|outsiders|permit');
+  const sub=String(args[2]||'info').toLowerCase();
+  if(sub==='info'){
+   const db=await readDatabase(),settings=dungeonAccessSettings(db,key),region=settings.region?TERRITORIES[settings.region]?.name:'Independent';
+   return reply(['🏰 *DUNGEON CONTROL*','',DUNGEONS[key].name,'📍 Region: '+region,'👑 Controlling guild: '+(settings.owner?(db.guilds?.[settings.owner]?.name||'Unknown'):'Unclaimed / Public'),'👥 Member entry: '+(settings.memberEntry?'ON':'OFF'),'🌐 Outsider entry: '+(settings.outsideEntry?'ON':'OFF'),'💰 Entry fee: '+settings.entryFee.toLocaleString('en-US')+' Berries','🎟️ Active permits: '+settings.permits.filter(p=>!p.expiresAt||Number(p.expiresAt)>Date.now()).length,'','Only the controlling guild leader can change these settings.'].join('\n'));
+  }
+  if(!['fee','members','outsiders','permit'].includes(sub))return reply('Unknown dungeon setting. Use '+prefix+'territory dungeon '+key+' info.');
+  if(sub==='permit'){
+   const query=args[3]||'',hoursRaw=args[4]??'24',hours=Number(hoursRaw);
+   if(!query||!Number.isSafeInteger(hours)||hours<0)return reply('Usage: '+prefix+'territory dungeon '+key+' permit <player number> [hours]');
+   const db=await readDatabase(),digits=phoneDigits(query);
+   const target=Object.keys(db.players||{}).find(id=>id===query||phoneDigits(id)===digits||phoneDigits(db.players[id]?.phoneNumber)===digits);
+   if(!target)return reply('Registered rider not found. Use their WhatsApp number.');
+   const result=await updateDatabase(data=>issueDungeonPermit(data,key,sender,target,{duration:hours}));
+   if(result.error)return reply('🎟️ '+result.error);
+   return reply('🎟️ Permit issued for *'+(db.players[target]?.username||db.players[target]?.whatsappName||'Rider')+'* to enter '+DUNGEONS[key].name+'.'+(hours?' Expires in '+hours+' hour(s).':' No expiry.'));
+  }
+  const raw=String(args[3]||'').toLowerCase();
+  let result;
+  if(sub==='fee'){
+   if(!/^(off|free|\\d+)$/.test(raw))return reply('Usage: '+prefix+'territory dungeon '+key+' fee <berries|off>');
+   result=await updateDatabase(db=>setDungeonEntryFee(db,key,sender,['off','free'].includes(raw)?0:Number(raw)));
+   if(result.error)return reply(result.error);
+   return reply('💰 '+DUNGEONS[key].name+' entry fee set to '+result.entryFee.toLocaleString('en-US')+' Berries.');
+  }
+  if(!['on','off'].includes(raw))return reply('Usage: '+prefix+'territory dungeon '+key+' '+sub+' on|off');
+  result=await updateDatabase(db=>sub==='members'?setDungeonMemberEntry(db,key,sender,raw==='on'):setDungeonOutsideEntry(db,key,sender,raw==='on'));
+  if(result.error)return reply(result.error);
+  return reply((sub==='members'?'👥 Guild member':'🌐 Outsider')+' access for '+DUNGEONS[key].name+' is now '+raw.toUpperCase()+'.');
+ }
  if(action==='challenge'||action==='declare'||action==='attack'){
   const query=args.slice(1).join(' ').trim();
   if(!query)return reply('Usage: '+prefix+'territory challenge <region>');

@@ -35,13 +35,25 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
  if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
  if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';
 const access=canEnterDungeon(db,key,sender);
-if(!access.allowed)return '🚪 '+access.reason;p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return null});if(result)return reply(result);return sendGateImage(sock,message,key,[
+if(!access.allowed)return '🚪 '+access.reason;
+const fee=Math.max(0,Math.floor(Number(access.fee)||0));
+if(fee){
+ const balance=Math.max(0,Math.floor(Number(p.coins)||0));
+ if(balance<fee)return '💰 Entry costs '+fee.toLocaleString('en-US')+' Berries, but your pouch has '+balance.toLocaleString('en-US')+'.';
+ const guild=db.guilds?.[access.owner]||Object.values(db.guilds||{}).find(g=>g?.id===access.owner);
+ if(!guild)return 'The controlling guild treasury could not be found. Entry was cancelled.';
+ const treasury=Math.max(0,Math.floor(Number(guild.treasury)||0));
+ if(treasury>Number.MAX_SAFE_INTEGER-fee)return 'The guild treasury is at its maximum safe limit. Entry was cancelled.';
+ p.coins=balance-fee;guild.treasury=treasury+fee;
+}
+p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Date.now();return fee?'ENTRY_FEE:'+fee:null});if(typeof result==='string'&&result&&!result.startsWith('ENTRY_FEE:'))return reply(result);return sendGateImage(sock,message,key,[
  '✧ ═══ ◈ 𝐃𝐈𝐌𝐄𝐍𝐒𝐈𝐎𝐍𝐀𝐋 𝐁𝐑𝐄𝐀𝐂𝐇 ◈ ═══ ✧',
  '🔷 *'+DUNGEONS[key].name.toUpperCase()+'*',
  '╚══════════════════════════════╝',
  '',
  '🌀 *GATE LINK ESTABLISHED*',
  '🚪 STATUS  /  *ENTRY CONFIRMED*',
+ (typeof result==='string'&&result.startsWith('ENTRY_FEE:')?'💰 ENTRY FEE  /  *'+Number(result.split(':')[1]).toLocaleString('en-US')+' BERRIES*':'💰 ENTRY FEE  /  *FREE*'),
  '📍 DEPTH  /  *FLOOR 01 / 15*',
  '⚠️ THREAT  /  *UNKNOWN*',
  '👾 *CREATURES IN THIS DUNGEON*',
