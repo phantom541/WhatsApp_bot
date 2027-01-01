@@ -6,12 +6,13 @@ import {phoneDigits} from '../lib/identity.js';
 import {MYTHICALS,mythicalInfo} from '../lib/mythicals.js';
 import {dragonProfile,combatStats} from '../lib/dragon-combat-profile.js';
 import {groupId,world,createSpawn} from '../lib/world-events.js';
+import {sendMythicalArtwork} from '../lib/mythical-artwork.js';
 
 export default {
  name:'spawnmythical',
  aliases:['spawnmyth','mythicalspawn'],
  description:'Creator-only manual spawn of a Mythical dragon',
- async execute({sender,reply,args,phone,prefix,message}){
+ async execute({sender,reply,args,phone,prefix,message,sock}){
   const requested=args.join(' ').trim();
   const group=groupId(message?.key?.remoteJid);
   const r=await updateDatabase(db=>{
@@ -52,6 +53,10 @@ export default {
    'Passive: '+e.ability+'\n\n'+
    'Use *'+prefix+'catch* to battle it.'+
    (r.group?'':' (Private encounter)');
+  if(sock&&message){
+   try{if(await sendMythicalArtwork(sock,message.key.remoteJid,e.species,caption,message))return;}
+   catch(error){console.error('[mythical-artwork] Spawn image failed:',error?.message||error);}
+  }
   return reply(caption);
  }
 };
