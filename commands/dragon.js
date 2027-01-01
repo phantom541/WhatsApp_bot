@@ -2,6 +2,8 @@ import {readDatabase} from '../lib/database.js';
 import {describeDragon,dragonSpeciesInfo,dragonSpeciesById,normalizeDragonName,ALL_DRAGON_SPECIES} from '../lib/dragons.js';
 import {ensureCollection} from '../lib/collection.js';
 import {speciesLore} from '../lib/species-lore.js';
+import {isMythicalSpecies} from '../lib/mythicals.js';
+import {sendMythicalArtwork} from '../lib/mythical-artwork.js';
 const clean=s=>String(s||'').replace(/[\r\n*_~`]/g,'').slice(0,60);
 const sameSpecies=(a,b)=>normalizeDragonName(a)===normalizeDragonName(b)||(normalizeDragonName(a)==='redfurry'&&normalizeDragonName(b)==='redfury');
 export function lookupDragon(player,query){
@@ -48,12 +50,16 @@ export function lookupDragon(player,query){
 }
 export default {
  name:'dragon',aliases:['pc'],description:'Look up a dragon by permanent bestiary number, name or owned position',
- async execute({sender,reply,prefix,args}){
+ async execute({sender,reply,prefix,args,sock,message}){
   const player=(await readDatabase()).players?.[sender];
   if(!player)return reply('Register first with '+prefix+'register.');
   const query=args.join(' ').trim();
   if(!query)return reply('Usage: '+prefix+'dragon 1 | '+prefix+'dragon Red Fury | '+prefix+'dragon owned 1');
   const result=lookupDragon(player,query);
+  if(result.text&&sock&&message){
+   const species=player.dragons.find(d=>sameSpecies(d.species,query))?.species||dragonSpeciesInfo(query)?.species;
+   if(species&&isMythicalSpecies(species)&&await sendMythicalArtwork(sock,message.key.remoteJid,species,result.text,message))return;
+  }
   return reply(result.text||result.error);
  }
 };
