@@ -1,5 +1,5 @@
 import {readDatabase,updateDatabase} from '../lib/database.js';
-import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit} from '../lib/territories.js';
+import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit,regionalHuntingSettings,setRegionalVisitorFee,issueRegionalHuntPermit} from '../lib/territories.js';
 import {DUNGEONS,dungeonKey} from '../lib/dungeons.js';
 import {phoneDigits} from '../lib/identity.js';
 
@@ -27,6 +27,9 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   '• '+prefix+'territory dungeon <gate> members on|off  · Control guild member access',
   '• '+prefix+'territory dungeon <gate> outsiders on|off  · Allow or restrict outsiders',
   '• '+prefix+'territory dungeon <gate> permit <player number> [hours]  · Issue a permit',
+  '• '+prefix+'territory region <region> info  · View regional hunting access',
+  '• '+prefix+'territory region <region> fee <berries|off>  · Set the visitor fee per spawn',
+  '• '+prefix+'territory region <region> permit <number> [hours] [price]  · Issue a hunting permit',
   '',
   'Regions: '+Object.values(TERRITORIES).map(t=>t.name).join(', ')
  ].join('\n'));
@@ -61,6 +64,35 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   result=await updateDatabase(db=>sub==='members'?setDungeonMemberEntry(db,key,sender,raw==='on'):setDungeonOutsideEntry(db,key,sender,raw==='on'));
   if(result.error)return reply(result.error);
   return reply((sub==='members'?'👥 Guild member':'🌐 Outsider')+' access for '+DUNGEONS[key].name+' is now '+raw.toUpperCase()+'.');
+ }
+ if(action==='region'){
+  const found=findTerritory(args[1]);
+  if(!found)return reply('Usage: '+prefix+'territory region <region> info|fee|permit');
+  const sub=String(args[2]||'info').toLowerCase();
+  if(sub==='info'){
+   const db=await readDatabase(),settings=regionalHuntingSettings(db,found.id);
+   const guild=settings.owner?(db.guilds?.[settings.owner]||Object.values(db.guilds||{}).find(g=>g?.id===settings.owner)):null;
+   const active=settings.permits.filter(p=>!p.expiresAt||Number(p.expiresAt)>Date.now());
+   return reply(['🌍 *REGIONAL HUNTING CONTROL*','',found.icon+' *'+found.name+'*','👑 Controlling guild: '+(guild?.name||'Unclaimed / Public'),'💰 Visitor fee per spawn: '+settings.visitorFee.toLocaleString('en-US')+' Berries','🎟️ Active hunting permits: '+active.length,'','Only the leader of the controlling guild can change regional settings.','Use '+prefix+'territory region '+found.id+' fee <berries|off> or permit <number> [hours] [price].'].join('\\n'));
+  }
+  if(sub==='fee'){
+   const raw=String(args[3]||'').toLowerCase();
+   if(!/^(off|free|\\d+)$/.test(raw))return reply('Usage: '+prefix+'territory region '+found.id+' fee <berries|off>');
+   const result=await updateDatabase(db=>setRegionalVisitorFee(db,found.id,sender,['off','free'].includes(raw)?0:Number(raw)));
+   if(result.error)return reply(result.error);
+   return reply('💰 '+found.name+' visitor fee set to '+result.visitorFee.toLocaleString('en-US')+' Berries per wild spawn.');
+  }
+  if(sub==='permit'){
+   const query=String(args[3]||'').trim(),hours=Number(args[4]??24),price=Number(args[5]??0);
+   if(!query||!Number.isSafeInteger(hours)||!Number.isSafeInteger(price))return reply('Usage: '+prefix+'territory region '+found.id+' permit <player number> [hours] [price]');
+   const db=await readDatabase(),digits=phoneDigits(query);
+   const target=Object.keys(db.players||{}).find(id=>id===query||phoneDigits(id)===digits||phoneDigits(db.players[id]?.phoneNumber)===digits);
+   if(!target)return reply('Registered rider not found. Use their WhatsApp number.');
+   const result=await updateDatabase(data=>issueRegionalHuntPermit(data,found.id,sender,target,{duration:hours,price}));
+   if(result.error)return reply(result.error);
+   return reply('🎟️ Regional hunting permit issued to *'+(db.players[target]?.username||db.players[target]?.whatsappName||'Rider')+'* for '+found.name+'.'+(hours?' Expires in '+hours+' hour(s).':' No expiry.')+'\n💰 Permit charge: '+result.price.toLocaleString('en-US')+' Berries.');
+  }
+  return reply('Unknown regional setting. Use '+prefix+'territory region '+found.id+' info|fee|permit.');
  }
  if(action==='challenge'||action==='declare'||action==='attack'){
   const query=args.slice(1).join(' ').trim();
