@@ -70,12 +70,11 @@ export default {
   const imageMode=['examine','describe','askimage'].includes(called)||(called==='ai'&&['image','examine','describe'].includes(sub));
   if(imageMode){
    const query=called==='ai'?args.slice(1).join(' ').trim():args.join(' ').trim();
-   const prompt=query||'Describe this image. Identify the main visible objects, read any legible text, and explain what is happening without guessing beyond the evidence.';
+   const prompt=query||'Give a complete visual analysis. Identify the image type, name recognisable subjects, explain the main objective, describe scene relationships, identify memes or references when relevant, infer possible context or purpose, extract visible text, and assess image quality. Clearly separate observations from guesses.';
    await sock.sendMessage(jid,{react:{text:'👁️',key:message.key}});
    try{
     const image=await readImage(message,sock);
-    if(!image)return reply('🖼️ Attach an image with !examine, or reply to an image with !examine [your question].');
-    const result=await examineImage({query:prompt,historyKey,image:image.buffer,mimeType:image.mimeType});
+    const result=await examineImage({query:prompt,historyKey,image:image?.buffer,mimeType:image?.mimeType||'image/jpeg'});
     return reply(clip('👁️ *COCO IMAGE ANALYSIS* · '+result.provider+'\\n\\n'+result.answer));
    }catch(error){return reply('⚠️ Image examination failed: '+String(error.message||error).slice(0,450));}
   }
