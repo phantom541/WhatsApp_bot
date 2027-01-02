@@ -39,7 +39,7 @@ export default {
    const p=found.player;
    return reply('🔎 *PLAYER ASSET INSPECTION*\n'+
     'Name: '+clean(p.whatsappName||'Unknown')+'\n'+
-    'Pouch: '+(p.coins||0)+' Berries\nBank: '+(p.bank||0)+' Berries+'\n'+
+    'Pouch: '+(p.coins||0)+' Berries\nBank: '+(p.bank||0)+' Berries\n'+
     'Rider XP: '+(p.riderXp||0)+'\nDragons: '+(p.dragons?.length||0)+'\n'+
     'Den: '+(p.den?.length||0)+'\nItems: '+Object.keys(p.inventory||{}).length+' types\n'+
     'Achievements claimed: '+(p.achievementsClaimed?.length||0)+'\n'+
