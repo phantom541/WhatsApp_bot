@@ -1,4 +1,4 @@
-import {readDatabase} from '../lib/database.js';
+import {updateDatabase} from '../lib/database.js';
 import {eyeCollection} from '../lib/sea-eyes.js';
 import {sendSeaEyeImage} from '../lib/sea-eye-images.js';
 
@@ -6,11 +6,15 @@ export default {
   name:'eyes',
   description:'View the Seven Eyes of the Seven Seas collection',
   async execute({sender,reply,prefix,sock,message}){
-    const db=await readDatabase();
-    const player=db.players?.[sender];
-    if(!player)return reply('Register first with '+prefix+'register.');
-    const eyes=eyeCollection(player);
-    const defeated=player.colossalBeastsDefeated?.length||0;
+    const result=await updateDatabase(db=>{
+      const player=db.players?.[sender];
+      if(!player)return {error:'Register first with '+prefix+'register.'};
+      const eyes=eyeCollection(player);
+      return {eyes,defeated:player.colossalBeastsDefeated?.length||0};
+    });
+    if(result.error)return reply(result.error);
+    const eyes=result.eyes;
+    const defeated=result.defeated;
     const owned=eyes.filter(eye=>eye.owned).length;
     await reply(
       '🌊 *THE SEVEN EYES OF THE SEAS*\n━━━━━━━━━━━━━━━━\n'+
