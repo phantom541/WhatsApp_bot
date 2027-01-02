@@ -38,10 +38,10 @@ export default {
   const action=(rest[0]||'help').toLowerCase();
   if(action==='help'||!action)return reply(
    '♻️ *PLAYER RESET OPTIONS*\n'+
-   prefix+'resetplayer NUMBER all\n'+
-   prefix+'resetplayer NUMBER <section>\n'+
+   prefix+'resetplayer @player all\n'+
+   prefix+'resetplayer @player <section>\n'+
    'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, engagement, travel\n'+
-   'Example: '+prefix+'resetplayer 267XXXXXXXX pouch\n'+
+   'Example: '+prefix+'resetplayer @player pouch\n'+
    'Owner or Creator only. WhatsApp identity and staff roles are preserved.'
   );
   const result=await updateDatabase(db=>{
@@ -55,7 +55,7 @@ export default {
     return '♻️ *FULL PLAYER RESET COMPLETE*\nPlayer restored to fresh registration with 100 Berries. Game progress cleared. Identity and staff role preserved.';
    }
    const reset=SECTIONS[action];
-   if(!reset)return 'Unknown section. Use '+prefix+'resetplayer NUMBER help.';
+   if(!reset)return 'Unknown section. Use '+prefix+'resetplayer @player help.';
    reset(p);
    logStaff(db,phone,'resetplayer-'+action,target);
    return '♻️ Reset section *'+action+'* for '+(p.whatsappName||'player')+'. Other account data was left untouched.';
