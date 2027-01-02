@@ -8,7 +8,7 @@ test('AI status reports configured providers without exposing credentials',()=>{
   process.env.GEMINI_API_KEY='gemini-test-secret';
   delete process.env.GROQ_API_KEY;
   process.env.TAVILY_API_KEY='tavily-test-secret';
-  assert.deepEqual(aiStatus(),{gemini:true,groq:false,tavily:true});
+  assert.deepEqual(aiStatus(),{gemini:true,groq:false,tavily:true,vision:true});
  }finally{
   for(const key of Object.keys(old)){if(old[key]===undefined)delete process.env[key];else process.env[key]=old[key];}
  }
