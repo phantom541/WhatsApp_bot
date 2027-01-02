@@ -56,7 +56,7 @@ export default {
    const query=args.join(' ');
    const guildDragon=guildDragonInfo(query);
    if(guildDragon){
-    const caption='🐉 *'+clean(guildDragon.species)+'*\\n'+clean(guildDragon.title)+'\\nTier: '+guildDragon.tier+'\\nRank: '+guildDragon.rank+'\\nClass: '+clean(guildDragon.classKey)+'\\nRarity: Guild Exclusive\\nPower tier: 6/5\\nA Guild-exclusive dragon with four fixed techniques.';
+    const caption='🐉 *'+clean(guildDragon.species)+'\n'+clean(guildDragon.title)+'\nTier: '+guildDragon.tier+'  •  Rank: '+guildDragon.rank+'\nClass: '+clean(guildDragon.classKey)+'\nRarity: Guild Exclusive\nFour fixed techniques.';
     if(await sendGuildDragonArtwork(sock,message,guildDragon.species,caption))return;
     return reply(caption);
    }
