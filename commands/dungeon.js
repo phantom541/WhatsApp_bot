@@ -15,8 +15,9 @@ import {createDungeonParty,joinDungeonParty,leaveDungeonParty,dungeonPartyInfo,s
 function sameDungeonRider(db,a,b){
  if(a===b)return true;
  const first=db.players?.[a],second=db.players?.[b];
- const known=new Set([...(first?.knownJids||[]),...(second?.knownJids||[])].filter(Boolean));
- if(known.has(a)||known.has(b))return true;
+ const aliasesA=new Set([a,...(first?.knownJids||[])].filter(Boolean));
+ const aliasesB=new Set([b,...(second?.knownJids||[])].filter(Boolean));
+ if([...aliasesA].some(id=>aliasesB.has(id)))return true;
  const digits=value=>String(value||'').split('@')[0].split(':')[0].replace(/\\D/g,'');
  const firstPhone=digits(first?.phoneNumber||a),secondPhone=digits(second?.phoneNumber||b);
  return firstPhone.length>=8&&secondPhone.length>=8&&firstPhone===secondPhone;
@@ -125,9 +126,11 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
    const party=group&&db.dungeonParties?.[group];
-   if(party){
+   const partyMember=party?.members?.find(id=>sameDungeonRider(db,id,sender));
+   // An open co-op party must not block unrelated riders from running solo.
+   if(party&&partyMember){
     if(!sameDungeonRider(db,party.leader,sender))return {error:'Only the dungeon party leader can advance the raid. Ask @'+String(party.leader||'').split('@')[0]+' to use '+prefix+'dungeon next.',mention:party.leader};
-    const started=startDungeonParty(db,group,sender);
+    const started=startDungeonParty(db,group,party.leader);
     if(started.error)return {error:started.error};
     return {coopStart:true,run:started.run,party:started.party};
    }
