@@ -12,6 +12,15 @@ import {partyDragon,setBattleLead} from '../lib/collection.js';
 import {createBattleState} from '../lib/battle-state.js';
 import {creditCurrency} from '../lib/economy.js';
 import {createDungeonParty,joinDungeonParty,leaveDungeonParty,dungeonPartyInfo,startDungeonParty,activeDungeonPartyRun,endDungeonParty} from '../lib/dungeon-parties.js';
+function sameDungeonRider(db,a,b){
+ if(a===b)return true;
+ const first=db.players?.[a],second=db.players?.[b];
+ const known=new Set([...(first?.knownJids||[]),...(second?.knownJids||[])].filter(Boolean));
+ if(known.has(a)||known.has(b))return true;
+ const digits=value=>String(value||'').split('@')[0].split(':')[0].replace(/\\D/g,'');
+ const firstPhone=digits(first?.phoneNumber||a),secondPhone=digits(second?.phoneNumber||b);
+ return firstPhone.length>=8&&secondPhone.length>=8&&firstPhone===secondPhone;
+}
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossCards=join(root,'dungeon_boss_cards');
 const bossArtwork=join(root,'dungeon_bosses');
@@ -117,7 +126,7 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
    const party=group&&db.dungeonParties?.[group];
    if(party){
-    if(party.leader!==sender)return {error:'Only the dungeon party leader can advance the raid. Ask @'+String(party.leader||'').split('@')[0]+' to use '+prefix+'dungeon next.'};
+    if(!sameDungeonRider(db,party.leader,sender))return {error:'Only the dungeon party leader can advance the raid. Ask @'+String(party.leader||'').split('@')[0]+' to use '+prefix+'dungeon next.',mention:party.leader};
     const started=startDungeonParty(db,group,sender);
     if(started.error)return {error:started.error};
     return {coopStart:true,run:started.run,party:started.party};
@@ -130,7 +139,10 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    p.dungeonBattle=createBattleState({kind:'dungeon',enemy,cardSent:true});
    return {enemy,floor:p.dungeonFloor};
   });
-  if(r.error)return reply(r.error);
+  if(r.error){
+   if(r.mention&&sock?.sendMessage)return sock.sendMessage(message.key.remoteJid,{text:r.error,mentions:[r.mention]},{quoted:message});
+   return reply(r.error);
+  }
   if(r.coopStart){
    const enemy=r.run.enemy,ids=r.party.members;
    const text=['✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 ◈ ═══ ✧','','🏰 Gate: *'+DUNGEONS[r.run.dungeonKey].name+'*','⚔️ Floor: '+r.run.floor+'/15','👾 Shared target: *'+enemy.species+'*'+(enemy.boss?' 👑 BOSS':''),'❤️ Shared HP: '+enemy.hp+' / '+enemy.maxHp,'👥 Party: '+ids.map(id=>'@'+id.split('@')[0]).join(', '),'','All riders attack with '+prefix+'battlefight 1-4.','If your lead faints, use '+prefix+'swap <slot>.'].join('\n');
