@@ -39,7 +39,7 @@ export default {
    const p=found.player;
    return reply('🔎 *PLAYER ASSET INSPECTION*\n'+
     'Name: '+clean(p.whatsappName||'Unknown')+'\n'+
-    'Pouch: '+(p.coins||0)+'\nBank: '+(p.bank||0)+'\n'+
+    'Pouch: '+(p.coins||0)+' Berries\nBank: '+(p.bank||0)+' Berries\n'+
     'Rider XP: '+(p.riderXp||0)+'\nDragons: '+(p.dragons?.length||0)+'\n'+
     'Den: '+(p.den?.length||0)+'\nItems: '+Object.keys(p.inventory||{}).length+' types\n'+
     'Achievements claimed: '+(p.achievementsClaimed?.length||0)+'\n'+
@@ -51,13 +51,13 @@ export default {
    if(!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access only.';
    const found=targetPlayer(db,target);if(!found)return 'Player not found.';
    const p=found.player;
-   if(action==='gold'||action==='bank'||action==='xp'){
+   if(action==='gold'||action==='berries'||action==='bank'||action==='xp'){
     const value=amount(args[2],action==='xp'?1000000000:1000000000000);
     if(value===null)return 'Amount must be a whole number within the allowed range.';
-    const field=action==='gold'?'coins':action==='bank'?'bank':'riderXp';
+    const field=action==='gold'||action==='berries'?'coins':action==='bank'?'bank':'riderXp';
     p[field]=value;
     logStaff(db,phone,'creator-'+action,target+' = '+value);
-    return '✅ '+(action==='gold'?'Pouch Berries':action==='bank'?'Bank balance':'Rider XP')+' set to '+value+'.';
+    return '✅ '+(action==='gold'||action==='berries'?'Pouch Berries':action==='bank'?'Bank balance':'Rider XP')+' set to '+value+'.';
    }
    if(action==='dragonlevel'){
     const slot=amount(args[2],1000),level=amount(args[3],100);
