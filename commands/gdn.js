@@ -18,7 +18,7 @@ export default {
   const target=resolved.fromContext?resolved.target:null;
   const requestedSlot=Number(resolved.args.find(value=>String(value).trim()!==''&&Number.isInteger(Number(value))));
   if(!target||!Number.isInteger(requestedSlot)||requestedSlot<1||requestedSlot>6){
-   return reply('🐉 *GIVE DRAGON*\\nUsage: '+prefix+'gdn <party position> @player\\nOr reply to the player with: '+prefix+'gdn <party position>');
+   return reply('🐉 *GIVE DRAGON*\nUsage: '+prefix+'gdn <party position> @player\nOr reply to the player with: '+prefix+'gdn <party position>');
   }
   const group=groupId(message.key.remoteJid);
   const result=await updateDatabase(db=>{
@@ -50,7 +50,7 @@ export default {
    return {species:dragon.species,level:dragon.level||1,destination,giver:cleanName(giver),receiver:cleanName(receiver)};
   });
   if(result.error)return reply('❌ '+result.error);
-  const text='🎁 *DRAGON GIFT SUCCESSFUL*\\n━━━━━━━━━━━━━━━━━━\\n🐉 Creature: *'+result.species+'* Lv.'+result.level+'\\n👤 From: @'+sender.split('@')[0]+' ('+result.giver+')\\n🎯 To: @'+target.split('@')[0]+' ('+result.receiver+')\\n📦 Added to recipient’s *'+result.destination+'*\\n━━━━━━━━━━━━━━━━━━';
+  const text='🎁 *DRAGON GIFT SUCCESSFUL*\n━━━━━━━━━━━━━━━━━━\n🐉 Creature: *'+result.species+'* Lv.'+result.level+'\n👤 From: @'+sender.split('@')[0]+' ('+result.giver+')\n🎯 To: @'+target.split('@')[0]+' ('+result.receiver+')\n📦 Added to recipient’s *'+result.destination+'*\n━━━━━━━━━━━━━━━━━━';
   if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[sender,target]},{quoted:message});
   return reply(text);
  }
