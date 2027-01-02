@@ -39,7 +39,7 @@ export default {name:'fuse',aliases:['fusion'],requiresStarter:true,description:
  if(!p)return reply('Register first with '+prefix+'register.');
  ensureCollection(p);
  const now=Date.now();
- const lines=['✧ ═══ ◈ 𝐃𝐑𝐀𝐆𝐎𝐍 𝐅𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧','','🧪 '+FUSION_MATERIAL_NAME+': ×'+inventoryCount(p,FUSION_MATERIAL)+'  •  🪙 '+Number(p.coins||0).toLocaleString('en-US')+' Berries'];
+ const lines=['✧ ═══ ◈ 𝐃𝐑𝐀𝐆𝐎𝐍 𝐅𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧','','🧪 '+FUSION_MATERIAL_NAME+': ×'+inventoryCount(p,FUSION_MATERIAL)+'  •  🍓 '+Number(p.coins||0).toLocaleString('en-US')+' Berries'];
  const cooldown=p.lastFusionAt&&now-p.lastFusionAt<FUSION_COOLDOWN_MS?'  •  Rest: '+leftText(FUSION_COOLDOWN_MS-(now-p.lastFusionAt)):'';
  lines.push(cooldown.trim(),'','🐉 *Eligible party dragons*');
  let any=false;
