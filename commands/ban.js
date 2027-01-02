@@ -8,11 +8,9 @@ export default {name:'ban',description:'Issue a timed bot ban',async execute({ph
   staffState(db);
   const actor=roleOf(db,phone);
   if(!['mod','owner','officer','creator'].includes(actor))return {error:'Bot staff permissions required.'};
-  let found=null,parts=args.filter(x=>x!=='|');
-  const quoted=quotedTarget(db,message);
-  if(parts.length&&(/^(?:\+?\d{8,15})$/.test(parts[0])||Object.values(db.players||{}).some(p=>p.playerId?.toLowerCase()===parts[0].toLowerCase()))){
-   found=targetPlayer(db,parts.shift());
-  }else found=quoted;
+  const resolved=targetFromMessage(message,args);
+  const parts=(resolved.fromContext?resolved.args:resolved.args.slice(1)).filter(x=>x!=='|');
+  const found=targetPlayer(db,resolved.target);
   if(!found)return {error:'Usage: '+prefix+'ban @player reason 7d, or reply to a player: '+prefix+'ban reason 7d'};
   const durationRaw=parts.pop(),duration=parseDuration(durationRaw);
   if(!duration)return {error:'Add a duration: 30m, 12h, 7d or 30d (maximum 365d).'};
