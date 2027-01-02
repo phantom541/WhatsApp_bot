@@ -78,8 +78,8 @@ const META={
 };
 Object.assign(META,{
  ai:{aliases:['ask','cocoai'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset',cooldown:'None',description:'Ask COCO using Gemini, with Groq fallback. Use search for current web results through Tavily. Each private chat keeps a short conversation context.'},
- kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. Group admins only, and the bot must be a group admin.'},
- add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. Group admins only.'},
+ kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. WhatsApp group admins and COCO staff can issue it; the bot must be a group admin.'},
+ add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. WhatsApp group admins and COCO staff can issue it.'},
  promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
  demote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove group admin rights from a member.'},
  mute:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Mute the group: only admins can send messages.'},
