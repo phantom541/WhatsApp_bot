@@ -7,7 +7,7 @@ const leftText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<3600)ret
 const warLine=war=>{
  if(!war)return '📜 No active war.';
  const side=war.defenderName?('*'+war.attackerName+'* vs *'+war.defenderName+'*'):('*'+war.attackerName+'* vs the wild');
- return '⚔️ War: '+side+' — '+war.attackerPoints+' vs '+war.defenderPoints+'  •  '+leftText(war.remainingMs)+' left';
+ return '⚔️ War: '+side+' — '+war.attackerPoints+'/'+(war.attackerTarget||TERRITORY_WAR_TARGET)+' vs '+war.defenderPoints+'  •  '+leftText(war.remainingMs)+' left';
 };
 
 export default {name:'territory',aliases:['territories','war'],description:'Seasonal guild territory wars for the seven regions',async execute({sender,reply,args,prefix}){
