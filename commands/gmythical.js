@@ -16,7 +16,7 @@ export default {
   const target=resolved.target;
   const rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
   const speciesName=rest.join(' ').trim();
-  if(!target||!speciesName)return reply('Usage: '+prefix+'gmythical <player number|tag|reply> <Mythical name>\nExample: '+prefix+'gmythical 267XXXXXXXX Astravolt');
+  if(!target||!speciesName)return reply('Usage: '+prefix+'gmythical @player <Mythical name>\nOr reply to a player with: '+prefix+'gmythical <Mythical name>');
   const r=await updateDatabase(db=>{
    if(roleOf(db,phone)!=='creator')return {error:'⛔ Only the Creator can give a Mythical dragon to another player.'};
    const myth=mythicalInfo(speciesName);
