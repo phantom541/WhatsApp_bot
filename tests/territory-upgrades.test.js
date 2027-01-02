@@ -33,7 +33,7 @@ test('Watchtower raises the actual capture threshold and preserves it through wa
 });
 test('Trade Outpost increases guild treasury revenue without increasing the visitor price',()=>{
  const db=setup();
- setRegionalVisitorFee(db,'leader','berk',100);
+ setRegionalVisitorFee(db,'berk','leader',100);
  setTerritoryUpgrade(db,'leader','berk','tradeOutpost');
  setTerritoryUpgrade(db,'leader','berk','tradeOutpost');
  issueRegionalHuntPermit(db,'berk','leader','guest',{duration:24,price:0});
