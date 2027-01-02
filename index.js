@@ -5,7 +5,7 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { createInterface } from 'node:readline/promises';
-import { stdin, stdout } from 'node:process';
+import { stdin, stdout, loadEnvFile } from 'node:process';
 import { mkdir, rename } from 'node:fs/promises';
 import { config } from './config.js';
 import { extractMessageText, handleMessage } from './handlers/commands.js';
@@ -14,7 +14,7 @@ import { handleGroupParticipants } from './lib/group-moderation.js';
 import { expireWorld } from './lib/world-events.js';
 import { reportError, isRecoverableSocketError } from './lib/error-handler.js';
 
-const logger = pino({ level: 'silent' });
+// Load local API credentials before the bot handles commands. .env is gitignored.\ntry { loadEnvFile('.env'); } catch (error) { if (error?.code !== 'ENOENT') throw error; }\n\nconst logger = pino({ level: 'silent' });
 let currentSocket;
 let reconnectTimer;
 let worldMaintenanceTimer;
