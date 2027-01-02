@@ -22,13 +22,13 @@ export default {
   const action=(args[0]||'help').toLowerCase();
   if(action==='help')return reply(
    '🛠️ *COCO CREATOR CONSOLE*\n'+
-   prefix+'creator inspect <number>\n'+
-   prefix+'creator Berries <number> <amount>\n'+
-   prefix+'creator bank <number> <amount>\n'+
-   prefix+'creator xp <number> <amount>\n'+
-   prefix+'creator dragonlevel <number> <slot> <level>\n'+
-   prefix+'creator dragon <number> <species name>\n'+
-   prefix+'creator item <number> <item-id> [quantity]\n\n'+
+   prefix+'creator inspect @player (or reply)\n'+
+   prefix+'creator Berries @player <amount>\n'+
+   prefix+'creator bank @player <amount>\n'+
+   prefix+'creator xp @player <amount>\n'+
+   prefix+'creator dragonlevel @player <slot> <level>\n'+
+   prefix+'creator dragon @player <species name>\n'+
+   prefix+'creator item @player <item-id> [quantity]\n\n'+
    'All changes are Creator-only and recorded in the staff audit log.'
   );
   const resolved=targetFromMessage(message,args.slice(1)),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
@@ -61,7 +61,7 @@ export default {
    }
    if(action==='dragonlevel'){
     const slot=amount(rest[0],1000),level=amount(rest[1],100);
-    if(!slot||!level||level<1)return 'Usage: '+prefix+'creator dragonlevel NUMBER SLOT LEVEL (1–100).';
+    if(!slot||!level||level<1)return 'Usage: '+prefix+'creator dragonlevel @player SLOT LEVEL (1–100).';
     ensureCollection(p);
     const d=p.dragons?.[slot-1];
     if(!d)return 'No dragon found in that party/den slot.';
@@ -89,7 +89,7 @@ export default {
    }
    if(action==='item'){
     const item=(rest[0]||'').toLowerCase(),count=amount(rest[1]||1,100);
-    if(!ALL_GOODS[item]||!count||count<1)return 'Usage: '+prefix+'creator item NUMBER ITEM-ID [quantity]. Max 100.';
+    if(!ALL_GOODS[item]||!count||count<1)return 'Usage: '+prefix+'creator item @player ITEM-ID [quantity]. Max 100.';
     giveItem(p,item,count);
     logStaff(db,phone,'creator-item',item+' x'+count+' to '+phoneDigits(target));
     return '🎁 Granted '+count+' '+ALL_GOODS[item].name+'.';
