@@ -75,7 +75,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
    return sock.sendMessage(message.key.remoteJid,{text:card('PVP VICTORY',body,'_'+(r.winnerDragonLevels?.length?'New moves may be waiting. Check with '+prefix+'moves.':'' )+'_'),mentions:pvpMentions},{quoted:message});
   }
   if(r.needsSwap){text+='\n🐉 They must switch with '+prefix+'swap <slot>.';return send(text,[sender,defenderJid]);}
-  text+='\n⚔️ Next turn: opponent attacks.';
+  text+='\n⚔️ Next turn: '+playerTag(defenderJid)+' attacks.';
   return send(text,[sender,defenderJid]);
  }
 
@@ -101,11 +101,11 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   const text=blocks.join('\n\n');
   if(r.cleared||r.won||r.lost)await send(text);
   if(r.coopFinished){
-   const rewards=(r.coopRewards||[]).map(item=>'• *'+clean(item.name)+'*: +'+item.xp+' Rider XP, +'+item.coins+' Berries'+(item.reward?' · '+item.reward+' ×1':'') ).join('\\n');
-   if(r.coopFailed)return reply('✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐑𝐔𝐍 𝐅𝐀𝐈𝐋𝐄𝐃 ◈ ═══ ✧\\n\\nEvery participating rider has been defeated. The shared run has ended.\\n\\nThe party can regroup and enter again.');
+   const rewards=(r.coopRewards||[]).map(item=>'• *'+clean(item.name)+'*: +'+item.xp+' Rider XP, +'+item.coins+' Berries'+(item.reward?' · '+item.reward+' ×1':'') ).join('\n');
+   if(r.coopFailed)return reply('✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐑𝐔𝐍 𝐅𝐀𝐈𝐋𝐄𝐃 ◈ ═══ ✧\n\nEvery participating rider has been defeated. The shared run has ended.\n\nThe party can regroup and enter again.');
    const leaderTag=r.leader?'@'+String(r.leader).split('@')[0]:'the party leader';
    const nextLine=r.cleared?'The expedition is complete.':'Party leader '+leaderTag+' must continue with '+prefix+'dungeon next.';
-   const summary=(r.cleared?'✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐋𝐄𝐀𝐑 ◈ ═══ ✧':'✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐅𝐋𝐎𝐎𝐑 𝐂𝐋𝐄𝐀𝐑 ◈ ═══ ✧')+'\\n\\n🏰 '+(r.cleared?'Gate boss defeated. The gate is sealed.':'Floor '+String(r.floor).padStart(2,'0')+' cleared together.')+'\\n\\n🎁 *INDIVIDUAL REWARD RECORDS*\\n'+rewards+'\\n\\n'+nextLine;
+   const summary=(r.cleared?'✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐋𝐄𝐀𝐑 ◈ ═══ ✧':'✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐅𝐋𝐎𝐎𝐑 𝐂𝐋𝐄𝐀𝐑 ◈ ═══ ✧')+'\n\n🏰 '+(r.cleared?'Gate boss defeated. The gate is sealed.':'Floor '+String(r.floor).padStart(2,'0')+' cleared together.')+'\n\n🎁 *INDIVIDUAL REWARD RECORDS*\n'+rewards+'\n\n'+nextLine;
    return send(summary,r.cleared?[]:[r.leader].filter(Boolean));
   }
   if(r.coopParticipantLost)return reply('💤 You have no healthy party dragons left and are out of this run. The other riders can continue the shared fight.');
