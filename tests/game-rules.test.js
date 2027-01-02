@@ -27,7 +27,7 @@ test('seven standard classes map one-to-one to seven regions and Alpha has no re
 test('wild encounters only use the region class or Alpha across every region',()=>{
  let alphaSeen=0;
  for(const region of Object.keys(REGIONS))for(let i=0;i<180;i++){
-  const wild=generateWild(region,0,i%2===0),species=dragonSpeciesInfo(wild.species);
+  const wild=generateWild(region,0,i%2===0,()=>1),species=dragonSpeciesInfo(wild.species);
   assert.ok(species,wild.species);
   assert.equal(wild.region,region);
   if(species.classes?.includes('alpha'))alphaSeen++;

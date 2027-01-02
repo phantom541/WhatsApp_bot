@@ -40,6 +40,6 @@ export default {
    return {amount,giverBalance:giver.coins,receiverBalance:receiver.coins,giver:cleanName(giver),receiver:cleanName(receiver)};
   });
   if(result.error)return reply('❌ '+result.error);
-  return reply('💸 *BERRIES SENT*\n━━━━━━━━━━━━━━━━━━\n👤 From: *'+result.giver+'*\n🎯 To: *'+result.receiver+'*\n🪙 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\n\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\n━━━━━━━━━━━━━━━━━━\n_Only pouch Berries are sent. Bank Berries are not used._');
+  return reply('💸 *BERRIES SENT*\n━━━━━━━━━━━━━━━━━━\n👤 From: *'+result.giver+'*\n🎯 To: *'+result.receiver+'*\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\n\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\n━━━━━━━━━━━━━━━━━━\n_Only pouch Berries are sent. Bank Berries are not used._');
  }
 };

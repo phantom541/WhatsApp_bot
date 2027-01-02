@@ -69,5 +69,5 @@ export default {name:'slot',aliases:['bet'],description:'Spin the 3x3 dragon slo
   :'\nNo paying line on this spin.';
  const netText=result.net>0?'+'+result.net.toLocaleString('en-US'):result.net===0?'±0':'-'+Math.abs(result.net).toLocaleString('en-US');
  const outcome=result.outcome==='WIN'?'WIN 🎉':result.outcome==='PUSH'?'PUSH (bet returned)':'LOSS';
- return reply('╭━━━『 🎰 DRAGON SLOT 』━━━╮\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\n┃ 🪙 Bet: '+result.bet.toLocaleString('en-US')+' Berries\n┃ 📤 Total return: '+result.payout.toLocaleString('en-US')+' Berries\n┃ 📊 Net: '+netText+' Berries\n┃ 🏆 Outcome: '+outcome+winText+'\n┃ 👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries\n╰━━━━━━━━━━━━━━━━━━━╯\n🍒 1x  •  🍀 3x  •  💰 5x  •  5 paylines');
+ return reply('╭━━━『 🎰 DRAGON SLOT 』━━━╮\n┏━━━━━━━━━━━━━━┓\n'+gridText+'\n┗━━━━━━━━━━━━━━┛\n┃ 🍓 Bet: '+result.bet.toLocaleString('en-US')+' Berries\n┃ 📤 Total return: '+result.payout.toLocaleString('en-US')+' Berries\n┃ 📊 Net: '+netText+' Berries\n┃ 🏆 Outcome: '+outcome+winText+'\n┃ 👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries\n╰━━━━━━━━━━━━━━━━━━━╯\n🍒 1x  •  🍀 3x  •  💰 5x  •  5 paylines');
 }};

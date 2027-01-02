@@ -56,9 +56,9 @@ export default {
   if(result.error)return reply('🎲 '+result.error);
   if(result.cancelled)return reply('🏳️ Dice duel cancelled.');
   if(result.opened){
-   return reply('🎲 *DICE DUEL OPEN*\n👤 Challenger: '+result.challengerName+'\n🪙 Bet: '+result.bet.toLocaleString('en-US')+' Berries\n➤ Another rider runs '+prefix+'dice accept.\n➤ Cancel: '+prefix+'dice cancel.\n⏳ Open for 2 minutes. Highest roll wins the pot; ties reroll. House cut: '+Math.round(DICE_CUT_RATE*100)+'%.');
+   return reply('🎲 *DICE DUEL OPEN*\n👤 Challenger: '+result.challengerName+'\n🍓 Bet: '+result.bet.toLocaleString('en-US')+' Berries\n➤ Another rider runs '+prefix+'dice accept.\n➤ Cancel: '+prefix+'dice cancel.\n⏳ Open for 2 minutes. Highest roll wins the pot; ties reroll. House cut: '+Math.round(DICE_CUT_RATE*100)+'%.');
   }
   const winnerLine=result.winner==='challenger'?result.challengerName+' (challenger)':result.opponentName+' (opponent)';
-  return reply('🎲 *DICE DUEL RESULT*\n'+result.challengerName+': 🎲 '+result.a.join(' + ')+' = '+result.aTotal+'\n'+result.opponentName+': 🎲 '+result.b.join(' + ')+' = '+result.bTotal+'\n🏆 Winner: '+winnerLine+'\n🪙 Pot: '+result.pot.toLocaleString('en-US')+' Berries • House cut: '+result.cut.toLocaleString('en-US')+'\n💰 Prize: '+result.prize.toLocaleString('en-US')+' Berries\n👛 Pouch: '+result.challengerName+' '+result.challengerPouch.toLocaleString('en-US')+' • '+result.opponentName+' '+result.opponentPouch.toLocaleString('en-US'));
+  return reply('🎲 *DICE DUEL RESULT*\n'+result.challengerName+': 🎲 '+result.a.join(' + ')+' = '+result.aTotal+'\n'+result.opponentName+': 🎲 '+result.b.join(' + ')+' = '+result.bTotal+'\n🏆 Winner: '+winnerLine+'\n🍓 Pot: '+result.pot.toLocaleString('en-US')+' Berries • House cut: '+result.cut.toLocaleString('en-US')+'\n💰 Prize: '+result.prize.toLocaleString('en-US')+' Berries\n👛 Pouch: '+result.challengerName+' '+result.challengerPouch.toLocaleString('en-US')+' • '+result.opponentName+' '+result.opponentPouch.toLocaleString('en-US'));
  }
 };

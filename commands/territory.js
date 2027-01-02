@@ -1,5 +1,5 @@
 import {readDatabase,updateDatabase} from '../lib/database.js';
-import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit} from '../lib/territories.js';
+import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit,regionalHuntingSettings,setRegionalVisitorFee,issueRegionalHuntPermit,TERRITORY_UPGRADES,setTerritoryUpgrade,territoryUpgradeSummary} from '../lib/territories.js';
 import {DUNGEONS,dungeonKey} from '../lib/dungeons.js';
 import {phoneDigits} from '../lib/identity.js';
 
@@ -7,7 +7,7 @@ const leftText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<3600)ret
 const warLine=war=>{
  if(!war)return '📜 No active war.';
  const side=war.defenderName?('*'+war.attackerName+'* vs *'+war.defenderName+'*'):('*'+war.attackerName+'* vs the wild');
- return '⚔️ War: '+side+' — '+war.attackerPoints+' vs '+war.defenderPoints+'  •  '+leftText(war.remainingMs)+' left';
+ return '⚔️ War: '+side+' — '+war.attackerPoints+'/'+(war.attackerTarget||TERRITORY_WAR_TARGET)+' vs '+war.defenderPoints+'  •  '+leftText(war.remainingMs)+' left';
 };
 
 export default {name:'territory',aliases:['territories','war'],description:'Seasonal guild territory wars for the seven regions',async execute({sender,reply,args,prefix}){
@@ -27,6 +27,11 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   '• '+prefix+'territory dungeon <gate> members on|off  · Control guild member access',
   '• '+prefix+'territory dungeon <gate> outsiders on|off  · Allow or restrict outsiders',
   '• '+prefix+'territory dungeon <gate> permit <player number> [hours]  · Issue a permit',
+  '• '+prefix+'territory region <region> info  · View regional hunting access',
+  '• '+prefix+'territory region <region> fee <berries|off>  · Set the visitor fee per spawn',
+  '• '+prefix+'territory region <region> permit <number> [hours] [price]  · Issue a hunting permit',
+  '• '+prefix+'territory upgrade <region> info  · Inspect region upgrades',
+  '• '+prefix+'territory upgrade <region> buy <upgrade>  · Buy a guild upgrade',
   '',
   'Regions: '+Object.values(TERRITORIES).map(t=>t.name).join(', ')
  ].join('\n'));
@@ -61,6 +66,51 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   result=await updateDatabase(db=>sub==='members'?setDungeonMemberEntry(db,key,sender,raw==='on'):setDungeonOutsideEntry(db,key,sender,raw==='on'));
   if(result.error)return reply(result.error);
   return reply((sub==='members'?'👥 Guild member':'🌐 Outsider')+' access for '+DUNGEONS[key].name+' is now '+raw.toUpperCase()+'.');
+ }
+ if(action==='upgrade'){
+  const found=findTerritory(args[1]);
+  if(!found)return reply('Usage: '+prefix+'territory upgrade <region> info|buy <upgrade>');
+  const sub=String(args[2]||'info').toLowerCase();
+  if(sub==='info'){
+   const db=await readDatabase(),settings=territoryUpgradeSummary(db,found.id);
+   const guildId=db.territories?.[found.id]?.owner,guild=guildId?(db.guilds?.[guildId]||Object.values(db.guilds||{}).find(g=>g?.id===guildId)):null;
+   return reply(['🏗️ *TERRITORY UPGRADES*','',found.icon+' *'+found.name+'*','🏰 Owner: '+(guild?.name||'Unclaimed'),...settings.map(item=>'• *'+item.label+'*  Lv '+item.level+'/3'+(item.nextCost?'  ·  Next: '+item.nextCost.toLocaleString('en-US')+' Berries':'  ·  MAX')+'\n  '+item.effect),'','Buy with '+prefix+'territory upgrade '+found.id+' buy <upgrade>.'].join('\n'));
+  }
+  if(!['buy','purchase'].includes(sub))return reply('Use '+prefix+'territory upgrade '+found.id+' info or buy <upgrade>.');
+  const upgrade=args.slice(3).join(' ').trim();
+  if(!upgrade)return reply('Upgrades: '+Object.values(TERRITORY_UPGRADES).map(item=>item.label).join(', '));
+  const result=await updateDatabase(db=>setTerritoryUpgrade(db,sender,found.id,upgrade));
+  if(result.error)return reply('🏗️ '+result.error);
+  return reply(['🏗️ *TERRITORY UPGRADED*','',found.icon+' *'+found.name+'*','⬆️ '+result.label+'  ·  Lv '+result.fromLevel+' → '+result.level,'💰 Cost: '+result.cost.toLocaleString('en-US')+' Berries','🏦 Treasury: '+result.treasury.toLocaleString('en-US')+' Berries','⚙️ '+result.effect].join('\n'));
+ }
+ if(action==='region'){
+  const found=findTerritory(args[1]);
+  if(!found)return reply('Usage: '+prefix+'territory region <region> info|fee|permit');
+  const sub=String(args[2]||'info').toLowerCase();
+  if(sub==='info'){
+   const db=await readDatabase(),settings=regionalHuntingSettings(db,found.id);
+   const guild=settings.owner?(db.guilds?.[settings.owner]||Object.values(db.guilds||{}).find(g=>g?.id===settings.owner)):null;
+   const active=settings.permits.filter(p=>!p.expiresAt||Number(p.expiresAt)>Date.now());
+   return reply(['🌍 *REGIONAL HUNTING CONTROL*','',found.icon+' *'+found.name+'*','👑 Controlling guild: '+(guild?.name||'Unclaimed / Public'),'💰 Visitor fee per spawn: '+settings.visitorFee.toLocaleString('en-US')+' Berries','🎟️ Active hunting permits: '+active.length,'','Only the leader of the controlling guild can change regional settings.','Use '+prefix+'territory region '+found.id+' fee <berries|off> or permit <number> [hours] [price].'].join('\n'));
+  }
+  if(sub==='fee'){
+   const raw=String(args[3]||'').toLowerCase();
+   if(!/^(off|free|\\d+)$/.test(raw))return reply('Usage: '+prefix+'territory region '+found.id+' fee <berries|off>');
+   const result=await updateDatabase(db=>setRegionalVisitorFee(db,found.id,sender,['off','free'].includes(raw)?0:Number(raw)));
+   if(result.error)return reply(result.error);
+   return reply('💰 '+found.name+' visitor fee set to '+result.visitorFee.toLocaleString('en-US')+' Berries per wild spawn.');
+  }
+  if(sub==='permit'){
+   const query=String(args[3]||'').trim(),hours=Number(args[4]??24),price=Number(args[5]??0);
+   if(!query||!Number.isSafeInteger(hours)||!Number.isSafeInteger(price))return reply('Usage: '+prefix+'territory region '+found.id+' permit <player number> [hours] [price]');
+   const db=await readDatabase(),digits=phoneDigits(query);
+   const target=Object.keys(db.players||{}).find(id=>id===query||phoneDigits(id)===digits||phoneDigits(db.players[id]?.phoneNumber)===digits);
+   if(!target)return reply('Registered rider not found. Use their WhatsApp number.');
+   const result=await updateDatabase(data=>issueRegionalHuntPermit(data,found.id,sender,target,{duration:hours,price}));
+   if(result.error)return reply(result.error);
+   return reply('🎟️ Regional hunting permit issued to *'+(db.players[target]?.username||db.players[target]?.whatsappName||'Rider')+'* for '+found.name+'.'+(hours?' Expires in '+hours+' hour(s).':' No expiry.')+'\n💰 Permit charge: '+result.price.toLocaleString('en-US')+' Berries.');
+  }
+  return reply('Unknown regional setting. Use '+prefix+'territory region '+found.id+' info|fee|permit.');
  }
  if(action==='challenge'||action==='declare'||action==='attack'){
   const query=args.slice(1).join(' ').trim();

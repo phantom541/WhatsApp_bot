@@ -56,7 +56,7 @@ export default {
   }
   const lines=['🃏 *DRAGON MEMORY*','',result.board,'',result.isMatch?'✅ Match!':'❌ Not a match.','Tries used: '+result.attempts+' / '+MEMORY_MAX_TRIES+' • Left: '+result.left];
   if(result.complete){
-   lines.push('','🎉 All pairs matched in '+result.attempts+' tries!','🪙 Reward: +'+result.reward+' Berries.','👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries.');
+   lines.push('','🎉 All pairs matched in '+result.attempts+' tries!','🍓 Reward: +'+result.reward+' Berries.','👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries.');
    if((result.plays||0)>=MEMORY_DAILY_LIMIT)lines.push('Games today: '+result.plays+' / '+MEMORY_DAILY_LIMIT+'. Come back tomorrow.');
   }else if(result.failed){
    lines.push('','💥 Out of tries. The pairs were hidden.','Games today: '+(result.plays||0)+' / '+MEMORY_DAILY_LIMIT+'.');

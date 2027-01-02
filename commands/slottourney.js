@@ -87,7 +87,7 @@ export default {
    return reply('🎰 *JOINED SLOT TOURNAMENT*\n👥 Riders ('+result.count+'/'+SLOT_TOURNEY_MAX_PLAYERS+'):\n'+result.players.map((name,index)=>(index+1)+'. '+name).join('\n')+'\n\n⏳ Entry: '+result.entry.toLocaleString('en-US')+' Berries. Host begins with '+prefix+'slottourney begin.');
   }
   if(result.done){
-   return reply('🎰 *SLOT TOURNAMENT RESULT* 🎰\n\n🎟️ '+SLOT_TOURNEY_SPINS+' spins each • Entry: '+result.entry.toLocaleString('en-US')+' Berries\n'+result.scoreLines.join('\n')+'\n\n🏆 Winner: '+result.winnerName+' ('+result.winnerTotal.toLocaleString('en-US')+' total)\n🪙 Pot: +'+result.pot.toLocaleString('en-US')+' Berries\n👛 Winner pouch: '+result.winnerBalance.toLocaleString('en-US')+' Berries.');
+   return reply('🎰 *SLOT TOURNAMENT RESULT* 🎰\n\n🎟️ '+SLOT_TOURNEY_SPINS+' spins each • Entry: '+result.entry.toLocaleString('en-US')+' Berries\n'+result.scoreLines.join('\n')+'\n\n🏆 Winner: '+result.winnerName+' ('+result.winnerTotal.toLocaleString('en-US')+' total)\n🍓 Pot: +'+result.pot.toLocaleString('en-US')+' Berries\n👛 Winner pouch: '+result.winnerBalance.toLocaleString('en-US')+' Berries.');
   }
   if(result.open){
    return reply('🎰 *SLOT TOURNAMENT LOBBY*\nEntry: '+result.entry.toLocaleString('en-US')+' Berries • Closes in about '+result.minutes+' minute(s).\n👥 Riders ('+result.players.length+'/'+SLOT_TOURNEY_MAX_PLAYERS+'):\n'+result.players.map((name,index)=>(index+1)+'. '+name).join('\n')+'\n\n➤ Join: '+prefix+'slottourney join\n➤ Begin: '+prefix+'slottourney begin');

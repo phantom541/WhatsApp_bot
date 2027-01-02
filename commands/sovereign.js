@@ -30,7 +30,7 @@ export default {name:'sovereign',aliases:['sovereigns','trial','trials'],require
     '👑 *'+clean(r.species)+'* passed the *'+r.trialName+'*!',
     '🏆 Title: *'+r.title+'*',
     '💥 Damage dealt: '+r.damageDealt.toLocaleString('en-US')+'  •  Damage taken: '+r.damageTaken.toLocaleString('en-US'),
-    '🪙 Berries: +'+r.coins.toLocaleString('en-US'),
+    '🍓 Berries: +'+r.coins.toLocaleString('en-US'),
     '✨ Rider XP: +'+r.riderXp,
     r.reputation?.length?'🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'',
     r.sovereignLine,

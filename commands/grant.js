@@ -20,6 +20,6 @@ export default {name:'grant',description:'Bot staff grant Berries to a registere
  }
  found.player.coins=(found.player.coins||0)+amount;
  logStaff(db,phone,'grant',target+' +'+amount+(self?' [SELF-GRANT WEEKLY USE '+db.staffSelfGrants[phoneDigits(phone)].count+'/'+SELF_GRANT_WEEKLY_COUNT+']':''));
- return '🪙 Granted '+amount+' Berries. New balance: '+found.player.coins+(self?'\nWeekly self-grant uses: '+db.staffSelfGrants[phoneDigits(phone)].count+'/'+SELF_GRANT_WEEKLY_COUNT:'');
+ return '🍓 Granted '+amount+' Berries. New balance: '+found.player.coins+(self?'\nWeekly self-grant uses: '+db.staffSelfGrants[phoneDigits(phone)].count+'/'+SELF_GRANT_WEEKLY_COUNT:'');
  });return reply(result);
 }};

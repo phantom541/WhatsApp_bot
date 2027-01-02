@@ -15,7 +15,7 @@ export default {name:'mart',requiresStarter:true,description:'Browse seven premi
   const key=flag.split('=').slice(1).join('=').toLowerCase(),filter=FILTERS.find(x=>x.keys.includes(key));
   if(!filter)return reply('🛒 Category not found. Try healing, battle, capture, evolution, training or rare.');
   const pages=filter.pages.map(i=>MART_PAGES[i]);
-  return reply(art+'\n\n🧭 *'+key.toUpperCase()+' SECTION*\n'+pages.map(p=>'┏━━ '+p.title+' ━━┓\n'+p.items.map(x=>'◆ *'+x.name+'*\n  ├ ID: `'+x.id+'`\n  ├ Price: 🪙 *'+x.price.toLocaleString()+' Berries*\n  └ '+clean(x.description)).join('\n')).join('\n\n')+'\n\n╰─ Purchase: '+prefix+'buy <item> [quantity]');
+  return reply(art+'\n\n🧭 *'+key.toUpperCase()+' SECTION*\n'+pages.map(p=>'┏━━ '+p.title+' ━━┓\n'+p.items.map(x=>'◆ *'+x.name+'*\n  ├ ID: `'+x.id+'`\n  ├ Price: 🍓 *'+x.price.toLocaleString()+' Berries*\n  └ '+clean(x.description)).join('\n')).join('\n\n')+'\n\n╰─ Purchase: '+prefix+'buy <item> [quantity]');
  }
  const n=args.length?Number(args[0]):1;if(!Number.isInteger(n)||n<1||n>7)return reply('Choose a page from 1 to 7, or '+prefix+'mart --category=healing');
  const p=MART_PAGES[n-1];

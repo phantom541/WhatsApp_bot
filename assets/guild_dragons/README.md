@@ -1,11 +1,21 @@
-# Guild Dragon artwork
+# Guild Dragon artwork uploads
 
-Upload the three exclusive Guild Dragon images here using these exact filenames:
+Upload the three exclusive Guild Dragon artworks directly into this folder.
 
-- `voidark.png` — Voidark, The Cybervoid Sovereign (T6)
-- `voltharion.png` — Voltharion, The Volcalion (T6)
-- `aetherion_omega.png` — Aetherion Omega, The End of Stars (TS)
+| Guild Dragon | Tier | Exact file name |
+| --- | --- | --- |
+| Voidark, The Cybervoid Sovereign | T6 | \`voidark.png\` |
+| Voltharion, The Volcalion | T6 | \`voltharion.png\` |
+| Aetherion Omega, The End of Stars | TS | \`aetherion_omega.png\` |
 
-Recommended: transparent PNG or high-quality square PNG. Do not add text, labels, borders, or watermarks to the artwork.
+## Image requirements
+- PNG format, preferably transparent background.
+- Square composition (1024 × 1024 recommended).
+- Full dragon visible, sharply rendered, readable silhouette.
+- No text, name labels, numbers, borders, watermarks, logos or UI.
+- One dragon per image.
 
-These are reserved artwork paths only. The three Guild Dragons are not currently registered in the live dragon catalog or distribution system.
+## Upload
+Open this folder in GitHub, choose **Add file → Upload files**, and upload the three files using the exact names above.
+
+The bot checks this folder for these images before trying generated artwork. The Guild Dragon artwork is not required for the distribution data to work.
