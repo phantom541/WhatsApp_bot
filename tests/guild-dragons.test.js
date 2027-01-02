@@ -45,7 +45,8 @@ test('existing Guild Dragon records migrate to Mythical-scaled stats and preserv
   assert.equal(dragon.attack,Math.round(base.attack*expectedMultiplier),entry.species+' attack');
   assert.equal(dragon.defense,Math.round(base.defense*expectedMultiplier),entry.species+' defence');
   assert.equal(dragon.speed,Math.round(base.speed*expectedMultiplier),entry.species+' speed');
-  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10+dragon.moves.reduce((sum,move)=>sum+(Number(move.power)||0),0));
+  assert.deepEqual(dragon.moves.map(move=>move.power),entry.tier==='TS'?[1400,1700,2000,2400]:[1200,1400,1600,1800]);
   assert.equal(dragon.guildStatsVersion,2);
   ensureCollection(player);
   assert.equal(dragon.maxHp,Math.round(base.maxHp*expectedMultiplier),'migration is idempotent');
