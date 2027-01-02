@@ -125,7 +125,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
     '',
     '*Rewards by damage share*',
     ...r.rewards.map(x=>{
-     const parts=['🍓 '+x.coins.toLocaleString('en-US')];
+     const parts=['🍓 '+x.coins.toLocaleString('en-US')+' Berries'];
      if(x.material)parts.push('🎁 '+x.material.name);
      if(x.riderXp)parts.push('✨ +'+x.riderXp+' Rider XP');
      if(x.bond)parts.push('💞 Bond +'+x.bond.gain);
