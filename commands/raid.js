@@ -50,6 +50,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   ].join('\n'));
  }
  if(!group)return reply('🐉 Raids run inside a WhatsApp group. Add COCO to a group and try again.');
+ const send=(text,mentions=[])=>sock?.sendMessage?sock.sendMessage(message.key.remoteJid,{text,mentions},{quoted:message}):reply(text);
  if(action==='start'){
   const query=tail.join(' ').trim();
   if(!query)return reply('Usage: '+prefix+'raid start <boss>\nBosses: '+Object.values(RAID_BOSSES).map(b=>b.name).join(', '));
@@ -78,7 +79,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
  if(action==='begin'){
   const r=await updateDatabase(db=>raidBegin(db,group,sender));
   if(r.error)return reply('🐉 *RAID* \n'+r.error);
-  return reply([
+  return send([
    '✧ ═══ ◈ 𝐑𝐀𝐈𝐃 𝐁𝐄𝐆𝐈𝐍𝐒 ◈ ═══ ✧',
    '',
    '🐉 *'+r.bossName+'* awakens!',
@@ -103,7 +104,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '',
    s.state==='lobby'?'⚔️ Leader starts with '+prefix+'raid begin':'🎯 Next turn: '+tag(s.turn)+' — '+prefix+'raid attack <1-4|bond>'
   ];
-  return reply(body.join('\n'),s.order);
+  return send(body.join('\n'),s.order);
  }
  if(action==='leave'){
   const r=await updateDatabase(db=>raidLeave(db,group,sender));
@@ -135,7 +136,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
     '🎖️ Reputation: Hunter +4, Rider +3 for every rider'
    ];
    for(const x of r.rewards)lines2.push(...guildEventLines(x.guild));
-   return reply(lines2.join('\n'),r.rewards.map(x=>x.id));
+   return send(lines2.join('\n'),r.rewards.map(x=>x.id));
   }
   lines.push('💥 '+tag(sender)+' used *'+r.move+'*'+(r.bondSkill?' ✦ BOND SKILL':'')+'!');
   lines.push(r.miss?'🌀 The attack missed!':'⚔️ Damage: '+r.damage.toLocaleString('en-US'));
@@ -146,7 +147,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
   else lines.push('❤️ '+r.dragonSpecies+' HP: '+r.dragonHp+'/'+r.dragonMaxHp);
   lines.push('');
   lines.push('🎯 Next turn: '+tag(r.nextPlayer)+' — '+prefix+'raid attack <1-4|bond>');
-  return reply(lines.join('\n'),[sender,r.nextPlayer].filter(Boolean));
+  return send(lines.join('\n'),[sender,r.nextPlayer].filter(Boolean));
  }
  return reply('Unknown raid action. Use '+prefix+'raid for the guide.');
 }};
