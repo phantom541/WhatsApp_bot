@@ -27,7 +27,7 @@ export default {name:'raid',aliases:['raids'],requiresStarter:true,description:'
    '*Raid bosses*',
    ...bossTable(),
    '',
-   '_Rewards follow damage share: coins, a rare material (top damage always gets one), Reputation, Bond and Guild XP._'
+   '_Rewards follow damage share: Berries, a rare material (top damage always gets one), Reputation, Bond and Guild XP._'
   ].join('\n'));
  }
  if(action==='rewards'){

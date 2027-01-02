@@ -6,7 +6,7 @@ Follow these stages in order and test each before advancing.
 - [x] WhatsApp socket and session storage
 - [x] Modular command handler
 - [x] Player registration and profile
-- [x] Starter coins
+- [x] Starter Berries
 - [x] Mandatory `_starthunt` starter selection and ownership (implemented, not live-tested)
 - [x] Dragon collection and inspection (implemented, not live-tested)
 - [ ] Test with a live WhatsApp account

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatGuildList,formatGuildDirectory,guildCard,guildRows} from '../commands/guild.js';
+import {formatGuildList,formatGuildDirectory,guildCard,guildRows,guildPositionMarker} from '../commands/guild.js';
 import {riderScore} from '../lib/rider-progression.js';
 
 const database=()=>({players:{
@@ -49,4 +49,13 @@ test('guildRows ranks guilds by combined rider score',()=>{
  assert.deepEqual(sorted.map(row=>row.guild.name),['Night Watch','Storm Riders']);
  const expected=Math.max(0,Number(riderScore(db.players['a@s.whatsapp.net']))||0)+Math.max(0,Number(riderScore(db.players['b@s.whatsapp.net']))||0);
  assert.equal(sorted[0].score,expected);
+});
+
+test('guild rankings use medals for the top three and numbered emoji below',()=>{
+ assert.equal(guildPositionMarker(1),'🥇');
+ assert.equal(guildPositionMarker(2),'🥈');
+ assert.equal(guildPositionMarker(3),'🥉');
+ assert.equal(guildPositionMarker(4),'4️⃣');
+ assert.equal(guildPositionMarker(7),'7️⃣');
+ assert.equal(guildPositionMarker(10),'🔟');
 });

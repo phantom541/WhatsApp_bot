@@ -13,7 +13,7 @@ function contextTarget(message,sender){
 
 export default {
  name:'pay',
- aliases:['sendcoins','tip','giveberries'],
+ aliases:['sendberries','sendcoins','tip','giveberries'],
  description:'Send Berries from your pouch to another registered rider',
  async execute({sender,phone,reply,args,prefix,message}){
   const usage='💸 *SEND BERRIES*\nUsage: '+prefix+'pay <amount> @player\nOr reply to a player’s message with '+prefix+'pay <amount>\nOr use their number: '+prefix+'pay <amount> <country-code+number>\nExample: '+prefix+'pay 500 @player';

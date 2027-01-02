@@ -12,5 +12,5 @@ export default {name:'claimquest',requiresStarter:true,description:'Claim comple
   if(credited.error)return credited;
   q.claimed??=[];q.claimed.push(id);return {coins:task.reward};
  });
- return reply(r.error||'🏆 Quest reward: +'+r.coins+' coins!');
+ return reply(r.error||'🏆 Quest reward: +'+r.coins+' Berries!');
 }};

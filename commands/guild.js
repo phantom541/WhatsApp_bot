@@ -48,9 +48,13 @@ export function guildCard(db,guild){
   '📅 Founded: '+new Date(guild.createdAt||Date.now()).toISOString().slice(0,10)
  ].join('\n');
 }
+export function guildPositionMarker(position){
+ const markers={1:'🥇',2:'🥈',3:'🥉',4:'4️⃣',5:'5️⃣',6:'6️⃣',7:'7️⃣',8:'8️⃣',9:'9️⃣',10:'🔟'};
+ return markers[position]||String(position)+'.';
+}
 export function formatGuildList(db,rows,prefix='!'){
  const body=rows.length?rows.map((r,i)=>{
-  const medal=['🥇','🥈','🥉'][i]||'〔'+String(i+1).padStart(2,'0')+'〕';
+  const medal=guildPositionMarker(i+1);
   const leader=display(db.players?.[r.guild.leader]);
   const level=guildLevel(r.guild.xp||0);
   return medal+' *'+r.guild.name+'*\n👑 Leader: '+leader+'\n🏅 Level '+level+'  •  👥 '+r.count+' members  •  💠 '+r.score.toLocaleString('en-US')+' points';
