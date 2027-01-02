@@ -68,3 +68,28 @@ test('leader departure transfers an open party and idle shared runs clear every 
   assert.equal(db.players[id].dungeonBattle,null);
  }
 });
+test('co-op Ancient Shrine bonuses apply only to riders in the controlling guild',()=>{
+ const db=setup();
+ db.players.leader.guildId='g1';
+ db.players.member.guildId='g2';
+ db.guilds={g1:{id:'g1',name:'Owners',leader:'leader',treasury:0},g2:{id:'g2',name:'Visitors',leader:'member',treasury:0}};
+ db.territories={berk:{id:'berk',owner:'g1',garrison:100,upgrades:{ancientShrine:3}}};
+ db.players.leader.activeDungeon='orange';
+ db.players.member.activeDungeon='orange';
+ db.players.leader.dragons[0].moves=[{name:'Guaranteed Strike',type:'fire',power:999999,accuracy:100,pp:20,maxPP:20}];
+ createDungeonParty(db,group,'leader');
+ joinDungeonParty(db,group,'member');
+ const started=startDungeonParty(db,group,'leader',2000);
+ assert.equal(started.ok,true);
+ const run=activeDungeonPartyRun(db,group,'leader');
+ run.enemy.hp=1;
+ run.enemy.maxHp=1;
+ run.enemy.defense=0;
+ run.actions.member=1;
+ const result=dungeonFight(db.players.leader,1,db,run,'leader');
+ assert.equal(result.coopFinished,true);
+ const owner=result.coopRewards.find(item=>item.playerId==='leader');
+ const visitor=result.coopRewards.find(item=>item.playerId==='member');
+ assert.ok(owner.xp>visitor.xp,'controlling guild rider receives the shrine XP bonus');
+ assert.ok(owner.coins>visitor.coins,'controlling guild rider receives the shrine Berries bonus');
+});
