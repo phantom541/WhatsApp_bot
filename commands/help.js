@@ -1,5 +1,5 @@
 export const CATEGORIES={
- 'ai & knowledge':['ai','examine','summarise','translate','brainstorm','factcheck'],
+ 'ai & knowledge':['ai','examine','summarise','translate','brainstorm','factcheck','explain','rewrite'],
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
  'dragon sanctuary':['dragons','dragon','species','allcreatures','mythicals','mythicalinfo','mythicalmoves','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
@@ -77,7 +77,7 @@ const META={
  nemesis:{aliases:['rival','nemeses','nm'],category:'Dragon Sanctuary',usage:'[hunt|dismiss]',cooldown:'5m after a hunt',description:'Track your Nemesis rival dragon. A wild dragon that defeats you grows stronger and remembers the battle. Hunt it for revenge, Berries and a Soul Fragment.'}
 };
 Object.assign(META,{
- ai:{aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset | image',cooldown:'None',description:'Ask COCO with Gemini and Groq fallback; examine attached or replied-to images; summarise text; translate; brainstorm; or fact-check claims with Tavily web research.'},
+ ai:{aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck','explain','rewrite'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset | image',cooldown:'None',description:'Ask COCO with Gemini and Groq fallback; examine attached or replied-to images; summarise text; translate; brainstorm; explain topics; rewrite text; or fact-check claims with Tavily web research.'},
  kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. WhatsApp group admins and COCO staff can issue it; the bot must be a group admin.'},
  add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. WhatsApp group admins and COCO staff can issue it.'},
  promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
