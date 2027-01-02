@@ -14,7 +14,7 @@ import {colossusMoves} from '../lib/colossus-moves.js';
 import {randomInt} from 'node:crypto';
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=randomInt(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;};
 export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner or creator grant a dragon or Colossus at a chosen level',async execute({phone,reply,args,prefix,message,sock}){
- const resolved=targetFromMessage(message,args),target=resolved.fromContext?resolved.target:null,rest=resolved.args,kind=(rest[0]||'dragon').toLowerCase(),level=Number(rest[1]),species=rest.slice(2,-1).join(' ')||rest.slice(2).join(' '),destination=(rest.at(-1)||'party').toLowerCase();
+ const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),kind=(rest[0]||'dragon').toLowerCase(),level=Number(rest[1]),species=rest.slice(2,-1).join(' ')||rest.slice(2).join(' '),destination=(rest.at(-1)||'party').toLowerCase();
  if(!target||!['dragon','beast','colossus'].includes(kind)||!Number.isInteger(level)||level<1||level>100||!species||!['party','den'].includes(destination))return reply('Usage: '+prefix+'staffcreature @player dragon|beast LEVEL <species name> party|den\nOr reply to a player with the same command without @player.');
  const r=await updateDatabase(db=>{
   if(roleRank(roleOf(db,phone))<2)return 'Bot owner or creator required.';
