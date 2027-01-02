@@ -96,6 +96,6 @@ export default {
    }
    return 'Unknown action. Use '+prefix+'creator help.';
   });
-  const text='🎯 Target: @'+target.split('@')[0]+'\\n'+result;if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[target]},{quoted:message});return reply(text);
+  const text='🎯 Target: @'+target.split('@')[0]+'\n'+result;if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[target]},{quoted:message});return reply(text);
  }
 };
