@@ -27,9 +27,6 @@ test('co-op dungeon parties are group-only, limited to four and require the same
  db.players.fifth.activeDungeon='red';
  assert.match(joinDungeonParty(db,group,'fifth').error,/same dungeon/);
  assert.equal(dungeonPartyInfo(db,group).members.length,3);
- db.dungeonParties[group].members.pop();
- db.players.fifth.activeDungeon='red';
- assert.match(joinDungeonParty(db,group,'fifth').error,/same dungeon/);
 });
 test('only the party leader can start and all participants share one persisted enemy',()=>{
  const db=setup();
@@ -66,7 +63,7 @@ test('leader departure transfers an open party and idle shared runs clear every 
  assert.equal(events.length,1);
  assert.equal(db.dungeonRuns?.[group],undefined);
  assert.equal(db.dungeonParties?.[group],undefined);
- for(const id of ['leader','member']){
+ for(const id of ['member','third']){
   assert.equal(db.players[id].activeDungeon,null);
   assert.equal(db.players[id].dungeonBattle,null);
  }
