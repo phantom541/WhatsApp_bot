@@ -37,6 +37,7 @@ const META={
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
  pay:{category:'Rider Legacy',usage:'<amount> @player | <amount> <number>',cooldown:'None',description:'Send Berries from your pouch to another registered rider. Tag them, reply to their message, or use their number.'},
+ give:{aliases:['givecreature','giftcreature'],category:'Dragon Sanctuary',usage:'<party position> (tag or reply to recipient)',cooldown:'None',description:'Give a creature from your party to a tagged or replied-to registered rider. If their party is full, it goes to their Den.'},
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a 3x3 slot machine. Bet 100-20,000 Berries; cherry pays 1x, clover pays 3x and money pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven premium-priced pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
  shop:{category:'Trader’s Outpost',cooldown:'None',description:'Browse four charms from 3,000,000 Berries. Bought charms apply automatically to party position 1 for +30%.'},
