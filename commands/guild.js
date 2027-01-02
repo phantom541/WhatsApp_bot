@@ -3,6 +3,7 @@ import {transferGuildDragons,releaseGuildDragons} from '../lib/guild-dragons.js'
 import {readDatabase,updateDatabase} from '../lib/database.js';
 import {riderScore} from '../lib/rider-progression.js';
 import {phoneDigits} from '../lib/identity.js';
+import {targetFromMessage} from '../lib/admin.js';
 import {ensureGuild,guildProgressLines,guildLevel,donateToGuild,fundGuildProject,GUILD_PROJECT_COST,GUILD_MAX_LEVEL,GUILD_WEEKLY_MISSION_REWARD} from '../lib/guild-progression.js';
 
 const INVITE_LIFETIME=24*60*60*1000;
@@ -65,7 +66,7 @@ export function formatGuildDirectory(db,rows,prefix='!'){
  const body=rows.length?rows.map((r,i)=>String(i+1).padStart(2,'0')+'. '+r.guild.name).join('\n'):'No guilds have been founded yet.';
  return '🏰 *GUILD DIRECTORY*\n\n'+body+(rows.length?'\n\nUse '+prefix+'guild info <number|name> for guild details.':'');
 }
-export default {name:'guild',aliases:['g'],description:'Create and manage rider guilds',async execute({sender,reply,args,prefix}){
+export default {name:'guild',aliases:['g'],description:'Create and manage rider guilds',async execute({sender,reply,args,prefix,message}){
  const action=String(args[0]||'help').toLowerCase(),tail=args.slice(1);
  if(action==='help')return reply([
   '🏰 *GUILD SYSTEM*',
@@ -79,10 +80,10 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   '• '+prefix+'guild members [number|name]  · View a guild roster',
   '• '+prefix+'guild list  · View guild rankings (leader shown)',
   '• '+prefix+'guild top  · View top guilds (leader shown)',
-  '• '+prefix+'guild promote <number>  · Promote a member',
-  '• '+prefix+'guild demote <number>  · Demote an officer',
-  '• '+prefix+'guild kick <number>  · Remove a member',
-  '• '+prefix+'guild leader <number>  · Transfer leadership',
+  '• '+prefix+'guild promote @member  · Promote a member (or reply)',
+  '• '+prefix+'guild demote @member  · Demote an officer (or reply)',
+  '• '+prefix+'guild kick @member  · Remove a member (or reply)',
+  '• '+prefix+'guild leader @member  · Transfer leadership (or reply)',
   '• '+prefix+'guild donate <amount>  · Move Berries into the guild treasury',
   '• '+prefix+'guild upgrade  · Leader spends '+GUILD_PROJECT_COST+' treasury Berries for +100 Guild XP',
   '• '+prefix+'guild mission  · View the weekly guild mission',
@@ -168,12 +169,12 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
   return reply(result.error||'💥 Guild *'+result.name+'* has been disbanded. All memberships and invitations were cleared.');
  }
  if(['promote','demote','kick','leader'].includes(action)){
-  const targetQuery=phoneDigits(tail.join(' '));
-  if(targetQuery.length<6)return reply('Usage: '+prefix+'guild '+action+' <player phone number>');
+  const resolved=targetFromMessage(message,tail),targetQuery=resolved.target;
+  if(!targetQuery)return reply('Usage: '+prefix+'guild '+action+' @member, or reply to their message.');
   const result=await updateDatabase(db=>{
    ensure(db);const guild=memberGuild(db,sender);if(!guild)return {error:'You are not in a guild.'};
    const actorRole=role(guild,sender);if(!['leader','officer'].includes(actorRole))return {error:'Only the guild leader and officers can manage members.'};
-   const target=guild.members.find(id=>id===tail.join(' ')||phoneDigits(id)===targetQuery||phoneDigits(db.players?.[id]?.phoneNumber)===targetQuery);
+   const target=guild.members.find(id=>id===targetQuery||phoneDigits(id)===phoneDigits(targetQuery)||phoneDigits(db.players?.[id]?.phoneNumber)===phoneDigits(targetQuery));
    if(!target)return {error:'That rider is not in your guild.'};
    const targetRole=role(guild,target);
    if(action==='leader'){
