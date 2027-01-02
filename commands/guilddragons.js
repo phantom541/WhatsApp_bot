@@ -10,7 +10,7 @@ export default {name:'guilddragons',aliases:['guilddragon','gdragons'],descripti
  if(action==='transfer'){
   const resolved=targetFromMessage(message,args.slice(1));
   const target=resolved.fromContext?resolved.target:null;
-  const position=Number(resolved.args.find(value=>/^\\d+$/.test(String(value))));
+  const position=Number(resolved.args.find(value=>String(value).trim()!==''&&Number.isInteger(Number(value))));
   if(!target||!Number.isInteger(position)||position<1)return reply('🐉 *GUILD DRAGON TRANSFER*\\nUsage: '+prefix+'guilddragons transfer <position> @member\\nOr reply to the member with: '+prefix+'guilddragons transfer <position>');
   const result=await updateDatabase(data=>{
    const currentGuild=ownerGuild(data,sender);
