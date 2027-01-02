@@ -10,7 +10,7 @@ export const CATEGORIES={
  'the seven eyes':['eyes'],
  'rewards & legacy':['daily','quests','claimquest','achievements','titles','leaderboard','rank','reputation','artifacts'],
  'trader’s outpost':['mart','shop','equipcharm','buy','bag','use'],
- 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','group','creator','spawnmythical','gmythical','evalgrant','evalrevoke','eval'],
+ 'staff & management':['staff','addmod','addowner','ban','unban','stafflog','staffperks','botmode','grant','grantitem','group','creator','spawnmythical','gmythical','evalgrant','evalrevoke','eval','resetplayer','inspectrider','staffheal','staffcreature','setberries','setdragonlevel','cmdban'],
  'group & moderation':['open','close','lock','unlock','kick','add','promote','demote','mute','unmute','antilink','antispam','warn','warnings','delete','tagall','hidetag','setname','setdesc','setpp','link','revoke','welcome','goodbye','setwelcome','groupinfo','admins','members','owner','truth','dare','ship']
 };
 import {COMMAND_ALIASES,SHORTCUTS} from '../lib/command-aliases.js';
@@ -36,7 +36,7 @@ const META={
  tournament:{aliases:['tourney'],category:'Phantom Arcade',usage:'start | join | begin | status | cancel',cooldown:'None',description:'Short group bracket for 2 to 8 riders. Matches use PvP. The champion wins Berries.'},
  deposit:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from pouch to bank.'},
  withdraw:{category:'Rider Legacy',usage:'<amount>',cooldown:'None',description:'Move a positive whole amount from bank to pouch.'},
- pay:{category:'Rider Legacy',usage:'<amount> @player | <amount> <number>',cooldown:'None',description:'Send Berries from your pouch to another registered rider. Tag them, reply to their message, or use their number.'},
+ pay:{category:'Rider Legacy',usage:'<amount> @player | reply with <amount>',cooldown:'None',description:'Send Berries from your pouch to a tagged or replied-to registered rider.'},
  give:{aliases:['givecreature','giftcreature'],category:'Dragon Sanctuary',usage:'<party position> (tag or reply to recipient)',cooldown:'None',description:'Give a creature from your party to a tagged or replied-to registered rider. If their party is full, it goes to their Den.'},
  slot:{aliases:['bet'],category:'Phantom Arcade',usage:'<amount>',cooldown:'10s for Players and Officers; Mods and above bypass',description:'Spin a 3x3 slot machine. Bet 100-20,000 Berries; cherry pays 1x, clover pays 3x and money pays 5x.'},
  mart:{category:'Trader’s Outpost',usage:'[1–7] or --category=<name>',cooldown:'None',description:'Browse seven premium-priced pages or filter by healing, battle, capture, evolution, training or rare supplies.'},
@@ -47,10 +47,10 @@ const META={
  spawn:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Spawn a wild dragon.'},
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
- addmod:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
+ addmod:{category:'Staff & Management',usage:'@player [banwitheld override] or reply',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
  addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'},
  staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'},
- resetcooldown:{category:'Staff & Management',usage:'<number>',cooldown:'None',description:'Clear a rider’s command cooldowns. Owner or Creator access required.'},
+ resetcooldown:{category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Clear a rider’s command cooldowns. Owner or Creator access required.'},
  reputation:{aliases:['rep','renown'],category:'Rewards & Legacy',cooldown:'None',description:'View the three rider reputation tracks: Hunter, Protector and Rider. Reputation grows from captures, wins, dungeon floors, PvP, tournaments and Bond Treats.'},
  artifacts:{aliases:['artifact','relics'],category:'Rewards & Legacy',usage:'[equip|unequip <name|id>]',cooldown:'None',description:'View ancient artifacts and equip up to three. Artifacts drop from dungeon bosses and Colossi and give small permanent stat bonuses.'},
  bond:{aliases:['bonds'],category:'Dragon Sanctuary',usage:'[<slot 1-6>|skills]',cooldown:'None',description:'View dragon bond titles, personality traits, Bond Skills and Awakening status. Traits unlock at Trusted bond (25).'},
@@ -79,7 +79,7 @@ const META={
 Object.assign(META,{
  ai:{aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck','explain','rewrite'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset | image',cooldown:'None',description:'Ask COCO with Gemini and Groq fallback; examine attached or replied-to images; summarise text; translate; brainstorm; explain topics; rewrite text; or fact-check claims with Tavily web research.'},
  kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. WhatsApp group admins and COCO staff can issue it; the bot must be a group admin.'},
- add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. WhatsApp group admins and COCO staff can issue it.'},
+ add:{category:'Group & Moderation',usage:'@contact or reply; number if not taggable',cooldown:'None',description:'Add a contact to the group. Tag or reply when possible; use a country-code number for contacts who cannot be tagged.' WhatsApp group admins and COCO staff can issue it.'},
  promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
  demote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove group admin rights from a member.'},
  mute:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Mute the group: only admins can send messages.'},
