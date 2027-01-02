@@ -79,7 +79,7 @@ const META={
 Object.assign(META,{
  ai:{aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck','explain','rewrite'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset | image',cooldown:'None',description:'Ask COCO with Gemini and Groq fallback; examine attached or replied-to images; summarise text; translate; brainstorm; explain topics; rewrite text; or fact-check claims with Tavily web research.'},
  kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. WhatsApp group admins and COCO staff can issue it; the bot must be a group admin.'},
- add:{category:'Group & Moderation',usage:'@contact or reply; number if not taggable',cooldown:'None',description:'Add a contact to the group. Tag or reply when possible; use a country-code number for contacts who cannot be tagged.' WhatsApp group admins and COCO staff can issue it.'},
+ add:{category:'Group & Moderation',usage:'@contact or reply; number if not taggable',cooldown:'None',description:'Add a contact to the group. Tag or reply when possible; use a country-code number for contacts who cannot be tagged. WhatsApp group admins and COCO staff can issue it.'},
  promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
  demote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove group admin rights from a member.'},
  mute:{category:'Group & Moderation',usage:'',cooldown:'None',description:'Mute the group: only admins can send messages.'},
