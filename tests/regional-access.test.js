@@ -34,6 +34,7 @@ test('each standard dragon class is assigned to exactly one matching region',()=
   assert.equal(speciesRegion({dragonClass,classes:[dragonClass]}),region);
  }
  assert.equal(speciesRegion({dragonClass:'strike',classes:['strike','alpha']}),null);
+ assert.equal(speciesRegion({dragonClass:'strike',classes:['strike'],mythical:true}),null);
 });
 test('the seven regions own exactly two dungeons and Blue Dungeon remains independent',()=>{
  const assigned=Object.values(REGION_DUNGEONS).flat();
