@@ -25,7 +25,7 @@ export default {name:'guilddragons',aliases:['guilddragon','gdragons'],descripti
  const status=guildDragonStockStatus(db);
  const own=guild?.guildDragons||[];
  const lines=['✧ ═══ ◈ 𝐆𝐔𝐈𝐋𝐃 𝐃𝐑𝐀𝐆𝐎𝐍 𝐀𝐑𝐂𝐇𝐈𝐕𝐄 ◈ ═══ ✧','',...status.map(item=>'🐉 *'+item.species+'* · '+item.tier+' / '+item.rank+'\n   Distributed: '+item.distributed+'/6  •  Remaining: '+item.remaining),''];
- lines.push(guild?'🏰 *'+guild.name+'*','Your guild copies: '+(own.length?own.map(item=>item.copyId+' · '+item.species).join(', '):'None yet.'):'You are not currently in a guild.');
+ if(guild){lines.push('🏰 *'+guild.name+'*','Your guild copies: '+(own.length?own.map(item=>item.copyId+' · '+item.species).join(', '):'None yet.'));}else lines.push('You are not currently in a guild.');
  lines.push('','Use '+prefix+'guilddragons info <species> to inspect moves and stock.','Only the Creator can use '+prefix+'guilddragons give <guild name> <species>.');
  return reply(lines.join('\n'));
 }};
