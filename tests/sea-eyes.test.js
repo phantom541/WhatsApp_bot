@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEA_EYES, grantSeaEye, recordColossusDefeat } from '../lib/sea-eyes.js';
+import { awardColossus } from '../lib/colossi.js';
 
 test('Creator-granted Eye does not block the linked Colossus from awarding its Eye', () => {
   const player = { seaEyes: [], beastEarnedEyes: [], colossalBeastsDefeated: [] };
@@ -73,7 +74,6 @@ test('each Eye permanently grants +30% to all four linked Colossus stats and set
 test('a Creator-granted Eye applies when its linked Colossus is obtained later', () => {
   const player = { dragons: [], party: [], den: [], seaEyes: [], beastEarnedEyes: [], colossalBeastsDefeated: [] };
   grantSeaEye(player, 'blazz');
-  const { awardColossus } = await import('../lib/colossi.js');
   awardColossus(player, { colossusId: 'death', species: 'Death the Wolf', hp: 3900, maxHp: 3900, attack: 430, defense: 340, speed: 440 });
   const beast = player.dragons[0];
   assert.equal(beast.maxHp, Math.round(3900 * 1.3));
