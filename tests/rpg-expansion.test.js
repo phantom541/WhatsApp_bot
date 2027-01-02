@@ -141,7 +141,7 @@ test('raid lobby, turns, phases and damage-share rewards',()=>{
  const started=raidStart(db,group,'a','ashentitan',1000);
  assert.equal(started.ok,true);
  assert.equal(world(db).battles[group].kind,'raid');
- assert.equal(isRaidParticipant(world(db).battles[group],'a'),true);
+ assert.equal(isRaidParticipant(world(db).battles[group],'a'),false,'lobby participants may still prepare');
  assert.equal(isRaidParticipant(world(db).battles[group],'b'),false);
  assert.equal(raidStatus(db,group).state,'lobby');
  assert.ok(raidStart(db,group,'a','ashentitan',1000).error);
@@ -153,6 +153,8 @@ test('raid lobby, turns, phases and damage-share rewards',()=>{
  assert.ok(raidJoin(db,group,'c',1001).error);
  const began=raidBegin(db,group,'a',1002);
  assert.equal(began.ok,true);
+ assert.equal(isRaidParticipant(world(db).battles[group],'a'),true);
+ assert.equal(isRaidParticipant(world(db).battles[group],'b'),true);
  assert.ok(raidAttack(db,group,'b','1',1003).error.includes('not your turn'));
  let result=null,guard=0;
  while(guard++<60){
