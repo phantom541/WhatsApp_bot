@@ -57,6 +57,6 @@ export default {
   if(result.riddle)return reply(riddle(result.riddle));
   if(result.wrong)return reply('❌ Not that dragon. Tries left: '+result.left+'.');
   if(result.lost)return reply('💥 Out of tries. The dragon was *'+result.species+'*.\nStart a new riddle with '+prefix+'guessdragon after a short cooldown.');
-  return reply('🏆 Correct! It is *'+result.species+'*.\n🪙 Reward: +'+result.reward+' Berries'+(result.fast?' (fast answer bonus included)':'')+'.\n👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries.\nNext riddle: '+prefix+'guessdragon.');
+  return reply('🏆 Correct! It is *'+result.species+'*.\n🍓 Reward: +'+result.reward+' Berries'+(result.fast?' (fast answer bonus included)':'')+'.\n👛 Pouch: '+result.balance.toLocaleString('en-US')+' Berries.\nNext riddle: '+prefix+'guessdragon.');
  }
 };
