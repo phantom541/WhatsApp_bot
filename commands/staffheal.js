@@ -4,7 +4,7 @@ import {targetPlayer,logStaff,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {ensureCollection} from '../lib/collection.js';
 export default {name:'staffheal',description:'Heal a player collection',async execute({phone,reply,args,prefix,message}){
- const resolved=targetFromMessage(message,args),target=resolved.target;if(!target)return reply('Usage: '+prefix+'staffheal NUMBER or tag/reply to a player.');
+ const resolved=targetFromMessage(message,args),target=resolved.target;if(!target)return reply('Usage: '+prefix+'staffheal @player, or reply to a player with '+prefix+'staffheal.');
  const result=await updateDatabase(db=>{
  if(roleRank(roleOf(db,phone))<1)return 'Bot staff only.';
  const found=targetPlayer(db,target);if(!found)return 'Player not found.';
