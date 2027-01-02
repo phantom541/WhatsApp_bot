@@ -1,6 +1,6 @@
 import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
-import {targetPlayer,logStaff} from '../lib/admin.js';
+import {targetPlayer,logStaff,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 
 const SECTIONS={
@@ -25,17 +25,17 @@ const FRESH={
 export default {
  name:'resetplayer',
  description:'Owner/Creator reset all or selected player game data',
- async execute({phone,reply,args,prefix}){
-  const target=phoneDigits(args[0]||'');
-  if(target.length<8||target.length>15)return reply(
+ async execute({phone,reply,args,prefix,message}){
+  const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
+  if(!target)return reply(
    '♻️ *PLAYER RESET*\n'+
-   prefix+'resetplayer NUMBER all\n'+
-   prefix+'resetplayer NUMBER <section>\n'+
+   prefix+'resetplayer @player all\n'+
+   prefix+'resetplayer @player <section>\n'+
    'Sections: starter, dragons, pouch, bank, items, level, quests, achievements, titles, colossi, eyes, engagement, travel\n'+
-   'Example: '+prefix+'resetplayer 267XXXXXXXX dragons\n'+
+   'Example: '+prefix+'resetplayer @player dragons\n'+
    'Owner or Creator only. Use all for a complete fresh account reset.'
   );
-  const action=(args[1]||'help').toLowerCase();
+  const action=(rest[0]||'help').toLowerCase();
   if(action==='help'||!action)return reply(
    '♻️ *PLAYER RESET OPTIONS*\n'+
    prefix+'resetplayer NUMBER all\n'+
