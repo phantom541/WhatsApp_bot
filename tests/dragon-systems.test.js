@@ -60,8 +60,8 @@ test('earning a Sea Eye boosts its linked owned Colossus and reports the stats',
  assert.equal(result.awarded[0].id,'vapir');
  assert.ok(result.eyeBoost);
  assert.equal(result.eyeBoost.beast,beast.species);
- assert.equal(beast.maxHp,before.maxHp+Math.round(before.maxHp*0.1));
- assert.equal(beast.attack,before.attack+Math.round(before.attack*0.1));
+ assert.equal(beast.maxHp,before.maxHp+Math.round(before.maxHp*0.3));
+ assert.equal(beast.attack,before.attack+Math.round(before.attack*0.3));
  assert.ok(formatEyeBoost(result.eyeBoost).includes('SEA EYE BLESSING'));
  assert.ok(formatEyeBoost(result.eyeBoost).includes('Attack'));
  // The same Eye cannot boost the beast twice.

@@ -88,7 +88,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 
 ## Sea Eye beast blessing
-- When a rider earns a Sea Eye and owns its linked Colossal Beast, that beast gets a permanent +10% bonus to Max HP, Attack, Defense and Speed. COCO sends a Sea Eye Blessing message with the old and new stats.
+- When a rider earns a Sea Eye and owns its linked Colossal Beast, that beast gets a permanent +30% bonus to Max HP, Attack, Defense and Speed, and gains the Eye's element. COCO sends a Sea Eye Blessing message with the old and new stats.
 - Each Eye boosts its linked beast only once.
 
 ## Dragon spawn fee

@@ -5,6 +5,7 @@ import {targetPlayer,logStaff} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {roleOf,roleRank} from '../lib/roles.js';
 import {ensureCollection,addDragon,PARTY_LIMIT} from '../lib/collection.js';
+import {normalizeEyes} from '../lib/sea-eyes.js';
 import {groupId,world,createSpawn,COLOSSUS_INTERVAL} from '../lib/world-events.js';
 import {SEA_EYES} from '../lib/sea-eyes.js';
 import {requireStarter} from '../lib/eligibility.js';
@@ -35,7 +36,7 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
    if(!beast){
     const idx=COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested);
     if(idx<0)return {error:'Unknown Colossus. Use '+prefix+'colossus list.'};
-    beast=createColossus(idx);addDragon(p,beast,'party');return {name:beast.species};
+    beast=createColossus(idx);addDragon(p,beast,'party');normalizeEyes(p);return {name:beast.species};
    }
    p.den=p.den.filter(id=>id!==beast.id);p.party.push(beast.id);
    return {name:beast.species};

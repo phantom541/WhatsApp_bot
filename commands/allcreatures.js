@@ -5,6 +5,7 @@ import {speciesMoves} from '../lib/moves.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
 import {combatStats} from '../lib/dragon-combat-profile.js';
 import {ensureCollection} from '../lib/collection.js';
+import {normalizeEyes} from '../lib/sea-eyes.js';
 import {updateDatabase,readDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {randomUUID} from 'node:crypto';
@@ -61,6 +62,7 @@ export default {name:'allcreatures',aliases:['creaturelist','allspecies'],descri
     else upgradeDragon(d,info);
    }
    // Put the Colossi at the top of the party. Everything else stays safely in the den.
+   normalizeEyes(p);
    const colossusIds=colossi.map(d=>d.id);
    const allIds=[...colossusIds,...p.dragons.filter(d=>d&&!d.isColossus).map(d=>d.id)];
    const partyIds=colossusIds.slice(0,6);
