@@ -35,5 +35,5 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
    if(d.mythical){equipTopMythicalMoves(d);recordMythicalAcquisition(d,'staff-spawn',phone);}
   }
   const location=addDragon(recipient.player,d,destination);if(d.isColossus)normalizeEyes(recipient.player);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical),target:recipient.jid};
- });if(r.error)return reply(r.error);const text='✨ Granted *'+r.species+' Lv '+r.level+'* to @'+r.target.split('@')[0]+' in the player’s '+r.location+'.\\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.');if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[r.target]},{quoted:message});return reply(text);
+ });if(r.error)return reply(r.error);const text='✨ Granted *'+r.species+' Lv '+r.level+'* to @'+r.target.split('@')[0]+' in the player’s '+r.location+'.\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.');if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[r.target]},{quoted:message});return reply(text);
 }};
