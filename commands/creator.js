@@ -17,7 +17,7 @@ export default {
  name:'creator',
  aliases:['console'],
  description:'Owner and Creator player asset administration console',
- async execute({phone,reply,args,prefix,message}){
+ async execute({phone,reply,args,prefix,message,sock}){
   if(!['owner','creator'].includes(roleOf(await readDatabase(),phone)))return reply('⛔ Owner or Creator access only.');
   const action=(args[0]||'help').toLowerCase();
   if(action==='help')return reply(
@@ -31,7 +31,7 @@ export default {
    prefix+'creator item @player <item-id> [quantity]\n\n'+
    'All changes are Creator-only and recorded in the staff audit log.'
   );
-  const resolved=targetFromMessage(message,args.slice(1)),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
+  const resolved=targetFromMessage(message,args.slice(1)),target=resolved.fromContext?resolved.target:null,rest=resolved.args;
   if(!target)return reply('Tag a registered player or reply to their message.');
   if(action==='inspect'){
    const db=await readDatabase(),found=targetPlayer(db,target);
@@ -96,6 +96,6 @@ export default {
    }
    return 'Unknown action. Use '+prefix+'creator help.';
   });
-  return reply(result);
+  const text='🎯 Target: @'+target.split('@')[0]+'\\n'+result;if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[target]},{quoted:message});return reply(text);
  }
 };
