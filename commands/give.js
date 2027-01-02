@@ -10,7 +10,7 @@ export default {
  aliases:['givecreature','giftcreature'],
  requiresStarter:true,
  description:'Give a creature from your party to a tagged or replied-to rider by party position',
- async execute({sender,reply,args,prefix,message}){
+ async execute({sender,reply,args,prefix,message,sock}){
   const resolved=targetFromMessage(message,args);
   const targetJid=resolved.fromContext?resolved.target:null;
   const positionToken=resolved.args[0];
@@ -39,9 +39,9 @@ export default {
    if(wasActive)setBattleLead(giver);
    const destination=addDragon(receiver,{...creature},receiver.party.length>=PARTY_LIMIT?'den':'party');
    if(destination==='party'&&!activeDragon(receiver))setBattleLead(receiver);
-   return {species:creature.species,from:clean(giver.whatsappName||giver.username),to:clean(receiver.whatsappName||receiver.username),destination,position};
+   return {species:creature.species,from:clean(giver.whatsappName||giver.username),to:clean(receiver.whatsappName||receiver.username),destination,position,targetJid:targetJid};
   });
   if(result.error)return reply('❌ '+result.error);
-  return reply('🎁 *CREATURE TRANSFERRED*\\n━━━━━━━━━━━━━━━━━━\\n🐉 Creature: *'+result.species+'*\\n👤 From: *'+result.from+'*\\n🎯 To: *'+result.to+'*\\n📦 Recipient location: *'+(result.destination==='party'?'Party':'Den')+'*\\n🔢 Sender party position: *'+result.position+'*\\n━━━━━━━━━━━━━━━━━━');
+  const text='🎁 *CREATURE TRANSFERRED*\\n━━━━━━━━━━━━━━━━━━\\n🐉 Creature: *'+result.species+'*\\n👤 From: *'+result.from+'*\\n🎯 To: @'+result.targetJid.split('@')[0]+' (*'+result.to+'*)\\n📦 Recipient location: *'+(result.destination==='party'?'Party':'Den')+'*\\n🔢 Sender party position: *'+result.position+'*\\n━━━━━━━━━━━━━━━━━━';if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[sender,result.targetJid]},{quoted:message});return reply(text);
  }
 };
