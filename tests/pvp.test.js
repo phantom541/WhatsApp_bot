@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {challenge,accept,decline,expireInvites,PVP_INVITE_MS,pvpMove,cancelPvp} from '../lib/pvp.js';
+import {challenge,accept,decline,expireInvites,PVP_INVITE_MS,pvpMove,cancelPvp,isPvpParticipant} from '../lib/pvp.js';
 import {expireWorld,world,BATTLE_IDLE} from '../lib/world-events.js';
 import {BATTLE_STATES} from '../lib/battle-state.js';
 import {createColossus} from '../lib/colossi.js';
@@ -90,4 +90,12 @@ test("PvP replacement restores the switching player's turn",()=>{
  assert.equal(battle.turn,b);
  assert.equal(pvpMove(db,group,b,1,1002).error,undefined);
  assert.equal(battle.turn,a);
+});
+
+test('PvP participants are recognized for item-use restrictions',()=>{
+ const battle={kind:'pvp',player:a,opponent:b};
+ assert.equal(isPvpParticipant(battle,a),true);
+ assert.equal(isPvpParticipant(battle,b),true);
+ assert.equal(isPvpParticipant(battle,'outsider@s.whatsapp.net'),false);
+ assert.equal(isPvpParticipant({...battle,kind:'wild'},a),false);
 });
