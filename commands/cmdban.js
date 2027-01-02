@@ -1,14 +1,7 @@
 import {updateDatabase} from '../lib/database.js';
 import {roleOf} from '../lib/roles.js';
 import {phoneDigits} from '../lib/identity.js';
-import {staffState,logStaff,targetPlayer} from '../lib/admin.js';
-
-function quotedTarget(db,message){
- const jid=message?.message?.extendedTextMessage?.contextInfo?.participant;
- if(!jid)return null;
- const found=Object.entries(db.players||{}).find(([key,p])=>key===jid||phoneDigits(p.phoneNumber)===phoneDigits(jid));
- return found?{jid:found[0],player:found[1]}:null;
-}
+import {staffState,logStaff,targetPlayer,targetFromMessage} from '../lib/admin.js';
 
 export default {
  name:'cmdban',
@@ -23,7 +16,7 @@ export default {
    if(parts.length&&(/^(?:\+?\d{8,15})$/.test(parts[0])||Object.values(db.players||{}).some(p=>p.playerId?.toLowerCase()===parts[0].toLowerCase()))){
     found=targetPlayer(db,parts.shift());
    }else found=quotedTarget(db,message);
-   if(!found)return {error:'Usage: '+prefix+'cmdban 267XXXXXXXX reason, or reply to a player: '+prefix+'cmdban reason'};
+   if(!found)return {error:'Usage: '+prefix+'cmdban @player reason, or reply to a player: '+prefix+'cmdban reason'};
    const targetPhone=phoneDigits(found.player.phoneNumber)||phoneDigits(found.jid);
    if(targetPhone.length<8)return {error:'That player has no verified phone number on record.'};
    if(roleOf(db,targetPhone)==='creator')return {error:'The creator account is protected.'};
