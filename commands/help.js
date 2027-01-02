@@ -48,7 +48,7 @@ const META={
  hunt:{category:'The Hunting Grounds',usage:'',cooldown:'60s for Players and Officers; Mods and above bypass',description:'Search for a wild dragon.'},
  ban:{category:'Staff & Management',usage:'<player or reply> <reason> <duration>',cooldown:'None',description:'Issue a timed bot ban. Durations: 30m, 12h, 7d.'},
  addmod:{category:'Staff & Management',usage:'@player [banwitheld override] or reply',cooldown:'None',description:'Assign a Mod role. Creator-only override can restore a disciplined staff member.'},
- addowner:{category:'Staff & Management',usage:'<number> [banwitheld override]',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'},
+ addowner:{category:'Staff & Management',usage:'@player [banwitheld override] or reply',cooldown:'None',description:'Assign an Owner role. Creator-only override can restore a disciplined staff member.'},
  staffspawn:{category:'Staff & Management',usage:'<dragon name>',cooldown:'60s for Officers; Mods and above bypass',description:'Spawn a named wild dragon.'},
  resetcooldown:{category:'Staff & Management',usage:'@player or reply',cooldown:'None',description:'Clear a rider’s command cooldowns. Owner or Creator access required.'},
  reputation:{aliases:['rep','renown'],category:'Rewards & Legacy',cooldown:'None',description:'View the three rider reputation tracks: Hunter, Protector and Rider. Reputation grows from captures, wins, dungeon floors, PvP, tournaments and Bond Treats.'},
