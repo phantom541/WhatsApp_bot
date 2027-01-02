@@ -124,6 +124,13 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
   const r=await updateDatabase(db=>{
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
+   // A formed co-op party advances through the leader's !dungeon next. A solo rider, including a party of one, remains independent.
+   const party=group?db.dungeonParties?.[group]:null;
+   if(party?.leader===sender&&party.members?.length>=2&&!activeDungeonPartyRun(db,group,sender)){
+    const started=startDungeonParty(db,group,sender);
+    if(started.error)return {error:started.error};
+    return {coopStart:true,run:started.run,party:started.party};
+   }
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
    // Solo progression is always independent. Co-op starts only through !dungeon party start.
    delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
