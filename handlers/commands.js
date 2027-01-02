@@ -276,7 +276,7 @@ export async function handleMessage(sock,message){
    return resolved;
   });
   const db=await readDatabase(),resolvedPhone=phone||db.players?.[sender]?.phoneNumber||null,role=roleOf(db,resolvedPhone);
-  // Owners and the Creator have full privileges on every command: no starter lock, pause lock, group lock or cooldown.
+  // Owners and the Creator bypass starter, pause and group locks. The arcade rate limit still applies to everyone.
   const ownerPrivileges=role==='owner'||role==='creator';
   if(!ownerPrivileges&&jid?.endsWith('@g.us')&&db.botSettings?.disabledGroups?.[jid]&&!['groupmode'].includes(name?.toLowerCase()))return reply('🔌 COCO is deactivated in this group.');
   if(role!=='creator'&&(resolvedPhone&&db.botBans?.[resolvedPhone]||Object.values(db.botBans||{}).some(b=>b.jid===sender)))return reply('⛔ You are temporarily banned from COCO.');
