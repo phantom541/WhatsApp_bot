@@ -6,7 +6,7 @@ export default {name:'add',aliases:['addmember','inviteuser'],description:'Add a
  if(!requireBotAdmin(auth,reply))return;
  const resolved=targetFromMessage(message,args),raw=String(resolved.target||'').trim();
  const digits=phoneDigits(raw);
- const target=raw.includes('@')?raw:(/^\\d{8,15}$/.test(digits)?digits+'@s.whatsapp.net':null);
+ const target=raw.includes('@')?raw:(/^\d{8,15}$/.test(digits)?digits+'@s.whatsapp.net':null);
  if(!target)return reply('Usage: '+prefix+'add @contact, reply to their message with '+prefix+'add, or use a country-code number if they are not taggable.');
  try{
   await sock.groupParticipantsUpdate(auth.jid,[target],'add');
