@@ -27,7 +27,7 @@ test('T6 and TS Guild Dragon stats scale from level-100 T5 Mythical templates',(
   assert.equal(dragon.defense,Math.round(base.defense*multiplier));
   assert.equal(dragon.speed,Math.round(base.speed*multiplier));
   assert.equal(dragon.level,100);assert.equal(dragon.moves.length,4);
-  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10+dragon.moves.reduce((sum,move)=>sum+move.power,0));
  }
 });
 
@@ -35,7 +35,7 @@ test('existing Guild Dragon records migrate to Mythical-scaled stats and preserv
  const base=strongestMythicalStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-MIGRATE-'+key);
-  const expectedMultiplier=entry.tier==='TS'?1.5:1.35;
+  const expectedMultiplier=entry.tier==='TS'?0.5:0.35;
   dragon.guildStatsVersion=undefined;
   dragon.maxHp=2005;dragon.hp=1002;dragon.attack=143;dragon.defense=504;dragon.speed=81;dragon.crit=10;dragon.powerLevel=0;
   const player={dragons:[dragon],party:[dragon.id],den:[]};
@@ -58,7 +58,7 @@ test('T6 and TS moves overpower Mythical and Colossus move power',()=>{
  const baseline=strongestMythicalStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-COMBAT-'+key);
-  const expected=entry.tier==='TS'?[750,900,1050,1200]:[650,750,850,950];
+  const expected=entry.tier==='TS'?[1400,1700,2000,2400]:[1200,1400,1600,1800];
   assert.deepEqual(dragon.moves.map(move=>move.power),expected);
   assert.ok(dragon.moves.every(move=>move.power>strongestMythicalMove&&move.power>strongestColossusMove),entry.species+' moves must exceed both existing ceilings');
   const defender={hp:50000,maxHp:50000,attack:1000,defense:0,speed:100};
