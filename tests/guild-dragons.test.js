@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GUILD_DRAGONS,createGuildDragon,issueGuildDragon,guildDragonStockStatus,transferGuildDragons,releaseGuildDragons} from '../lib/guild-dragons.js';
-import {combatStats} from '../lib/dragon-combat-profile.js';
+import {mythicalBaselineStats} from '../lib/dragon-combat-profile.js';
+import {calculateDamage} from '../lib/battle-engine.js';
 import {ensureMoves} from '../lib/moves.js';
 import {awardXp} from '../lib/progression.js';
 
@@ -15,16 +16,31 @@ test('Guild Dragon roster has exactly three planned species and six copies each'
  const status=guildDragonStockStatus({});assert.equal(status.length,3);
  assert.ok(status.every(item=>item.total===6&&item.remaining===6));
 });
-test('T6 and TS Guild Dragon stats scale from level-100 T5 templates',()=>{
+test('T6 and TS Guild Dragon stats scale from level-100 T5 Mythical templates',()=>{
+ const base=mythicalBaselineStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-'+key);
-  const base=combatStats(entry.species,entry.classKey,100,5);
   const multiplier=entry.tier==='TS'?1.5:1.35;
   assert.equal(dragon.maxHp,Math.round(base.maxHp*multiplier));
   assert.equal(dragon.attack,Math.round(base.attack*multiplier));
   assert.equal(dragon.defense,Math.round(base.defense*multiplier));
   assert.equal(dragon.speed,Math.round(base.speed*multiplier));
   assert.equal(dragon.level,100);assert.equal(dragon.moves.length,4);
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
+ }
+});
+test('Guild Dragon attack and defence scaling change real battle damage',()=>{
+ const base=mythicalBaselineStats(100,5);
+ const defender={hp:50000,maxHp:50000,attack:1000,defense:base.defense,speed:100};
+ const enemyMove={name:'Test Strike',type:'normal',power:200,accuracy:100};
+ for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
+  const dragon=createGuildDragon(entry.species,'g1','leader','GD-COMBAT-'+key);
+  const dragonHit=calculateDamage(dragon,defender,enemyMove).damage;
+  const baselineHit=calculateDamage(base,defender,enemyMove).damage;
+  assert.ok(dragonHit>baselineHit,entry.species+' attack must increase outgoing battle damage');
+  const incomingAgainstDragon=calculateDamage(defender,dragon,enemyMove).damage;
+  const incomingAgainstBaseline=calculateDamage(defender,{...defender,defense:base.defense},enemyMove).damage;
+  assert.ok(incomingAgainstDragon<incomingAgainstBaseline,entry.species+' defence must reduce incoming battle damage');
  }
 });
 test('six copies can be issued, and the seventh is permanently rejected',()=>{
