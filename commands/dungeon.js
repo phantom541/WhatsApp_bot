@@ -125,7 +125,8 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
-   // Solo progression is always independent. Co-op starts only through !dungeon party start.\n   delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
+   // Solo progression is always independent. Co-op starts only through !dungeon party start.
+   delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
    if(group&&world(db).spawns[group])return {error:'A wild dragon is already spawned in this group.'};
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
    if(group&&!beginBattle(db,group,sender,'dungeon'))return {error:'This group is busy.'};
