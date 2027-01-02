@@ -5,10 +5,10 @@ import {staffState,logStaff,targetPlayer,safeAmount,targetFromMessage} from '../
 const SELF_GRANT_WEEKLY_COUNT=7;
 export default {name:'grant',description:'Bot staff grant Berries to a registered rider',async execute({phone,reply,args,prefix,message}){
  const resolved=targetFromMessage(message,args),target=args[0]==='me'?phone:resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),amount=safeAmount(rest[0],1000000),self=args[0]==='me'||phoneDigits(phone)===phoneDigits(target);
- if(!target||!amount)return reply('Usage: '+prefix+'grant NUMBER 500, tag a player, or reply to their message with '+prefix+'grant 500.');
+ if(!target||!amount)return reply('Usage: '+prefix+'grant @player 500, or reply to a player with '+prefix+'grant 500.');
  const result=await updateDatabase(db=>{
  staffState(db);if(roleRank(roleOf(db,phone))<1)return 'Bot moderator role required.';
- const found=targetPlayer(db,target);if(!found)return 'Target must be registered with a phone number.';
+ const found=targetPlayer(db,target);if(!found)return 'Tag a registered player or reply to their message.';
  if(self){
   const now=new Date(),weekStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
   weekStart.setUTCDate(weekStart.getUTCDate()-((weekStart.getUTCDay()+6)%7));
