@@ -12,6 +12,16 @@ const unwrap=message=>{
  }
  return content;
 };
+function quotedTextFrom(message){
+ const content=unwrap(message);
+ const contexts=[content.extendedTextMessage?.contextInfo,content.imageMessage?.contextInfo,content.videoMessage?.contextInfo].filter(Boolean);
+ for(const context of contexts){
+  const quoted=unwrap({message:context.quotedMessage});
+  const text=quoted.conversation||quoted.extendedTextMessage?.text||quoted.imageMessage?.caption||quoted.videoMessage?.caption||quoted.documentMessage?.caption;
+  if(text)return String(text).trim();
+ }
+ return '';
+}
 function imageMessageFrom(message){
  const content=unwrap(message);
  if(content.imageMessage)return {message,key:message.key,image:content.imageMessage};
@@ -43,7 +53,7 @@ async function readImage(message,sock){
 const clip=text=>text.length>6500?text.slice(0,6450)+'\\n\\n_(Answer shortened for WhatsApp.)_':text;
 export default {
  name:'ai',
- aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck'],
+ aliases:['ask','cocoai','examine','describe','askimage','summarise','summary','translate','brainstorm','factcheck','explain','rewrite'],
  description:'Ask COCO AI, examine images, summarise, translate, brainstorm or fact-check.',
  async execute({sender,reply,args,sock,message,invokedName}){
   const jid=message.key.remoteJid,historyKey=jid+':'+sender;
@@ -73,7 +83,7 @@ export default {
   if(called==='ai'&&sub==='search'){search=true;query=args.slice(1).join(' ').trim();}
   if(called==='summarise'||called==='summary'||(called==='ai'&&['summarise','summarize','summary'].includes(sub))){
    query=(called==='ai'?args.slice(1):args).join(' ').trim();
-   if(!query)return reply('Usage: !summarise <text> (or reply to a message with !summarise)');
+   if(!query)query=quotedTextFrom(message);\n   if(!query)return reply('Usage: !summarise <text> or reply to a message with !summarise');
    query='Summarise the following text. Keep the key facts, decisions and action points, using clear headings where useful:\\n\\n'+query;
   }else if(called==='translate'||(called==='ai'&&sub==='translate')){
    const parts=called==='ai'?args.slice(1):args;
@@ -84,15 +94,24 @@ export default {
    query=(called==='ai'?args.slice(1):args).join(' ').trim();
    if(!query)return reply('Usage: !brainstorm <topic>');
    query='Brainstorm practical, creative ideas for this topic. Group them and briefly explain the strongest options:\\n'+query;
+  }else if(called==='explain'||(called==='ai'&&sub==='explain')){
+   query=(called==='ai'?args.slice(1):args).join(' ').trim();
+   if(!query)return reply('Usage: !explain <topic or question>');
+   query='Explain this clearly from first principles. Use a simple example, define important terms, and point out common misunderstandings:\\n'+query;
+  }else if(called==='rewrite'||(called==='ai'&&sub==='rewrite')){
+   query=(called==='ai'?args.slice(1):args).join(' ').trim();
+   if(!query)query=quotedTextFrom(message);
+   if(!query)return reply('Usage: !rewrite <text> or reply to a message with !rewrite');
+   query='Rewrite this text to improve clarity, grammar and flow while preserving its original meaning and tone. Return the revised text only:\\n\\n'+query;
   }else if(called==='factcheck'||(called==='ai'&&sub==='factcheck')){
    query=(called==='ai'?args.slice(1):args).join(' ').trim();
    if(!query)return reply('Usage: !factcheck <claim>');
    search=true;
    query='Fact-check this claim. State whether it is supported, contradicted, or uncertain. Explain the evidence and cite the source URLs: '+query;
   }else if(called!=='ai'&&called!=='ask'&&called!=='cocoai'){
-   return reply('Unknown AI tool. Try !examine, !summarise, !translate, !brainstorm or !factcheck.');
+   return reply('Unknown AI tool. Try !examine, !summarise, !translate, !brainstorm, !explain, !rewrite or !factcheck.');
   }
-  if(!query)return reply('🧠 *COCO AI*\\n!ai <question>\\n!ai search <question>\\n!examine [question] (attach/reply to an image)\\n!summarise <text>\\n!translate <language> <text>\\n!brainstorm <topic>\\n!factcheck <claim>\\n!ai status\\n!ai reset');
+  if(!query)return reply('🧠 *COCO AI*\\n!ai <question>\\n!ai search <question>\\n!examine [question] (attach/reply to an image)\\n!summarise <text>\\n!translate <language> <text>\\n!brainstorm <topic>\\n!factcheck <claim>\\n!explain <topic>\\n!rewrite <text>\\n!ai status\\n!ai reset');
   await sock.sendMessage(jid,{react:{text:'🧠',key:message.key}});
   try{
    const result=await askAi({query,historyKey,search});
