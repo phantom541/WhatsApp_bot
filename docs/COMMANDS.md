@@ -9,7 +9,7 @@ Default prefix: `!` (fixed; no environment override).
 ## Aliases, shortcuts and owner privileges
 
 - Every command has at least one alias and one short shortcut. For example `!p` is `!profile`, `!ht` is `!hunt`, `!cc` is `!cococheck`, `!ee` is `!eval`, `!ge` is `!grant-eye` and `!sdl` is `!setdragonlevel`. Use `!help <command>` to see the aliases and shortcut of a command.
-- Owners and the Creator have full privileges on every command. They bypass the starter requirement, command cooldowns, the bot pause lock and group deactivation. Owner-only, staff-only and creator-style management commands accept the Owner role.
+- Owners and the Creator have full privileges on every command. They bypass the starter requirement, the bot pause lock and group deactivation. Owner-only, staff-only and creator-style management commands accept the Owner role.
 
 - `!ping` checks connectivity.
 - `!menu` shows the command list. Group admin tools are in the `group & moderation` section.
@@ -29,7 +29,7 @@ Default prefix: `!` (fixed; no environment override).
 
 Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 50,000 Berries from the pouch; the fee is credited to the creator account.
 
-- `!hunt` finds a random wild dragon encounter (60-second hunt cooldown).
+- `!hunt` finds a random wild dragon encounter. Hunting, spawning, healing and resting have no global command cooldown.
 - `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants Berries and XP and can level up your dragon.
 - `!flee` leaves your current encounter.
 - `!rest` restores HP and move PP for party dragons only. Den dragons are not included.
@@ -83,7 +83,7 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 - Charms are permanent rider upgrades. Buying a charm applies it automatically to whatever dragon or Colossal Beast is in party position 1. Each charm gives +30% to its stat (attack, defense, speed or battle XP). The boost moves to the next creature placed in party position 1. A rider can buy another charm at any time and the bonus stacks. `!equipcharm <charm id>` only activates old charms left in a bag.
 - !party, !den and !transfer <collection index> party|den manage the six-slot party.
 - !regions shows the seven random hunting locations.
-- !spawn creates an extra personal wild encounter, with a separate five-minute cooldown.
+- !spawn creates an extra personal wild encounter, without a command cooldown.
 - Moves remain permanently replaceable only through the established level milestones, not through training items.
 
 
@@ -137,10 +137,10 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 ## Media commands
 
-- **Sticker:** reply to an image with `!sticker` (or send an image with the caption `!sticker`). COCO downloads the image and sends back a square 512x512 WebP sticker. Max image size: 16 MB. Aliases: `stick`, `makesticker`. Shortcut: `stk`. Cooldown: 10 seconds.
-- **Download video:** `!dl <link>` checks the link, downloads the video and sends it to the chat. Works with TikTok, Instagram, YouTube, X and Facebook links. If the file is too large for 720p, COCO retries at 360p. Max size: 64 MB; larger videos get an error message. Aliases: `video`, `download`. Shortcut: `vd`. Cooldown: 30 seconds.
-- **Play music:** `!play <song name>` searches YouTube for the best match, downloads the audio and sends it as an mp3 with the title and thumbnail. Links also work. Max size: 16 MB. Aliases: `song`, `music`. Shortcut: `ply`. Cooldown: 30 seconds.
-- All three use commands have a cooldown for Players and Officers. Mods and above bypass it. A failed download sends an error message. They need `yt-dlp` and `ffmpeg` on the bot host.
+- **Sticker:** reply to an image with `!sticker` (or send an image with the caption `!sticker`). COCO downloads the image and sends back a square 512x512 WebP sticker. Max image size: 16 MB. Aliases: `stick`, `makesticker`. Shortcut: `stk`.
+- **Download video:** `!dl <link>` checks the link, downloads the video and sends it to the chat. Works with TikTok, Instagram, YouTube, X and Facebook links. If the file is too large for 720p, COCO retries at 360p. Max size: 64 MB; larger videos get an error message. Aliases: `video`, `download`. Shortcut: `vd`.
+- **Play music:** `!play <song name>` searches YouTube for the best match, downloads the audio and sends it as an mp3 with the title and thumbnail. Links also work. Max size: 16 MB. Aliases: `song`, `music`. Shortcut: `ply`.
+- All three media commands can be used without a general command cooldown. A failed download sends an error message. They need `yt-dlp` and `ffmpeg` on the bot host.
 
 ## Dragon Sovereigns (continued)
 

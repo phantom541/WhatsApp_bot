@@ -8,7 +8,7 @@ WhatsApp sender phone information is sometimes missing from Baileys LID messages
 ## Bot roles (not WhatsApp group admins)
 - Player: random regions, ordinary game commands.
 - Moderator: ?ban NUMBER reason, ?unban NUMBER, ?botmode on|off|status, ?spawndragon [dragon-name], ?grant NUMBER amount, ?grant me amount, ?grantitem NUMBER item quantity, ?staffheal NUMBER, ?inspectrider NUMBER, ?stafflog, and ?travel forest|random.
-- Owner: full privileges on every COCO command. Owners bypass the starter lock, cooldowns, pause lock and group lock, and can use all staff, management and creator-style commands. They also have every moderator permission.
+- Owner: full privileges on every COCO command. Owners bypass the starter lock, pause lock and group lock, and can use all staff, management and creator-style commands. They also have every moderator permission.
 - Creator: every owner permission, plus creator-only protections such as the protected creator account and creator revenue.
 
 ## Safety rules
@@ -22,7 +22,7 @@ Each ?grant operation is capped at 1,000,000 Berries, and ?grantitem is capped a
 
 ## Extra controls and test instructions
 - Staff can use ?spawndragon [dragon-name] to spawn a random dragon or choose a species.
-- Bot owners can use ?staffdragon NUMBER species-name, ?resetcooldown NUMBER, and all moderator tools.
+- Bot owners can use ?staffdragon NUMBER species-name, and all moderator tools.
 - Owners and the Creator can use ?forgedragon NUMBER LEVEL RARITY species-name, ?setdragonlevel NUMBER INDEX LEVEL, ?setBerries NUMBER BALANCE, ?creator, ?announce, ?eval, ?evalgrant, ?evalrevoke, ?cmdban, ?grant-eye, ?stafflog, ?colossus gift, and owner staff management.
 - Every command has at least one alias and one shortcut. Use ?help <command> to see them.
 - Creator staff reassignment can directly promote moderators to owners or move owners to moderators. The configured creator cannot be removed through chat.
