@@ -46,8 +46,8 @@ test('existing Guild Dragon records migrate to abomination stats and preserve HP
   assert.equal(dragon.defense,Math.round(base.defense*expectedMultiplier),entry.species+' defence');
   assert.equal(dragon.speed,Math.round(base.speed*expectedMultiplier),entry.species+' speed');
   assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10+dragon.moves.reduce((sum,move)=>sum+(Number(move.power)||0),0));
-  assert.deepEqual(dragon.moves.map(move=>move.power),entry.tier==='TS'?[6000,7000,8000,9000]:[3000,3500,4000,4500]);
-  assert.equal(dragon.guildStatsVersion,3);
+  assert.deepEqual(dragon.moves.map(move=>move.power),entry.tier==='TS'?[18000,21000,24000,30000]:[9000,10500,12000,15000]);
+  assert.equal(dragon.guildStatsVersion,4);
   ensureCollection(player);
   assert.equal(dragon.maxHp,Math.round(base.maxHp*expectedMultiplier),'migration is idempotent');
  }
