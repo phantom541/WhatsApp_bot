@@ -11,11 +11,9 @@ export default {
   const result=await updateDatabase(db=>{
    staffState(db);
    if(!['owner','creator'].includes(roleOf(db,phone)))return {error:'Only an Owner or the Creator can issue an unrestricted command ban.'};
-   const parts=args.filter(x=>x!=='|');
-   let found=null;
-   if(parts.length&&(/^(?:\+?\d{8,15})$/.test(parts[0])||Object.values(db.players||{}).some(p=>p.playerId?.toLowerCase()===parts[0].toLowerCase()))){
-    found=targetPlayer(db,parts.shift());
-   }else found=quotedTarget(db,message);
+   const resolved=targetFromMessage(message,args);
+   const parts=(resolved.fromContext?resolved.args:resolved.args.slice(1)).filter(x=>x!=='|');
+   const found=targetPlayer(db,resolved.target);
    if(!found)return {error:'Usage: '+prefix+'cmdban @player reason, or reply to a player: '+prefix+'cmdban reason'};
    const targetPhone=phoneDigits(found.player.phoneNumber)||phoneDigits(found.jid);
    if(targetPhone.length<8)return {error:'That player has no verified phone number on record.'};
