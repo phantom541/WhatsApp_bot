@@ -6,7 +6,7 @@ import join from '../commands/join.js';
 import leave from '../commands/leave.js';
 const play={name:'play',aliases:['song','music'],execute:async context=>(await import('../commands/play.js')).default.execute(context)};
 import downloadMedia from '../commands/dl.js';
-const sticker={name:'sticker',aliases:['stick','makesticker'],execute:async context=>(await import('../commands/sticker.js')).default.execute(context)};
+const sticker={name:'sticker',aliases:['stick','makesticker','s'],execute:async context=>(await import('../commands/sticker.js')).default.execute(context)};
 import guild from '../commands/guild.js';
 import guilds from '../commands/guilds.js';
 import guilddragons from '../commands/guilddragons.js';
