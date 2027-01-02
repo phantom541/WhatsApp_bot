@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GUILD_DRAGONS,createGuildDragon,issueGuildDragon,guildDragonStockStatus,transferGuildDragons,releaseGuildDragons} from '../lib/guild-dragons.js';
-import {mythicalBaselineStats} from '../lib/dragon-combat-profile.js';
+import {strongestMythicalStats} from '../lib/dragon-combat-profile.js';
 import {calculateDamage} from '../lib/battle-engine.js';
 import {ensureMoves} from '../lib/moves.js';
 import {awardXp} from '../lib/progression.js';
@@ -18,24 +18,24 @@ test('Guild Dragon roster has exactly three planned species and six copies each'
  assert.ok(status.every(item=>item.total===6&&item.remaining===6));
 });
 test('T6 and TS Guild Dragon stats scale from level-100 T5 Mythical templates',()=>{
- const base=mythicalBaselineStats(100,5);
+ const base=strongestMythicalStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-'+key);
-  const multiplier=entry.tier==='TS'?1.5:1.35;
+  const multiplier=entry.tier==='TS'?0.5:0.35;
   assert.equal(dragon.maxHp,Math.round(base.maxHp*multiplier));
   assert.equal(dragon.attack,Math.round(base.attack*multiplier));
   assert.equal(dragon.defense,Math.round(base.defense*multiplier));
   assert.equal(dragon.speed,Math.round(base.speed*multiplier));
   assert.equal(dragon.level,100);assert.equal(dragon.moves.length,4);
-  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10+dragon.moves.reduce((sum,move)=>sum+move.power,0));
  }
 });
 
 test('existing Guild Dragon records migrate to Mythical-scaled stats and preserve HP ratio',()=>{
- const base=mythicalBaselineStats(100,5);
+ const base=strongestMythicalStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-MIGRATE-'+key);
-  const expectedMultiplier=entry.tier==='TS'?1.5:1.35;
+  const expectedMultiplier=entry.tier==='TS'?0.5:0.35;
   dragon.guildStatsVersion=undefined;
   dragon.maxHp=2005;dragon.hp=1002;dragon.attack=143;dragon.defense=504;dragon.speed=81;dragon.crit=10;dragon.powerLevel=0;
   const player={dragons:[dragon],party:[dragon.id],den:[]};
@@ -45,25 +45,27 @@ test('existing Guild Dragon records migrate to Mythical-scaled stats and preserv
   assert.equal(dragon.attack,Math.round(base.attack*expectedMultiplier),entry.species+' attack');
   assert.equal(dragon.defense,Math.round(base.defense*expectedMultiplier),entry.species+' defence');
   assert.equal(dragon.speed,Math.round(base.speed*expectedMultiplier),entry.species+' speed');
-  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
-  assert.equal(dragon.guildStatsVersion,1);
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10+dragon.moves.reduce((sum,move)=>sum+(Number(move.power)||0),0));
+  assert.deepEqual(dragon.moves.map(move=>move.power),entry.tier==='TS'?[1400,1700,2000,2400]:[1200,1400,1600,1800]);
+  assert.equal(dragon.guildStatsVersion,2);
   ensureCollection(player);
   assert.equal(dragon.maxHp,Math.round(base.maxHp*expectedMultiplier),'migration is idempotent');
  }
 });
 
-test('Guild Dragon attack and defence scaling change real battle damage',()=>{
- const base=mythicalBaselineStats(100,5);
- const defender={hp:50000,maxHp:50000,attack:1000,defense:base.defense,speed:100};
- const enemyMove={name:'Test Strike',type:'normal',power:200,accuracy:100};
+test('T6 and TS moves overpower Mythical and Colossus move power',()=>{
+ const strongestMythicalMove=480;
+ const strongestColossusMove=500;
+ const baseline=strongestMythicalStats(100,5);
  for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
   const dragon=createGuildDragon(entry.species,'g1','leader','GD-COMBAT-'+key);
-  const dragonHit=calculateDamage(dragon,defender,enemyMove).damage;
-  const baselineHit=calculateDamage(base,defender,enemyMove).damage;
-  assert.ok(dragonHit>baselineHit,entry.species+' attack must increase outgoing battle damage');
-  const incomingAgainstDragon=calculateDamage(defender,dragon,enemyMove).damage;
-  const incomingAgainstBaseline=calculateDamage(defender,{...defender,defense:base.defense},enemyMove).damage;
-  assert.ok(incomingAgainstDragon<incomingAgainstBaseline,entry.species+' defence must reduce incoming battle damage');
+  const expected=entry.tier==='TS'?[1400,1700,2000,2400]:[1200,1400,1600,1800];
+  assert.deepEqual(dragon.moves.map(move=>move.power),expected);
+  assert.ok(dragon.moves.every(move=>move.power>strongestMythicalMove&&move.power>strongestColossusMove),entry.species+' moves must exceed both existing ceilings');
+  const defender={hp:50000,maxHp:50000,attack:1000,defense:0,speed:100};
+  const topGuildHit=calculateDamage(dragon,defender,dragon.moves[3]).damage;
+  const mythicalHit=calculateDamage({...baseline},defender,{power:strongestMythicalMove,accuracy:100,type:'normal'}).damage;
+  assert.ok(topGuildHit>mythicalHit,entry.species+' signature move must out-damage a strongest Mythical move');
  }
 });
 test('six copies can be issued, and the seventh is permanently rejected',()=>{
