@@ -17,7 +17,7 @@ function unwrap(content){
 function isImage(content){
  if(!content)return false;
  if(content.imageMessage)return true;
- return Boolean(content.documentMessage&&/^image\\//i.test(content.documentMessage.mimetype||''));
+ return Boolean(content.documentMessage&&/^image\//i.test(content.documentMessage.mimetype||''));
 }
 
 export default {
