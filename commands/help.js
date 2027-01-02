@@ -1,4 +1,5 @@
-export const CATEGORIES={\n 'ai & knowledge':['ai'],
+export const CATEGORIES={
+ 'ai & knowledge':['ai'],
  'rider legacy':['profile','register','rank','achievements','titles','bank','deposit','withdraw','pay'],
  'guilds & alliances':['guild','guilds','territory'],
  'dragon sanctuary':['dragons','dragon','species','allcreatures','mythicals','mythicalinfo','mythicalmoves','types','classes','party','den','moves','learnset','evolve','bond','awaken','breed','hatch','sovereign','soul','corruption','fuse','personality','nemesis','transfer','rest','heal','recruit','swap','prepare'],
