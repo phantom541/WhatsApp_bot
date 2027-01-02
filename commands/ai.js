@@ -83,7 +83,8 @@ export default {
   if(called==='ai'&&sub==='search'){search=true;query=args.slice(1).join(' ').trim();}
   if(called==='summarise'||called==='summary'||(called==='ai'&&['summarise','summarize','summary'].includes(sub))){
    query=(called==='ai'?args.slice(1):args).join(' ').trim();
-   if(!query)query=quotedTextFrom(message);\n   if(!query)return reply('Usage: !summarise <text> or reply to a message with !summarise');
+   if(!query)query=quotedTextFrom(message);
+   if(!query)return reply('Usage: !summarise <text> or reply to a message with !summarise');
    query='Summarise the following text. Keep the key facts, decisions and action points, using clear headings where useful:\\n\\n'+query;
   }else if(called==='translate'||(called==='ai'&&sub==='translate')){
    const parts=called==='ai'?args.slice(1):args;
