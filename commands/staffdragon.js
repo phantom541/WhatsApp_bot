@@ -13,8 +13,8 @@ import {COLOSSI,createColossus} from '../lib/colossi.js';
 import {colossusMoves} from '../lib/colossus-moves.js';
 import {randomInt} from 'node:crypto';
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=randomInt(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;};
-export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner or creator grant a dragon or Colossus at a chosen level',async execute({phone,reply,args,prefix,message}){
- const resolved=targetFromMessage(message,args),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),kind=(rest[0]||'dragon').toLowerCase(),level=Number(rest[1]),species=rest.slice(2,-1).join(' ')||rest.slice(2).join(' '),destination=(rest.at(-1)||'party').toLowerCase();
+export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner or creator grant a dragon or Colossus at a chosen level',async execute({phone,reply,args,prefix,message,sock}){
+ const resolved=targetFromMessage(message,args),target=resolved.fromContext?resolved.target:null,rest=resolved.args,kind=(rest[0]||'dragon').toLowerCase(),level=Number(rest[1]),species=rest.slice(2,-1).join(' ')||rest.slice(2).join(' '),destination=(rest.at(-1)||'party').toLowerCase();
  if(!target||!['dragon','beast','colossus'].includes(kind)||!Number.isInteger(level)||level<1||level>100||!species||!['party','den'].includes(destination))return reply('Usage: '+prefix+'staffcreature @player dragon|beast LEVEL <species name> party|den\nOr reply to a player with the same command without @player.');
  const r=await updateDatabase(db=>{
   if(roleRank(roleOf(db,phone))<2)return 'Bot owner or creator required.';
@@ -34,6 +34,6 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
    d.moves=shuffle(speciesMoves(d)).slice(0,4);d.isStarter=false;d.tradable=true;
    if(d.mythical){equipTopMythicalMoves(d);recordMythicalAcquisition(d,'staff-spawn',phone);}
   }
-  const location=addDragon(recipient.player,d,destination);if(d.isColossus)normalizeEyes(recipient.player);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical)};
- });return reply(r.error||'✨ Granted *'+r.species+' Lv '+r.level+'* to the player’s '+r.location+'.\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.'));
+  const location=addDragon(recipient.player,d,destination);if(d.isColossus)normalizeEyes(recipient.player);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical),target:recipient.jid};
+ });if(r.error)return reply(r.error);const text='✨ Granted *'+r.species+' Lv '+r.level+'* to @'+r.target.split('@')[0]+' in the player’s '+r.location+'.\\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.');if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[r.target]},{quoted:message});return reply(text);
 }};
