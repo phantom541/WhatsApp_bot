@@ -75,7 +75,8 @@ const META={
  personality:{aliases:['personalities','nature','natures','per'],category:'Dragon Sanctuary',usage:'[<slot>|help]',cooldown:'None',description:'View each dragon dynamic personality: Fierce, Loyal, Cunning, Guardian, Wild or Ancient. Each one changes gameplay.'},
  nemesis:{aliases:['rival','nemeses','nm'],category:'Dragon Sanctuary',usage:'[hunt|dismiss]',cooldown:'5m after a hunt',description:'Track your Nemesis rival dragon. A wild dragon that defeats you grows stronger and remembers the battle. Hunt it for revenge, Berries and a Soul Fragment.'}
 };
-Object.assign(META,{\n ai:{aliases:['ask','cocoai'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset',cooldown:'None',description:'Ask COCO using Gemini, with Groq fallback. Use search for current web results through Tavily. Each private chat keeps a short conversation context.'},
+Object.assign(META,{
+ ai:{aliases:['ask','cocoai'],category:'AI & Knowledge',usage:'<question> | search <question> | status | reset',cooldown:'None',description:'Ask COCO using Gemini, with Groq fallback. Use search for current web results through Tavily. Each private chat keeps a short conversation context.'},
  kick:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Remove a member from the group. Group admins only, and the bot must be a group admin.'},
  add:{category:'Group & Moderation',usage:'<number with country code>',cooldown:'None',description:'Add a person to the group by phone number. Group admins only.'},
  promote:{category:'Group & Moderation',usage:'@member or reply',cooldown:'None',description:'Make a member a group admin.'},
