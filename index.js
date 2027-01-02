@@ -14,7 +14,10 @@ import { handleGroupParticipants } from './lib/group-moderation.js';
 import { expireWorld } from './lib/world-events.js';
 import { reportError, isRecoverableSocketError } from './lib/error-handler.js';
 
-// Load local API credentials before the bot handles commands. .env is gitignored.\ntry { loadEnvFile('.env'); } catch (error) { if (error?.code !== 'ENOENT') throw error; }\n\nconst logger = pino({ level: 'silent' });
+// Load local API credentials before the bot handles commands. .env is gitignored.
+try { loadEnvFile('.env'); } catch (error) { if (error?.code !== 'ENOENT') throw error; }
+
+const logger = pino({ level: 'silent' });
 let currentSocket;
 let reconnectTimer;
 let worldMaintenanceTimer;
