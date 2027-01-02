@@ -20,7 +20,7 @@ export default {
     const group=groupId(message?.key?.remoteJid),currentBattle=group&&world(db).battles[group];
     ensureCollection(p);
     const inPvp=currentBattle?.kind==='pvp'&&[currentBattle.player,currentBattle.opponent].includes(sender);
-    const inBattle=Boolean(p.dungeonBattle||p.pendingBattleSwitch||inPvp||(currentBattle&&currentBattle.player===sender));
+    const inBattle=Boolean(p.dungeonBattle||p.pendingBattleSwitch||inPvp||(currentBattle&&currentBattle.player===sender)||(currentBattle?.kind==='raid'&&currentBattle.participants?.[sender]));
     if(inBattle)return {error:'You cannot rearrange the party during a battle. Use '+prefix+'swap <slot> to switch fighters.'};
     if(first>p.party.length||second>p.party.length)return {error:'Your party has '+p.party.length+' member(s). Choose two occupied positions from 1 to '+p.party.length+'.'};
     [p.party[first-1],p.party[second-1]]=[p.party[second-1],p.party[first-1]];
