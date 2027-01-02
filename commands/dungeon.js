@@ -115,7 +115,13 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
-   if(group&&db.dungeonParties?.[group]?.members?.includes(sender))return {error:'Your party is open. The party leader must start the shared floor with '+prefix+'dungeon party start.'};
+   const party=group&&db.dungeonParties?.[group];
+   if(party){
+    if(party.leader!==sender)return {error:'Only the dungeon party leader can advance the raid. Ask @'+String(party.leader||'').split('@')[0]+' to use '+prefix+'dungeon next.'};
+    const started=startDungeonParty(db,group,sender);
+    if(started.error)return {error:started.error};
+    return {coopStart:true,run:started.run,party:started.party};
+   }
    delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
    if(group&&world(db).spawns[group])return {error:'A wild dragon is already spawned in this group.'};
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
@@ -125,6 +131,12 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    return {enemy,floor:p.dungeonFloor};
   });
   if(r.error)return reply(r.error);
+  if(r.coopStart){
+   const enemy=r.run.enemy,ids=r.party.members;
+   const text=['✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 ◈ ═══ ✧','','🏰 Gate: *'+DUNGEONS[r.run.dungeonKey].name+'*','⚔️ Floor: '+r.run.floor+'/15','👾 Shared target: *'+enemy.species+'*'+(enemy.boss?' 👑 BOSS':''),'❤️ Shared HP: '+enemy.hp+' / '+enemy.maxHp,'👥 Party: '+ids.map(id=>'@'+id.split('@')[0]).join(', '),'','All riders attack with '+prefix+'battlefight 1-4.','If your lead faints, use '+prefix+'swap <slot>.'].join('\n');
+   if(sock?.sendMessage)return sock.sendMessage(message.key.remoteJid,{text,mentions:ids},{quoted:message});
+   return reply(text);
+  }
   if(r.existing)return reply('⚔️ *BATTLE IN PROGRESS*\n\n👾 Target: *'+r.enemy.species+'*\n\n_Your current encounter is still active. Finish it before opening the next one._\n\n⚔️ Attack: '+prefix+'battlefight 1-4\n📊 Status: '+prefix+'dungeon status');
   if(r.enemy.boss&&sock?.sendMessage)await sock.sendMessage(message.key.remoteJid,{text:'⚠️ *BOSS WARNING* ⚠️\n\n👑 *'+r.enemy.species+'* guards Floor 15.\n❤️ HP: '+r.enemy.hp+'\n💥 It hits very hard. Heal with '+prefix+'rest first, then set your strongest dragon in slot 1 with '+prefix+'swap <slot>.'},{quoted:message});
   const dbNow=await readDatabase();const active=dbNow.players[sender]?partyDragon(dbNow.players[sender],1):null;const caption='⚔️ *DUNGEON BATTLE STARTED*\n\n🏰 Floor '+r.floor+'/15\n'+(active?.species||'Unknown')+' vs *'+r.enemy.species+'*'+(r.enemy.boss?' 👑 BOSS':'')+'\n❤️ *'+r.enemy.species+'* HP: '+r.enemy.hp+' / '+r.enemy.maxHp+'\n\nUse '+prefix+'battle fight to see your moves, then '+prefix+'battlefight 1-4 to attack.';
