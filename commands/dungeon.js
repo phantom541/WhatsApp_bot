@@ -70,7 +70,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   }
   return reply('Use '+prefix+'dungeon party create|join|info|start|leave.');
  }
- if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{if(group&&activeDungeonPartyRun(db,group,sender))return 'A shared dungeon run is active. Finish the current floor together first.';const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
+ if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{if(group&&activeDungeonPartyRun(db,group,sender))return 'A shared dungeon run is active. Finish the current floor together first.';if(group&&db.dungeonParties?.[group]?.members?.includes(sender))leaveDungeonParty(db,group,sender);const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' Berries.':'No partial reward before clearing floor 5.')});return reply(result)}
  if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';
 const access=canEnterDungeon(db,key,sender);
 if(!access.allowed)return '🚪 '+access.reason;
@@ -108,7 +108,7 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
  '_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
  '',
  '⚔️ *MISSION LINK ACTIVE*',
- '➤ *'+prefix+'dungeon next*'
+ '➤ *'+prefix+'dungeon next* (solo)  •  *'+prefix+'dungeon party create* (co-op)'
 ].join('\n'));}
  if(action==='next'||action==='fight'){
   const r=await updateDatabase(db=>{
