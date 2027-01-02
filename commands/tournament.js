@@ -14,7 +14,7 @@ function guide(prefix){
   '2️⃣ Riders join: '+prefix+'tournament join',
   '3️⃣ Host or staff begins: '+prefix+'tournament begin',
   '⚔️ Matches use the PvP battle system.',
-  '🪙 Champion prize: '+TOURNAMENT_PRIZE.toLocaleString('en-US')+' Berries.',
+  '🍓 Champion prize: '+TOURNAMENT_PRIZE.toLocaleString('en-US')+' Berries.',
   '📊 Status: '+prefix+'tournament status',
   '🏳️ Cancel: '+prefix+'tournament cancel'
  ]);
@@ -49,7 +49,7 @@ export default {
     return startTournament(db,group,sender);
    });
    if(r.error)return reply('🏆 '+r.error);
-   return reply('🏆 *TOURNAMENT OPEN* 🏆\n\n📜 Sign up for 5 minutes.\n➤ Join: '+prefix+'tournament join\n➤ Begin: '+prefix+'tournament begin\n🪙 Champion prize: '+TOURNAMENT_PRIZE.toLocaleString('en-US')+' Berries\n👥 Limit: '+TOURNAMENT_MAX+' riders.');
+   return reply('🏆 *TOURNAMENT OPEN* 🏆\n\n📜 Sign up for 5 minutes.\n➤ Join: '+prefix+'tournament join\n➤ Begin: '+prefix+'tournament begin\n🍓 Champion prize: '+TOURNAMENT_PRIZE.toLocaleString('en-US')+' Berries\n👥 Limit: '+TOURNAMENT_MAX+' riders.');
   }
   if(action==='begin'||action==='next'){
    const r=await updateDatabase(db=>{
