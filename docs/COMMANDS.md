@@ -9,7 +9,7 @@ Default prefix: `!` (fixed; no environment override).
 ## Aliases, shortcuts and owner privileges
 
 - Every command has at least one alias and one short shortcut. For example `!p` is `!profile`, `!ht` is `!hunt`, `!cc` is `!cococheck`, `!ee` is `!eval`, `!ge` is `!grant-eye` and `!sdl` is `!setdragonlevel`. Use `!help <command>` to see the aliases and shortcut of a command.
-- Owners and the Creator have full privileges on every command. They bypass the starter requirement, command cooldowns, the bot pause lock and group deactivation. Owner-only, staff-only and creator-style management commands accept the Owner role.
+- Owners and the Creator have full privileges on every command. They bypass the starter requirement, the bot pause lock and group deactivation. Owner-only, staff-only and creator-style management commands accept the Owner role.
 
 - `!ping` checks connectivity.
 - `!menu` shows the command list. Group admin tools are in the `group & moderation` section.
@@ -29,7 +29,7 @@ Default prefix: `!` (fixed; no environment override).
 
 Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 50,000 Berries from the pouch; the fee is credited to the creator account.
 
-- `!hunt` finds a random wild dragon encounter (60-second hunt cooldown).
+- `!hunt` finds a random wild dragon encounter. Hunting, spawning, healing and resting have no global command cooldown.
 - `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants Berries and XP and can level up your dragon.
 - `!flee` leaves your current encounter.
 - `!rest` restores HP and move PP for party dragons only. Den dragons are not included.
