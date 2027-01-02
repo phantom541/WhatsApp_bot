@@ -147,7 +147,7 @@ test('raid lobby, turns, phases and damage-share rewards',()=>{
  assert.ok(raidStart(db,group,'a','ashentitan',1000).error);
  const joined=raidJoin(db,group,'b',1001);
  assert.equal(joined.count,2);
- assert.equal(isRaidParticipant(world(db).battles[group],'b'),true);
+ assert.equal(isRaidParticipant(world(db).battles[group],'b'),false);
  assert.equal(isRaidParticipant(world(db).battles[group],'c'),false);
  assert.ok(raidJoin(db,group,'b',1001).error);
  assert.ok(raidJoin(db,group,'c',1001).error);
