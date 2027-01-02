@@ -10,16 +10,18 @@ export default {
  async execute({phone,reply,args,message,prefix}){
   const initialDb=await readDatabase();
   if(phoneDigits(phone)!==CREATOR_NUMBER&&!['owner','creator'].includes(roleOf(initialDb,phone)))return reply('⛔ Only an Owner or the Creator can grant eval access.');
-  const target=targetNumber(args,message);
-  if(target.length<8||target.length>15)return reply('Reply directly to the player or mention them. Usage: '+prefix+'evalgrant @player\nIf WhatsApp sends a hidden LID instead of a phone JID, use the player phone number with country code.');
+  const resolved=targetFromMessage(message,args),found=targetPlayer(initialDb,resolved.target);
+  const target=phoneDigits(found?.player?.phoneNumber)||phoneDigits(resolved.target);
+  if(!found||target.length<8||target.length>15)return reply('Tag a registered player or reply to their message. Usage: '+prefix+'evalgrant @player');
   const result=await updateDatabase(db=>{
    if(phoneDigits(phone)!==CREATOR_NUMBER&&!['owner','creator'].includes(roleOf(db,phone)))return 'Owner or Creator access only.';
+   const current=targetPlayer(db,resolved.target),number=phoneDigits(current?.player?.phoneNumber)||target;
    db.evalAllowed||=[];
-   if(db.evalAllowed.includes(target))return 'That player already has eval access.';
-   if(roleOf(db,target)==='creator')return 'Creator already has permanent eval access.';
-   db.evalAllowed.push(target);
-   logStaff(db,phone,'eval-access-grant',target);
-   return '✅ Eval access granted to player ending in '+target.slice(-4)+'.';
+   if(db.evalAllowed.includes(number))return 'That player already has eval access.';
+   if(roleOf(db,number)==='creator')return 'Creator already has permanent eval access.';
+   db.evalAllowed.push(number);
+   logStaff(db,phone,'eval-access-grant',number);
+   return '✅ Eval access granted to player ending in '+number.slice(-4)+'.';
   });
   return reply(result);
  }
