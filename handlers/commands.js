@@ -294,7 +294,7 @@ export async function handleMessage(sock,message){
    const until=Number(db.players?.[sender]?.cooldowns?.[commandName])||0,remaining=until-Date.now();
    if(remaining>0)return reply('⏳ *'+commandName+'* is on cooldown. Try again in '+cooldownText(remaining)+'.');
   }
-  await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone});
+  await command.execute({sender,reply,prefix:config.prefix,commands,args,sock,message,phone:resolvedPhone,invokedName:name?.toLowerCase()});
   if(cooldownMs&&!bypassCooldown){
    await updateDatabase(data=>{const p=data.players?.[sender];if(p){p.cooldowns||={};p.cooldowns[commandName]=Date.now()+cooldownMs;}});
   }
