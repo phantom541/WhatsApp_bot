@@ -1,5 +1,5 @@
 import {readDatabase,updateDatabase} from '../lib/database.js';
-import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit,regionalHuntingSettings,setRegionalVisitorFee,issueRegionalHuntPermit} from '../lib/territories.js';
+import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit,regionalHuntingSettings,setRegionalVisitorFee,issueRegionalHuntPermit,TERRITORY_UPGRADES,setTerritoryUpgrade,territoryUpgradeSummary} from '../lib/territories.js';
 import {DUNGEONS,dungeonKey} from '../lib/dungeons.js';
 import {phoneDigits} from '../lib/identity.js';
 
@@ -30,6 +30,8 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   '• '+prefix+'territory region <region> info  · View regional hunting access',
   '• '+prefix+'territory region <region> fee <berries|off>  · Set the visitor fee per spawn',
   '• '+prefix+'territory region <region> permit <number> [hours] [price]  · Issue a hunting permit',
+  '• '+prefix+'territory upgrade <region> info  · Inspect region upgrades',
+  '• '+prefix+'territory upgrade <region> buy <upgrade>  · Buy a guild upgrade',
   '',
   'Regions: '+Object.values(TERRITORIES).map(t=>t.name).join(', ')
  ].join('\n'));
@@ -64,6 +66,22 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   result=await updateDatabase(db=>sub==='members'?setDungeonMemberEntry(db,key,sender,raw==='on'):setDungeonOutsideEntry(db,key,sender,raw==='on'));
   if(result.error)return reply(result.error);
   return reply((sub==='members'?'👥 Guild member':'🌐 Outsider')+' access for '+DUNGEONS[key].name+' is now '+raw.toUpperCase()+'.');
+ }
+ if(action==='upgrade'){
+  const found=findTerritory(args[1]);
+  if(!found)return reply('Usage: '+prefix+'territory upgrade <region> info|buy <upgrade>');
+  const sub=String(args[2]||'info').toLowerCase();
+  if(sub==='info'){
+   const db=await readDatabase(),settings=territoryUpgradeSummary(db,found.id);
+   const guildId=db.territories?.[found.id]?.owner,guild=guildId?(db.guilds?.[guildId]||Object.values(db.guilds||{}).find(g=>g?.id===guildId)):null;
+   return reply(['🏗️ *TERRITORY UPGRADES*','',found.icon+' *'+found.name+'*','🏰 Owner: '+(guild?.name||'Unclaimed'),...settings.map(item=>'• *'+item.label+'*  Lv '+item.level+'/3'+(item.nextCost?'  ·  Next: '+item.nextCost.toLocaleString('en-US')+' Berries':'  ·  MAX')+'\n  '+item.effect),'','Buy with '+prefix+'territory upgrade '+found.id+' buy <upgrade>.'].join('\n'));
+  }
+  if(!['buy','purchase'].includes(sub))return reply('Use '+prefix+'territory upgrade '+found.id+' info or buy <upgrade>.');
+  const upgrade=args.slice(3).join(' ').trim();
+  if(!upgrade)return reply('Upgrades: '+Object.values(TERRITORY_UPGRADES).map(item=>item.label).join(', '));
+  const result=await updateDatabase(db=>setTerritoryUpgrade(db,sender,found.id,upgrade));
+  if(result.error)return reply('🏗️ '+result.error);
+  return reply(['🏗️ *TERRITORY UPGRADED*','',found.icon+' *'+found.name+'*','⬆️ '+result.label+'  ·  Lv '+result.fromLevel+' → '+result.level,'💰 Cost: '+result.cost.toLocaleString('en-US')+' Berries','🏦 Treasury: '+result.treasury.toLocaleString('en-US')+' Berries','⚙️ '+result.effect].join('\n'));
  }
  if(action==='region'){
   const found=findTerritory(args[1]);
