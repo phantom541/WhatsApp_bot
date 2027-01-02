@@ -125,16 +125,7 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
-   const party=group&&db.dungeonParties?.[group];
-   const partyMember=party?.members?.find(id=>sameDungeonRider(db,id,sender));
-   // An open co-op party must not block unrelated riders from running solo.
-   if(party&&partyMember){
-    if(!sameDungeonRider(db,party.leader,sender))return {error:'Only the dungeon party leader can advance the raid. Ask @'+String(party.leader||'').split('@')[0]+' to use '+prefix+'dungeon next.',mention:party.leader};
-    const started=startDungeonParty(db,group,party.leader);
-    if(started.error)return {error:started.error};
-    return {coopStart:true,run:started.run,party:started.party};
-   }
-   delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
+   // Solo progression is always independent. Co-op starts only through !dungeon party start.\n   delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
    if(group&&world(db).spawns[group])return {error:'A wild dragon is already spawned in this group.'};
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
    if(group&&!beginBattle(db,group,sender,'dungeon'))return {error:'This group is busy.'};
