@@ -3,7 +3,7 @@ import {targetPlayer,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 
 const MAX_PAY=1_000_000_000;
-const cleanName=p=>String(p?.whatsappName||p?.username||p?.name||'Rider').replace(/[\\r\\n*_~`]/g,'').slice(0,50);
+const cleanName=p=>String(p?.whatsappName||p?.username||p?.name||'Rider').replace(/[\r\n*_~`]/g,'').slice(0,50);
 
 export default {
  name:'pay',
@@ -11,8 +11,8 @@ export default {
  description:'Send Berries to a tagged or replied-to registered rider',
  async execute({sender,phone,reply,args,prefix,message,sock}){
   const resolved=targetFromMessage(message,args),targetQuery=resolved.target;
-  const amountToken=resolved.args.find(token=>/^\\d+$/.test(String(token)));
-  const usage='💸 *SEND BERRIES*\\nUsage: '+prefix+'pay <amount> @player\\nOr reply to a player’s message with '+prefix+'pay <amount>\\nExample: '+prefix+'pay 500 @player';
+  const amountToken=resolved.args.find(token=>/^\d+$/.test(String(token)));
+  const usage='💸 *SEND BERRIES*\nUsage: '+prefix+'pay <amount> @player\nOr reply to a player’s message with '+prefix+'pay <amount>\nExample: '+prefix+'pay 500 @player';
   if(!amountToken)return reply(usage);
   const amount=Number(amountToken);
   if(!Number.isSafeInteger(amount)||amount<=0||amount>MAX_PAY)return reply('⚠️ Enter a whole number from 1 to '+MAX_PAY.toLocaleString('en-US')+'.');
@@ -33,6 +33,6 @@ export default {
    return {amount,giverBalance:giver.coins,receiverBalance:receiver.coins,giver:cleanName(giver),receiver:cleanName(receiver),receiverJid};
   });
   if(result.error)return reply('❌ '+result.error);
-  const text='💸 *BERRIES SENT*\\n━━━━━━━━━━━━━━━━━━\\n👤 From: *'+result.giver+'*\\n🎯 To: @'+result.receiverJid.split('@')[0]+' (*'+result.receiver+'*)\\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\\n\\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\\n━━━━━━━━━━━━━━━━━━\\n_Only pouch Berries are sent. Bank Berries are not used._';\n  if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[result.receiverJid]},{quoted:message});\n  return reply(text);
+  const text='💸 *BERRIES SENT*\n━━━━━━━━━━━━━━━━━━\n👤 From: *'+result.giver+'*\n🎯 To: @'+result.receiverJid.split('@')[0]+' (*'+result.receiver+'*)\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\n\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\n━━━━━━━━━━━━━━━━━━\n_Only pouch Berries are sent. Bank Berries are not used._';\n  if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[result.receiverJid]},{quoted:message});\n  return reply(text);
  }
 };
