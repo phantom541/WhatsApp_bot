@@ -33,6 +33,17 @@ export default {
    return {amount,giverBalance:giver.coins,receiverBalance:receiver.coins,giver:cleanName(giver),receiver:cleanName(receiver),receiverJid};
   });
   if(result.error)return reply('❌ '+result.error);
-  const text='💸 *BERRIES SENT*\n━━━━━━━━━━━━━━━━━━\n👤 From: *'+result.giver+'*\n🎯 To: @'+result.receiverJid.split('@')[0]+' (*'+result.receiver+'*)\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\n\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\n━━━━━━━━━━━━━━━━━━\n_Only pouch Berries are sent. Bank Berries are not used._';\n  if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[result.receiverJid]},{quoted:message});\n  return reply(text);
+  const text=`💸 *BERRIES SENT*
+━━━━━━━━━━━━━━━━━━
+👤 From: *${result.giver}*
+🎯 To: @${result.receiverJid.split('@')[0]} (*${result.receiver}*)
+🍓 Sent: *${result.amount.toLocaleString('en-US')} Berries*
+
+👛 Your pouch: ${result.giverBalance.toLocaleString('en-US')} Berries
+👛 Their pouch: ${result.receiverBalance.toLocaleString('en-US')} Berries
+━━━━━━━━━━━━━━━━━━
+_Only pouch Berries are sent. Bank Berries are not used._`;
+  if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[result.receiverJid]},{quoted:message});
+  return reply(text);
  }
 };
