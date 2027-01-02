@@ -34,11 +34,16 @@ export default {
   const r=await updateDatabase(db=>{
    const p=db.players[sender],group=groupId(message?.key?.remoteJid),currentBattle=group&&world(db).battles[group];
    if(!p)return {error:'Register first.'};
-   const isDungeonPartyMember=currentBattle?.kind==='dungeon-party'&&currentBattle.members?.includes(sender);if(currentBattle&&!isDungeonPartyMember&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
+   const isDungeonPartyMember=currentBattle?.kind==='dungeon-party'&&currentBattle.members?.includes(sender),isRaidParticipant=currentBattle?.kind==='raid'&&Boolean(currentBattle.participants?.[sender]);if(currentBattle&&!isDungeonPartyMember&&!isRaidParticipant&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
    ensureCollection(p);
    const pvpBattle=currentBattle?.kind==='pvp'&&[currentBattle.player,currentBattle.opponent].includes(sender)?currentBattle:null;
    const d=partyDragon(p,first),id=d?.id;
    if(!d||!(Number(d.hp)>0))return {error:'That party slot has no healthy dragon or Colossus. Choose another slot.'};
+   if(isRaidParticipant){
+    if(!currentBattle.participants[sender]?.fainted)return {error:'You can switch during a raid only after your active dragon faints.'};
+    p.activeDragonId=id;currentBattle.participants[sender].fainted=false;
+    return {raid:true,species:d.species};
+   }
    if(pvpBattle){
     if(pvpBattle.pendingSwitch!==sender)return {error:'You can only switch after your active dragon faints in PvP.'};
     p.activeDragonId=id;
@@ -85,6 +90,7 @@ export default {
   if(r.error)return reply('🐉 *DRAGON SWITCH*\n'+r.error);
   if(r.dungeonLead)return reply(card('DUNGEON LEAD CHANGED',['🐉 Lead: *'+r.species+'*','✅ Moved to party slot 1.','⚔️ Start the floor: '+prefix+'dungeon next']));
   if(r.selected)return reply(card('ACTIVE DRAGON SET',['🐉 *'+r.species+'* is now your active dragon.','📦 Moved to party slot 1.','⚔️ It will enter your next battle.']));
+  if(r.raid)return reply(card('RAID SWITCH COMPLETE',['🐉 Active fighter: *'+r.species+'*','⚔️ Your next raid turn is ready.','💥 Attack with '+prefix+'raid attack <1-4|bond>']),[sender]);
   if(r.pvp)return reply(card('PVP SWITCH COMPLETE',['🐉 Active fighter: *'+r.species+'*','⚔️ Your turn is ready!','💥 Attack now: '+prefix+'battlefight 1-'+(r.maxSlots||4)]));
   if(r.dungeon)return reply(card(r.resumed?'DUNGEON BATTLE RESUMED':'DUNGEON PARTY SWITCHED',['🐉 Active fighter: *'+r.species+'*','⚔️ Continue: '+prefix+'battlefight 1-4']));
   if(r.resumed)return reply(card('BATTLE RESUMED',['🐉 Active dragon: *'+r.species+'*','⚔️ Your turn: '+prefix+'battlefight 1-4']));
