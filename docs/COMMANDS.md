@@ -137,10 +137,10 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 ## Media commands
 
-- **Sticker:** reply to an image with `!sticker` (or send an image with the caption `!sticker`). COCO downloads the image and sends back a square 512x512 WebP sticker. Max image size: 16 MB. Aliases: `stick`, `makesticker`. Shortcut: `stk`. Cooldown: 10 seconds.
-- **Download video:** `!dl <link>` checks the link, downloads the video and sends it to the chat. Works with TikTok, Instagram, YouTube, X and Facebook links. If the file is too large for 720p, COCO retries at 360p. Max size: 64 MB; larger videos get an error message. Aliases: `video`, `download`. Shortcut: `vd`. Cooldown: 30 seconds.
+- **Sticker:** reply to an image with `!sticker` (or send an image with the caption `!sticker`). COCO downloads the image and sends back a square 512x512 WebP sticker. Max image size: 16 MB. Aliases: `stick`, `makesticker`. Shortcut: `stk`.
+- **Download video:** `!dl <link>` checks the link, downloads the video and sends it to the chat. Works with TikTok, Instagram, YouTube, X and Facebook links. If the file is too large for 720p, COCO retries at 360p. Max size: 64 MB; larger videos get an error message. Aliases: `video`, `download`. Shortcut: `vd`.
 - **Play music:** `!play <song name>` searches YouTube for the best match, downloads the audio and sends it as an mp3 with the title and thumbnail. Links also work. Max size: 16 MB. Aliases: `song`, `music`. Shortcut: `ply`. Cooldown: 30 seconds.
-- All three use commands have a cooldown for Players and Officers. Mods and above bypass it. A failed download sends an error message. They need `yt-dlp` and `ffmpeg` on the bot host.
+- All three media commands can be used without a general command cooldown. A failed download sends an error message. They need `yt-dlp` and `ffmpeg` on the bot host.
 
 ## Dragon Sovereigns (continued)
 
