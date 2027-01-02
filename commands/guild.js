@@ -151,7 +151,7 @@ export default {name:'guild',aliases:['g'],description:'Create and manage rider 
  if(action==='leave'){
   const result=await updateDatabase(db=>{
    ensure(db);const guild=memberGuild(db,sender);if(!guild)return {error:'You are not in a guild.'};
-   if(guild.leader===sender)return {error:'The guild leader cannot leave. Transfer leadership with '+prefix+'guild leader <number> or disband the guild.'};
+   if(guild.leader===sender)return {error:'The guild leader cannot leave. Transfer leadership with '+prefix+'guild leader @member (or reply) or disband the guild.'};
    guild.members=guild.members.filter(id=>id!==sender);guild.officers=(guild.officers||[]).filter(id=>id!==sender);delete db.players[sender].guildId;
    for(const [code,invite] of Object.entries(db.guildInvites))if(invite.guildId===guild.id&&guild.members.length===0)delete db.guildInvites[code];
    return {name:guild.name};
