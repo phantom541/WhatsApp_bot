@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {setTerritoryUpgrade,territoryUpgradeLevel,territoryUpgradeSummary,challengeTerritory,recordTerritoryEvent,TERRITORY_UPGRADES,chargeRegionalVisitorFee,setRegionalVisitorFee} from '../lib/territories.js';
+import {setTerritoryUpgrade,territoryUpgradeLevel,territoryUpgradeSummary,challengeTerritory,recordTerritoryEvent,TERRITORY_UPGRADES,chargeRegionalVisitorFee,setRegionalVisitorFee,issueRegionalHuntPermit} from '../lib/territories.js';
 
 function setup(){
  return {players:{leader:{guildId:'g1',coins:0},attacker:{guildId:'g2',coins:0},guest:{coins:1000}},guilds:{
@@ -36,6 +36,7 @@ test('Trade Outpost increases guild treasury revenue without increasing the visi
  setRegionalVisitorFee(db,'leader','berk',100);
  setTerritoryUpgrade(db,'leader','berk','tradeOutpost');
  setTerritoryUpgrade(db,'leader','berk','tradeOutpost');
+ issueRegionalHuntPermit(db,'berk','leader','guest',{duration:24,price:0});
  const before=db.guilds.g1.treasury;
  const result=chargeRegionalVisitorFee(db,'berk','guest');
  assert.equal(result.fee,100);
