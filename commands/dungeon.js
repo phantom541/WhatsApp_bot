@@ -11,6 +11,7 @@ import {findCustomGateImage,findCustomBossImage,findCustomMonsterImage} from '..
 import {partyDragon,setBattleLead} from '../lib/collection.js';
 import {createBattleState} from '../lib/battle-state.js';
 import {creditCurrency} from '../lib/economy.js';
+import {createDungeonParty,joinDungeonParty,leaveDungeonParty,dungeonPartyInfo,startDungeonParty,activeDungeonPartyRun,endDungeonParty} from '../lib/dungeon-parties.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','assets');
 const bossCards=join(root,'dungeon_boss_cards');
 const bossArtwork=join(root,'dungeon_bosses');
@@ -32,7 +33,44 @@ async function sendGateImage(sock,message,key,caption){
 const BOSS_FILES=Object.freeze({blue:'glacior',orange:'ignarok',red:'varkhaz',purple:'nyxara',black:'morvath','purple-black':'xalthor',green:'sylvaroth',silver:'argentis',gold:'aurexion',teal:'thalassor',crimson:'kharzun',white:'eiravelle',azure:'voltaris',bronze:'bronthelm',rose:'rosethorn'});
 export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen-floor dungeons',async execute({sender,reply,args,prefix,sock,message}){
  const action=(args[0]||'').toLowerCase(),group=groupId(message.key.remoteJid);
- if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
+ if(action==='party'){
+  if(!group)return reply('🏰 Dungeon parties work inside a WhatsApp group.');
+  const sub=String(args[1]||'info').toLowerCase();
+  if(sub==='create'){
+   const result=await updateDatabase(db=>createDungeonParty(db,group,sender));
+   if(result.error)return reply('🏰 '+result.error);
+   return reply('🏰 *DUNGEON PARTY CREATED*\n\nLeader: @'+sender.split('@')[0]+'\nGate: '+DUNGEONS[result.party.gate].name+'\nFloor: '+result.party.floor+'/15\n\nEach rider must enter the same gate first, then use '+prefix+'dungeon party join.\nLeader starts with '+prefix+'dungeon party start.');
+  }
+  if(sub==='join'){
+   const result=await updateDatabase(db=>joinDungeonParty(db,group,sender));
+   if(result.error)return reply('🏰 '+result.error);
+   return reply('✅ You joined the dungeon party. Riders: '+result.party.members.length+'/4. The leader can start with '+prefix+'dungeon party start.');
+  }
+  if(sub==='leave'){
+   const result=await updateDatabase(db=>{
+    if(activeDungeonPartyRun(db,group,sender))return {error:'A dungeon run is already active. You cannot abandon the shared team mid-floor.'};
+    return leaveDungeonParty(db,group,sender);
+   });
+   if(result.error)return reply('🏰 '+result.error);
+   return reply(result.disbanded?'🏰 The open dungeon party was disbanded.':'🚪 You left the open dungeon party.');
+  }
+  if(sub==='info'){
+   const db=await readDatabase(),party=dungeonPartyInfo(db,group);
+   if(!party)return reply('No open dungeon party. Enter the same gate, then use '+prefix+'dungeon party create.');
+   const lines=['🏰 *DUNGEON PARTY*','', 'Gate: '+DUNGEONS[party.gate].name,'Floor: '+party.floor+'/15','Leader: '+(party.members.find(m=>m.leader)?.name||'Unknown'),'Riders: '+party.members.length+'/4','',...party.members.map((m,i)=>(i+1)+'. '+(m.leader?'👑 ':'')+m.name),'','Leader: '+prefix+'dungeon party start'];
+   return reply(lines.join('\n'));
+  }
+  if(sub==='start'){
+   const result=await updateDatabase(db=>startDungeonParty(db,group,sender));
+   if(result.error)return reply('🏰 '+result.error);
+   const enemy=result.run.enemy;
+   const members=result.party.members.map(id=>'@'+id.split('@')[0]);
+   const lines=['✧ ═══ ◈ 𝐂𝐎-𝐎𝐏 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 ◈ ═══ ✧','','🏰 Gate: *'+DUNGEONS[result.run.dungeonKey].name+'*','⚔️ Floor: '+result.run.floor+'/15','👾 Shared target: *'+enemy.species+'*'+(enemy.boss?' 👑 BOSS':''),'❤️ Shared HP: '+enemy.hp+' / '+enemy.maxHp,'👥 Party: '+members.join(', '),'','All riders attack the same enemy with '+prefix+'battlefight 1-4.','Each turn the enemy counterattacks the rider who acted.','Rewards are split among riders who take part in the fight.','If your lead faints, use '+prefix+'swap <slot>.'].join('\n');
+   return sock?.sendMessage?sock.sendMessage(message.key.remoteJid,{text:lines,mentions:result.party.members},{quoted:message}):reply(lines);
+  }
+  return reply('Use '+prefix+'dungeon party create|join|info|start|leave.');
+ }
+ if(action==='leave'||action==='exit'){const result=await updateDatabase(db=>{if(group&&activeDungeonPartyRun(db,group,sender))return 'A shared dungeon run is active. Finish the current floor together first.';const p=db.players[sender];if(!p.activeDungeon)return 'You are not inside a dungeon.';const name=DUNGEONS[p.activeDungeon].name,floor=p.dungeonFloor||1;const reward=floor>=6?floor*2:0;if(reward){const credited=creditCurrency(p,reward);if(credited.error)return credited.error;}p.activeDungeon=null;p.dungeonFloor=0;p.dungeonBattle=null;delete p.pendingBattleSwitch;if(group&&world(db).battles[group]?.player===sender)endBattle(db,group);return '🚪 Left '+name+'. '+(reward?'Partial reward: '+reward+' coins.':'No partial reward before clearing floor 5.')});return reply(result)}
  if(action==='enter'){const key=dungeonKey(args.slice(1).join(' '));if(!key)return reply('Choose a gate: '+Object.keys(DUNGEONS).join(', '));const result=await updateDatabase(db=>{const p=db.players[sender];if(p.activeEncounter||p.pendingRecruit)return 'Finish your wild encounter first.';if(group&&(world(db).spawns[group]||world(db).battles[group]))return 'A spawn or battle is active in this group.';if(p.activeDungeon)return 'Already inside '+DUNGEONS[p.activeDungeon].name+'.';
 const access=canEnterDungeon(db,key,sender);
 if(!access.allowed)return '🚪 '+access.reason;
@@ -77,6 +115,7 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
    const p=db.players[sender];
    if(!p.activeDungeon)return {error:'Enter a dungeon first.'};
    if(p.dungeonBattle)return {existing:true,enemy:p.dungeonBattle.enemy,floor:p.dungeonFloor};
+   if(group&&db.dungeonParties?.[group]?.members?.includes(sender))return {error:'Your party is open. The party leader must start the shared floor with '+prefix+'dungeon party start.'};
    delete p.pendingBattleSwitch;const lead=setBattleLead(p);if(!lead)return {error:'Your first party slot needs a healthy dragon or Colossus. Inside the dungeon lobby, use '+prefix+'swap <slot> to move a healthy member into position 1, or '+prefix+'rest to recover.'};
    if(group&&world(db).spawns[group])return {error:'A wild dragon is already spawned in this group.'};
    if(group&&world(db).battles[group]&&world(db).battles[group].player!==sender)return {error:'Another battle is active in this group.'};
