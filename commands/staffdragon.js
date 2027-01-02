@@ -4,6 +4,7 @@ import {targetPlayer,logStaff,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {dragonSpeciesInfo} from '../lib/dragons.js';
 import {addDragon} from '../lib/collection.js';
+import {normalizeEyes} from '../lib/sea-eyes.js';
 import {createCapturedDragon} from '../lib/dragon-factory.js';
 import {speciesMoves,equipRandomMythicalMoves,equipTopMythicalMoves} from '../lib/moves.js';
 import {recordMythicalAcquisition} from '../lib/mythicals.js';
@@ -33,6 +34,6 @@ export default {name:'staffdragon',aliases:['staffcreature'],description:'Owner 
    d.moves=shuffle(speciesMoves(d)).slice(0,4);d.isStarter=false;d.tradable=true;
    if(d.mythical){equipTopMythicalMoves(d);recordMythicalAcquisition(d,'staff-spawn',phone);}
   }
-  const location=addDragon(recipient.player,d,destination);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical)};
+  const location=addDragon(recipient.player,d,destination);if(d.isColossus)normalizeEyes(recipient.player);logStaff(db,phone,kind==='dragon'&&d.mythical?'spawnmythical':'staffcreature',kind+' '+d.species+' Lv'+d.level+' to '+target+' '+location);return {species:d.species,level:d.level,location,mythical:Boolean(d.mythical)};
  });return reply(r.error||'✨ Granted *'+r.species+' Lv '+r.level+'* to the player’s '+r.location+'.\n'+(r.mythical?'🌟 Top four unique-type techniques equipped.':'🎲 Four techniques assigned at random.'));
 }};
