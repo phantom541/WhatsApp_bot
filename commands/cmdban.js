@@ -23,7 +23,7 @@ export default {
    const now=new Date().toISOString();
    db.botBans[targetPhone]={reason,by:phone,at:now,expiresAt:null,duration:'PERMANENT',jid:found.jid,scope:'all-commands'};
    logStaff(db,phone,'permanent command ban',targetPhone+' | '+reason);
-   return {text:'⛔ *PERMANENT COMMAND BAN ISSUED*\n\n👤 Player: '+(found.player.playerId||targetPhone)+'\n📌 Scope: All COCO commands\n📝 Reason: '+reason+'\n🔒 Duration: Until creator lifts the ban\n\nLift with '+prefix+'unban '+targetPhone+'.'};
+   return {text:'⛔ *PERMANENT COMMAND BAN ISSUED*\n\n👤 Player: '+(found.player.playerId||targetPhone)+'\n📌 Scope: All COCO commands\n📝 Reason: '+reason+'\n🔒 Duration: Until creator lifts the ban\n\nLift by tagging or replying to the player: '+prefix+'unban @player.'};
   });
   return reply(result.error||result.text);
  }
