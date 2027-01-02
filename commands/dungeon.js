@@ -39,12 +39,12 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   if(sub==='create'){
    const result=await updateDatabase(db=>createDungeonParty(db,group,sender));
    if(result.error)return reply('🏰 '+result.error);
-   return reply('🏰 *DUNGEON PARTY CREATED*\n\nLeader: @'+sender.split('@')[0]+'\nGate: '+DUNGEONS[result.party.gate].name+'\nFloor: '+result.party.floor+'/15\n\nEach rider must enter the same gate first, then use '+prefix+'dungeon party join.\nLeader starts with '+prefix+'dungeon party start.');
+   return reply('🏰 *DUNGEON PARTY CREATED*\n\nLeader: @'+sender.split('@')[0]+'\nGate: '+DUNGEONS[result.party.gate].name+'\nFloor: '+result.party.floor+'/15\n\nEach rider must enter the same gate first, then use '+prefix+'dungeon party join.\nLeader advances with '+prefix+'dungeon next.');
   }
   if(sub==='join'){
    const result=await updateDatabase(db=>joinDungeonParty(db,group,sender));
    if(result.error)return reply('🏰 '+result.error);
-   return reply('✅ You joined the dungeon party. Riders: '+result.party.members.length+'/4. The leader can start with '+prefix+'dungeon party start.');
+   return reply('✅ You joined the dungeon party. Riders: '+result.party.members.length+'/4. The leader advances with '+prefix+'dungeon next.');
   }
   if(sub==='leave'){
    const result=await updateDatabase(db=>{
@@ -57,7 +57,7 @@ export default {name:'dungeon',requiresStarter:true,description:'Explore fifteen
   if(sub==='info'){
    const db=await readDatabase(),party=dungeonPartyInfo(db,group);
    if(!party)return reply('No open dungeon party. Enter the same gate, then use '+prefix+'dungeon party create.');
-   const lines=['🏰 *DUNGEON PARTY*','', 'Gate: '+DUNGEONS[party.gate].name,'Floor: '+party.floor+'/15','Leader: '+(party.members.find(m=>m.leader)?.name||'Unknown'),'Riders: '+party.members.length+'/4','',...party.members.map((m,i)=>(i+1)+'. '+(m.leader?'👑 ':'')+m.name),'','Leader: '+prefix+'dungeon party start'];
+   const lines=['🏰 *DUNGEON PARTY*','', 'Gate: '+DUNGEONS[party.gate].name,'Floor: '+party.floor+'/15','Leader: '+(party.members.find(m=>m.leader)?.name||'Unknown'),'Riders: '+party.members.length+'/4','',...party.members.map((m,i)=>(i+1)+'. '+(m.leader?'👑 ':'')+m.name),'','Leader: '+prefix+'dungeon next'];
    return reply(lines.join('\n'));
   }
   if(sub==='start'){
@@ -108,7 +108,7 @@ p.activeDungeon=key;p.dungeonFloor=1;p.dungeonBattle=null;p.dungeonEnteredAt=Dat
  '_The gate seals behind you. Heavy mana fills the air. Something is waiting deeper inside._',
  '',
  '⚔️ *MISSION LINK ACTIVE*',
- '➤ *'+prefix+'dungeon next* (solo)  •  *'+prefix+'dungeon party create* (co-op)'
+ '➤ *'+prefix+'dungeon next* (solo / party leader)  •  *'+prefix+'dungeon party create* (co-op)'
 ].join('\n'));}
  if(action==='next'||action==='fight'){
   const r=await updateDatabase(db=>{
