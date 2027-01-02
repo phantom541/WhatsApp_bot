@@ -21,7 +21,7 @@ test('each dungeon reward upgrades its selected dragon and consumes only one ite
   const result=useSupply(player,id,1);
   assert.ok(result?.dragon,id+' did not return a successful result');
   assert.equal(inventoryCount(player,id),1,id+' did not consume exactly one item');
-  assert.ok(dragon.attack>=before.attack&&dragon.defense>=before.defense&&dragon.speed>=before.speed&&dragon.crit>=before.crit,id+' did not apply a stat change');
   if(id==='primalstone')assert.ok(dragon.maxHp>before.maxHp,'Primal Stone did not increase max HP');
+  else assert.ok(dragon.attack>before.attack||dragon.defense>before.defense||dragon.speed>before.speed||dragon.crit>before.crit,id+' did not apply a stat change');
  }
 });
