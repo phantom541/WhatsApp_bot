@@ -29,7 +29,7 @@ export default {
    if(sock&&chat&&mentions.length)return sock.sendMessage(chat,{text,mentions},{quoted:message});
    return reply(text);
   }
-  const resolved=targetFromMessage(message,args);
+  const resolved=targetFromMessage(message,args.slice(2));
   const targetEntry=resolved.fromContext?{jid:resolved.target}:targetPlayer(await readDatabase(),resolved.target);
   const target=phoneDigits(targetEntry?.jid||resolved.target);
   if(!['add','remove'].includes(action)||!['owner','officer','mod'].includes(kind)||target.length<8||target.length>15){
