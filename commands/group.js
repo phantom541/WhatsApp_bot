@@ -1,6 +1,7 @@
 // Explicit-command-only WhatsApp group administration.
 import {phoneDigits} from '../lib/identity.js';
 import {roleOf} from '../lib/roles.js';
+import {readDatabase} from '../lib/database.js';
 import {targetMember,isGroupAdmin,jidDigits} from '../lib/group-tools.js';
 
 const admin=isGroupAdmin;
@@ -14,7 +15,7 @@ export default {name:'group',description:'Manual group administration for WhatsA
  const botId=sock.user?.id,bot=participants.find(p=>jidDigits(p.id)===jidDigits(botId));
  const actorId=message.key.participantPn||message.key.participant||message.key.remoteJid;
  const actor=participants.find(p=>p.id===actorId||jidDigits(p.id)===jidDigits(actorId));
- const staff=['creator','owner','officer','mod'].includes(roleOf({},phone));
+ const staff=['creator','owner','officer','mod'].includes(roleOf(await readDatabase(),phone));
  if(!admin(actor)&&!staff)return reply('Only WhatsApp group admins or authorised COCO staff can use this command.');
  if(!admin(bot))return reply('Make Dragon Bot a WhatsApp group admin first.');
  const target=targetMember(message,args.slice(1),participants),targetActions=['kick','promote','demote'];
