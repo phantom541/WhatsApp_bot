@@ -34,7 +34,7 @@ export default {
   const r=await updateDatabase(db=>{
    const p=db.players[sender],group=groupId(message?.key?.remoteJid),currentBattle=group&&world(db).battles[group];
    if(!p)return {error:'Register first.'};
-   if(currentBattle&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
+   const isDungeonPartyMember=currentBattle?.kind==='dungeon-party'&&currentBattle.members?.includes(sender);if(currentBattle&&!isDungeonPartyMember&&(currentBattle.kind==='pvp'?![currentBattle.player,currentBattle.opponent].includes(sender):currentBattle.player!==sender))return {error:'Another player is battling.'};
    ensureCollection(p);
    const pvpBattle=currentBattle?.kind==='pvp'&&[currentBattle.player,currentBattle.opponent].includes(sender)?currentBattle:null;
    const d=partyDragon(p,first),id=d?.id;
