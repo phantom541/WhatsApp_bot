@@ -29,7 +29,7 @@ async function readImage(message,sock){
  const found=imageMessageFrom(message);
  if(!found)return null;
  const mimeType=String(found.image.mimetype||'image/jpeg').split(';')[0].toLowerCase();
- if(!['image/jpeg','image/png','image/webp','image/gif'].includes(mimeType))throw new Error('Unsupported image format. Send a JPG, PNG, WEBP or GIF image.');
+ if(!['image/jpeg','image/png','image/webp'].includes(mimeType))throw new Error('Unsupported image format. Send a JPG, PNG or WEBP image.');
  const declared=Number(found.image.fileLength)||0;
  if(declared>8*1024*1024)throw new Error('Image is larger than the 8 MB examination limit.');
  const buffer=await downloadMediaMessage(found.message,'buffer',{},{
