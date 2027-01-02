@@ -4,6 +4,7 @@ import {speciesLore} from '../lib/species-lore.js';
 import {ALL_DRAGON_SPECIES,DRAGON_CLASSES,ALPHA_DRAGON_CLASS,searchDragonCatalog} from '../lib/dragons.js';
 import {COLOSSAL_ARCHIVE_SPECIES} from '../lib/franchise-species.js';
 import {sendMythicalArtwork} from '../lib/mythical-artwork.js';
+import {guildDragonInfo} from '../lib/guild-dragons.js';
 
 const GUILD_DRAGON_ARTWORK=Object.freeze({
  voidark:'IMG-20270101-WA0532(1).jpg',
@@ -53,6 +54,12 @@ export default {
    page=Number(args[1]||1);
   }else{
    const query=args.join(' ');
+   const guildDragon=guildDragonInfo(query);
+   if(guildDragon){
+    const caption='🐉 *'+clean(guildDragon.species)+'*\\n'+clean(guildDragon.title)+'\\nTier: '+guildDragon.tier+'\\nRank: '+guildDragon.rank+'\\nClass: '+clean(guildDragon.classKey)+'\\nRarity: Guild Exclusive\\nPower tier: 6/5\\nA Guild-exclusive dragon with four fixed techniques.';
+    if(await sendGuildDragonArtwork(sock,message,guildDragon.species,caption))return;
+    return reply(caption);
+   }
    const matches=searchDragonCatalog(query,12);
    if(!matches.length)return reply('No catalog match found for: '+clean(query)+'. Try a shorter name or use '+prefix+'species to browse.');
    const found=matches[0];
