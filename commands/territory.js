@@ -2,6 +2,7 @@ import {readDatabase,updateDatabase} from '../lib/database.js';
 import {TERRITORIES,TERRITORY_CHALLENGE_COST,TERRITORY_WAR_TARGET,TERRITORY_COIN_BONUS,challengeTerritory,territoryList,expireTerritories,territoryEventLines,findTerritory,dungeonAccessSettings,setDungeonEntryFee,setDungeonMemberEntry,setDungeonOutsideEntry,issueDungeonPermit,regionalHuntingSettings,setRegionalVisitorFee,issueRegionalHuntPermit,TERRITORY_UPGRADES,setTerritoryUpgrade,territoryUpgradeSummary} from '../lib/territories.js';
 import {DUNGEONS,dungeonKey} from '../lib/dungeons.js';
 import {phoneDigits} from '../lib/identity.js';
+import {targetPlayer,targetFromMessage} from '../lib/admin.js';
 
 const leftText=ms=>{const total=Math.max(1,Math.ceil(ms/1000));if(total<3600)return Math.ceil(total/60)+'m';const d=Math.floor(total/86400),h=Math.floor((total%86400)/3600);return (d?d+'d ':'')+h+'h';};
 const warLine=war=>{
@@ -10,7 +11,7 @@ const warLine=war=>{
  return '⚔️ War: '+side+' — '+war.attackerPoints+'/'+(war.attackerTarget||TERRITORY_WAR_TARGET)+' vs '+war.defenderPoints+'  •  '+leftText(war.remainingMs)+' left';
 };
 
-export default {name:'territory',aliases:['territories','war'],description:'Seasonal guild territory wars for the seven regions',async execute({sender,reply,args,prefix}){
+export default {name:'territory',aliases:['territories','war'],description:'Seasonal guild territory wars for the seven regions',async execute({sender,reply,args,prefix,message}){
  const action=String(args[0]||'list').toLowerCase();
  if(action==='help')return reply([
   '⚔️ *TERRITORY WARS*','',
@@ -26,10 +27,10 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   '• '+prefix+'territory dungeon <gate> fee <berries>  · Set entry fee',
   '• '+prefix+'territory dungeon <gate> members on|off  · Control guild member access',
   '• '+prefix+'territory dungeon <gate> outsiders on|off  · Allow or restrict outsiders',
-  '• '+prefix+'territory dungeon <gate> permit <player number> [hours]  · Issue a permit',
+  '• '+prefix+'territory dungeon <gate> permit @player [hours]  · Issue a permit',
   '• '+prefix+'territory region <region> info  · View regional hunting access',
   '• '+prefix+'territory region <region> fee <berries|off>  · Set the visitor fee per spawn',
-  '• '+prefix+'territory region <region> permit <number> [hours] [price]  · Issue a hunting permit',
+  '• '+prefix+'territory region <region> permit @player [hours] [price]  · Issue a hunting permit',
   '• '+prefix+'territory upgrade <region> info  · Inspect region upgrades',
   '• '+prefix+'territory upgrade <region> buy <upgrade>  · Buy a guild upgrade',
   '',
@@ -45,11 +46,10 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
   }
   if(!['fee','members','outsiders','permit'].includes(sub))return reply('Unknown dungeon setting. Use '+prefix+'territory dungeon '+key+' info.');
   if(sub==='permit'){
-   const query=args[3]||'',hoursRaw=args[4]??'24',hours=Number(hoursRaw);
-   if(!query||!Number.isSafeInteger(hours)||hours<0)return reply('Usage: '+prefix+'territory dungeon '+key+' permit <player number> [hours]');
-   const db=await readDatabase(),digits=phoneDigits(query);
-   const target=Object.keys(db.players||{}).find(id=>id===query||phoneDigits(id)===digits||phoneDigits(db.players[id]?.phoneNumber)===digits);
-   if(!target)return reply('Registered rider not found. Use their WhatsApp number.');
+   const resolved=targetFromMessage(message,args.slice(3)),query=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),hours=Number(rest[0]??24);
+   if(!query||!Number.isSafeInteger(hours)||hours<0)return reply('Usage: '+prefix+'territory dungeon '+key+' permit @player [hours], or reply to them');
+   const db=await readDatabase(),found=targetPlayer(db,query),target=found?.jid;
+   if(!target)return reply('Registered rider not found. Tag them or reply to their message.');
    const result=await updateDatabase(data=>issueDungeonPermit(data,key,sender,target,{duration:hours}));
    if(result.error)return reply('🎟️ '+result.error);
    return reply('🎟️ Permit issued for *'+(db.players[target]?.username||db.players[target]?.whatsappName||'Rider')+'* to enter '+DUNGEONS[key].name+'.'+(hours?' Expires in '+hours+' hour(s).':' No expiry.'));
@@ -101,11 +101,10 @@ export default {name:'territory',aliases:['territories','war'],description:'Seas
    return reply('💰 '+found.name+' visitor fee set to '+result.visitorFee.toLocaleString('en-US')+' Berries per wild spawn.');
   }
   if(sub==='permit'){
-   const query=String(args[3]||'').trim(),hours=Number(args[4]??24),price=Number(args[5]??0);
-   if(!query||!Number.isSafeInteger(hours)||!Number.isSafeInteger(price))return reply('Usage: '+prefix+'territory region '+found.id+' permit <player number> [hours] [price]');
-   const db=await readDatabase(),digits=phoneDigits(query);
-   const target=Object.keys(db.players||{}).find(id=>id===query||phoneDigits(id)===digits||phoneDigits(db.players[id]?.phoneNumber)===digits);
-   if(!target)return reply('Registered rider not found. Use their WhatsApp number.');
+   const resolved=targetFromMessage(message,args.slice(3)),query=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1),hours=Number(rest[0]??24),price=Number(rest[1]??0);
+   if(!query||!Number.isSafeInteger(hours)||!Number.isSafeInteger(price))return reply('Usage: '+prefix+'territory region '+found.id+' permit @player [hours] [price], or reply to them');
+   const db=await readDatabase(),player=targetPlayer(db,query),target=player?.jid;
+   if(!target)return reply('Registered rider not found. Tag them or reply to their message.');
    const result=await updateDatabase(data=>issueRegionalHuntPermit(data,found.id,sender,target,{duration:hours,price}));
    if(result.error)return reply(result.error);
    return reply('🎟️ Regional hunting permit issued to *'+(db.players[target]?.username||db.players[target]?.whatsappName||'Rider')+'* for '+found.name+'.'+(hours?' Expires in '+hours+' hour(s).':' No expiry.')+'\n💰 Permit charge: '+result.price.toLocaleString('en-US')+' Berries.');
