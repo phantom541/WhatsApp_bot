@@ -1,4 +1,7 @@
 import sharp from 'sharp';
+import pino from 'pino';
+
+const logger=pino({level:'silent'});
 
 const MAX_IMAGE_BYTES=16*1024*1024;
 const STICKER_SIZE=512;
@@ -29,7 +32,7 @@ export default {
   const quoted=quotedRaw?unwrap(quotedRaw):null;
   let target=null;
   if(isImage(quoted)){
-   target={key:{remoteJid:message.key.remoteJid,id:ctx.stanzaId,participant:ctx.participant},message:quotedRaw};
+   target={key:{remoteJid:message.key.remoteJid,id:ctx.stanzaId,participant:ctx.participant,fromMe:false},message:quotedRaw};
   }else if(isImage(inner)){
    target=message;
   }
@@ -37,7 +40,7 @@ export default {
   let webp;
   try{
    const {downloadMediaMessage}=await import('@whiskeysockets/baileys');
-   const buffer=await downloadMediaMessage(target,'buffer',{});
+   const buffer=await downloadMediaMessage(target,'buffer',{}, {logger,reuploadRequest:sock.updateMediaMessage});
    if(buffer.length>MAX_IMAGE_BYTES)return reply('The image is larger than 16 MB. Try a smaller image.');
    webp=await sharp(buffer).rotate().resize(STICKER_SIZE,STICKER_SIZE,{fit:'cover'}).webp({quality:80}).toBuffer();
   }catch(error){
