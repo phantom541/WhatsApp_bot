@@ -5,6 +5,7 @@ import {mythicalBaselineStats} from '../lib/dragon-combat-profile.js';
 import {calculateDamage} from '../lib/battle-engine.js';
 import {ensureMoves} from '../lib/moves.js';
 import {awardXp} from '../lib/progression.js';
+import {ensureCollection} from '../lib/collection.js';
 
 function setup(){
  const leader={dragons:[],party:[],den:[],coins:0};
@@ -29,6 +30,28 @@ test('T6 and TS Guild Dragon stats scale from level-100 T5 Mythical templates',(
   assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
  }
 });
+
+test('existing Guild Dragon records migrate to Mythical-scaled stats and preserve HP ratio',()=>{
+ const base=mythicalBaselineStats(100,5);
+ for(const [key,entry] of Object.entries(GUILD_DRAGONS)){
+  const dragon=createGuildDragon(entry.species,'g1','leader','GD-MIGRATE-'+key);
+  const expectedMultiplier=entry.tier==='TS'?1.5:1.35;
+  dragon.guildStatsVersion=undefined;
+  dragon.maxHp=2005;dragon.hp=1002;dragon.attack=143;dragon.defense=504;dragon.speed=81;dragon.crit=10;dragon.powerLevel=0;
+  const player={dragons:[dragon],party:[dragon.id],den:[]};
+  ensureCollection(player);
+  assert.equal(dragon.maxHp,Math.round(base.maxHp*expectedMultiplier),entry.species+' max HP');
+  assert.equal(dragon.hp,Math.round(dragon.maxHp*(1002/2005)),entry.species+' current HP ratio');
+  assert.equal(dragon.attack,Math.round(base.attack*expectedMultiplier),entry.species+' attack');
+  assert.equal(dragon.defense,Math.round(base.defense*expectedMultiplier),entry.species+' defence');
+  assert.equal(dragon.speed,Math.round(base.speed*expectedMultiplier),entry.species+' speed');
+  assert.equal(dragon.powerLevel,dragon.maxHp+dragon.attack*2+dragon.defense*2+dragon.speed*2+dragon.crit*10);
+  assert.equal(dragon.guildStatsVersion,1);
+  ensureCollection(player);
+  assert.equal(dragon.maxHp,Math.round(base.maxHp*expectedMultiplier),'migration is idempotent');
+ }
+});
+
 test('Guild Dragon attack and defence scaling change real battle damage',()=>{
  const base=mythicalBaselineStats(100,5);
  const defender={hp:50000,maxHp:50000,attack:1000,defense:base.defense,speed:100};

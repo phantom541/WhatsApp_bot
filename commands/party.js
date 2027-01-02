@@ -1,4 +1,4 @@
-import {readDatabase} from '../lib/database.js';
+import {updateDatabase} from '../lib/database.js';
 import {ensureCollection,activeDragon} from '../lib/collection.js';
 import {ensureMoves,speciesMoves} from '../lib/moves.js';
 import {isColossusEntity} from '../lib/colossus-moves.js';
@@ -34,7 +34,7 @@ function dragonDetails(d,index,prefix,allMoves=false){
   '',
   '🌌 𝐈𝐃𝐄𝐍𝐓𝐈𝐅𝐈𝐂𝐀𝐓𝐈𝐎𝐍  /  𝐒𝐂𝐀𝐍',
   '『 '+safe(d.species)+' 』',
-  'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.combatType||d.dragonClass|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
+  'CLASS  ▸ '+safe(d.types?.join?.(' / ')||d.dragonClass||d.combatType|| (colossus?'COLOSSUS / UNIQUE':'Unclassified')),
   'THREAT  ▸ '+(colossus?'UNIQUE • LV.100':'LV.'+(Number(d.level)||1)),
   'EXPERIENCE  ▸ '+xp.totalXp.toLocaleString('en-US')+' XP',
   'LEVEL PROGRESS  ▸ '+(xp.maxed?'MAX LEVEL':xp.xp.toLocaleString('en-US')+' / '+xp.needed.toLocaleString('en-US')+' XP  ('+xp.toNext.toLocaleString('en-US')+' to next)'),
@@ -61,7 +61,8 @@ export default {
  name:'party',
  description:'View the six-member rider formation or inspect a creature',
  async execute({sender,reply,prefix,args=[]}){
-  const db=await readDatabase(),p=db.players?.[sender];
+  const db=await updateDatabase(data=>{const player=data.players?.[sender];if(player)ensureCollection(player);return data;});
+  const p=db.players?.[sender];
   if(!p)return reply('Register first with '+prefix+'register.');
   ensureCollection(p);
   const requested=String(args[0]??'').trim();
