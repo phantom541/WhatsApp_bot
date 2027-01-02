@@ -58,7 +58,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
     '✨ Rider XP: +'+(r.reward?.xp||500),
     '📈 Dragon level: '+(r.winnerDragonLevel||1)+(r.winnerDragonLevels?.length?' (+'+r.winnerDragonLevels.length+' levels)':''),
     '🐉 Dragon XP: +'+(r.winnerDragonXpGain||0)+'  •  '+(r.winnerDragonXp||0)+'/'+xpNeeded(r.winnerDragonLevel||1)+' XP'+(r.winnerDragonTotalXp!==undefined?'  •  Lifetime: '+r.winnerDragonTotalXp+' XP':''),
-    '🪙 Reward: +'+(r.reward?.coins||1000)+' Berries',
+    '🍓 Reward: +'+(r.reward?.coins||1000)+' Berries',
     '🏅 PvP wins: '+(winner?.pvpWins||1),
     r.bond?'💞 Bond: +'+r.bond.gain+' with '+clean(r.winnerDragonName||'Dragon')+' → '+r.bond.value+'/100 ('+r.bond.to+')'+(r.bond.tierUp?' • New bond tier!':''):'',
     r.reputation?.length?'🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'',
@@ -99,8 +99,8 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   }
   const text=blocks.join('\n\n');
   if(r.cleared||r.won||r.lost)await send(text);
-  if(r.cleared)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐎𝐍𝐂𝐋𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧\n\n🏆 *FLOOR 15 BOSS DEFEATED*\n\n🌌 RIFT SEALED  /  ALL FLOORS CLEARED\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🎁 REWARD  /  '+r.reward+' ×1  +  XP MANUAL ×1'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+(r.bond?'\n💞 '+dName+' bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.reputation?.length?'\n🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ HUNTER SYSTEM  /  CLEAR CONFIRMED');
-  if(r.won)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐕𝐈𝐂𝐓𝐎𝐑𝐘 ◈ ═══ ✧\n\n🏰 FLOOR  /  '+String(r.floor).padStart(2,'0')+' OF 15\n\n👾 *TARGET ELIMINATED*\n\nThe creature dissolves into fading mana. The dungeon falls silent, but only for a moment.\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n📦 𝐇𝐔𝐍𝐓𝐄𝐑 𝐑𝐄𝐖𝐀𝐑𝐃𝐒\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🪙 DUNGEON COINS  /  +'+r.coins+'\n🔓 NEXT FLOOR  /  '+String(r.floor+1).padStart(2,'0')+' OF 15\n\n━━━━━━━━━━ ◈ ━━━━━━━━━━\n\n📡 DEEPER MANA DETECTED\n⚔️ '+prefix+'dungeon next  •  '+prefix+'dungeon status'+(r.bond?'\n💞 Bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):''));
+  if(r.cleared)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐂𝐎𝐍𝐂𝐋𝐔𝐒𝐈𝐎𝐍 ◈ ═══ ✧\n\n🏆 *FLOOR 15 BOSS DEFEATED*\n\n🌌 RIFT SEALED  /  ALL FLOORS CLEARED\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🍓 DUNGEON BERRIES  /  +'+r.coins+'\n🎁 REWARD  /  '+r.reward+' ×1  +  XP MANUAL ×1'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+(r.bond?'\n💞 '+dName+' bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.reputation?.length?'\n🎖️ Reputation: '+r.reputation.map(x=>x.name+' +'+x.amount).join(', '):'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ HUNTER SYSTEM  /  CLEAR CONFIRMED');
+  if(r.won)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐕𝐈𝐂𝐓𝐎𝐑𝐘 ◈ ═══ ✧\n\n🏰 FLOOR  /  '+String(r.floor).padStart(2,'0')+' OF 15\n\n👾 *TARGET ELIMINATED*\n\nThe creature dissolves into fading mana. The dungeon falls silent, but only for a moment.\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n📦 𝐇𝐔𝐍𝐓𝐄𝐑 𝐑𝐄𝐖𝐀𝐑𝐃𝐒\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🍓 DUNGEON BERRIES  /  +'+r.coins+'\n🔓 NEXT FLOOR  /  '+String(r.floor+1).padStart(2,'0')+' OF 15\n\n━━━━━━━━━━ ◈ ━━━━━━━━━━\n\n📡 DEEPER MANA DETECTED\n⚔️ '+prefix+'dungeon next  •  '+prefix+'dungeon status'+(r.bond?'\n💞 Bond: +'+r.bond.gain+' → '+r.bond.value+'/100 ('+r.bond.to+')':'')+(r.guildEvent?'\n'+guildEventLines(r.guildEvent).join('\n'):''));
   if(r.lost)return reply('✧ ═══ ◈ 𝐃𝐔𝐍𝐆𝐄𝐎𝐍 𝐅𝐀𝐋𝐋 ◈ ═══ ✧\n\n💤 *HUNTER PARTY DEFEATED*\n\n🌌 RIFT LINK  /  TERMINATED\n🌀 RUN STATUS  /  FAILED\n\n⌬ Return stronger. The gate remains.');
   if(r.needsSwitch)return send(text+'\n🐉 Choose a healthy dragon or Colossus: '+prefix+'swap <slot 1-6>');
   return send(text+'\n\n⌬ '+prefix+'battlefight 1-4  /  '+prefix+'swap <slot>');
@@ -141,7 +141,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
   await send(text);
   const eye=r.eyeProgress?.awarded?.[0];const eyeText=eye?'\n👁️ SEA EYE ACQUIRED: '+eye.name+'  •  '+eye.power:'\n👁️ LINKED SEA EYE: ALREADY SECURED';
   const boostText=formatEyeBoost(r.eyeProgress?.eyeBoost);
-  const caption='✧ 𝐂𝐎𝐋𝐎𝐒𝐒𝐔𝐒 𝐃𝐄𝐅𝐄𝐀𝐓𝐄𝐃 ✧\n\n🌌 *'+r.species+'*\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🪙 BATTLE COINS  /  +'+r.coins+'\n⚔️ FINAL MOVE  /  '+clean(r.move||'Unknown')+'\n🎁 REWARD  /  '+(r.colossusReward?.item||'ancientscale')+' ×1  +  XP MANUAL ×2'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+eyeText+(boostText?'\n\n'+boostText:'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ COLLECTION DATA  /  '+prefix+'eyes';
+  const caption='✧ 𝐂𝐎𝐋𝐎𝐒𝐒𝐔𝐒 𝐃𝐄𝐅𝐄𝐀𝐓𝐄𝐃 ✧\n\n🌌 *'+r.species+'*\n\n✨ RIDER XP  /  +'+r.xp+'\n🐉 DRAGON XP  /  +'+(r.dragonXpGain||0)+'\n🍓 BATTLE BERRIES  /  +'+r.coins+'\n⚔️ FINAL MOVE  /  '+clean(r.move||'Unknown')+'\n🎁 REWARD  /  '+(r.colossusReward?.item||'ancientscale')+' ×1  +  XP MANUAL ×2'+(r.artifact?'\n🗿 ARTIFACT FOUND  /  '+r.artifact.artifact.icon+' '+r.artifact.artifact.name:'')+eyeText+(boostText?'\n\n'+boostText:'')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⌬ COLLECTION DATA  /  '+prefix+'eyes';
   if(eye)return sendSeaEyeImage(sock,message.key.remoteJid,eye,caption,message);
   return reply(caption);
  }
@@ -154,7 +154,7 @@ export default {name:'battlefight',aliases:['fight','attack'],requiresStarter:tr
    '🎯 Move: '+clean(r.move||'Unknown'),
    r.lucky?'🍀 *LUCKY SPAWN!* Double XP and Berries applied.':'',
    '',
-   '✨ Rider XP: +'+r.xp+'  •  🪙 Coins: +'+r.coins,
+   '✨ Rider XP: +'+r.xp+'  •  🍓 Berries: +'+r.coins,
    '🐉 Dragon XP: +'+(r.dragonXpGain??0)+(r.dragonTotalXp!==undefined?'  •  Lifetime: '+r.dragonTotalXp+' XP':''),
    r.levelUps?'📈 *'+ownName+'* grew to Lv '+r.dragonLevel+' (+'+r.levelUps+' levels)!\n💪 HP • ATK • DEF • SPD increased.':'',
    '📈 Level '+r.dragonLevel+'  •  '+r.dragonXp+'/'+xpNeeded(r.dragonLevel)+' XP  ('+Math.max(0,xpNeeded(r.dragonLevel)-(r.dragonXp||0))+' to next)',
