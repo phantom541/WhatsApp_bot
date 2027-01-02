@@ -14,7 +14,7 @@ Default prefix: `!` (fixed; no environment override).
 - `!ping` checks connectivity.
 - `!menu` shows the command list. Group admin tools are in the `group & moderation` section.
 - `!menu` shows the command list. `!help` and `!h` are aliases of `!menu`. Use `!h <command>` for details of one command.
-- `!register` creates a profile with 100 starter coins.
+- `!register` creates a profile with 100 starter Berries.
 - `!profile` shows player progress.
 - `!pay <amount> @player` sends Berries from your pouch to another registered rider. Reply to their message with `!pay <amount>`, or use their number: `!pay <amount> <country-code+number>`. The amount must be a whole number from 1 to 1,000,000,000. Only pouch Berries are used; bank Berries are not touched. You cannot pay yourself, and the command fails if your pouch balance is too low.
 - `!rank` generates a visual rider rank card using COCO's 12-rank, 42-phase progression and current rider XP.
@@ -30,7 +30,7 @@ Default prefix: `!` (fixed; no environment override).
 Only one free starter can be claimed. Starters begin at Level 5 and are marked `isStarter: true`, `tradable: false`, and cannot be traded. Future trading code must use `isDragonTradable` from `lib/dragons.js` and must also protect existing legacy starters. Hunting and battles require a starter dragon. Spawning costs 50,000 Berries from the pouch; the fee is credited to the creator account.
 
 - `!hunt` finds a random wild dragon encounter (60-second hunt cooldown).
-- `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants coins and XP and can level up your dragon.
+- `!battle` attacks the current wild encounter. Wild dragons retaliate; victory grants Berries and XP and can level up your dragon.
 - `!flee` leaves your current encounter.
 - `!rest` restores HP and move PP for party dragons only. Den dragons are not included.
 
@@ -93,8 +93,8 @@ XP scales with enemy level. Defeat grants a smaller XP award. Each dragon has si
 
 ## Dragon spawn fee
 - `!spawndragon` (also `!spawn`) costs 50,000 Berries per spawn. Staff may choose a species with `!spawndragon <dragon-name>`; non-staff arguments are ignored and a random dragon is spawned.
-- The fee is deducted from the spawning player's pouch (`coins`) only, then credited to the primary creator's registered account. If the creator has not registered yet, the amount is held as pending creator revenue and credited on registration.
-- The bank is never accessed. If the pouch has less than 50,000 Berries, spawning is rejected and no coins are deducted.
+- The fee is deducted from the spawning player's pouch balance only, then credited to the primary creator's registered account. If the creator has not registered yet, the amount is held as pending creator revenue and credited on registration.
+- The bank is never accessed. If the pouch has less than 50,000 Berries, spawning is rejected and no Berries are deducted.
 - Every Mart item costs at least 10,000 Berries. Charms start at 3,000,000 Berries; Power, Guard and Swift Charms cost 3,000,000 and Wisdom Charm costs 3,750,000. All `!buy` payments are credited to the creator account.
 
 ## Dragon Bond, Reputation and Artifacts
