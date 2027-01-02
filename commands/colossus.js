@@ -1,7 +1,7 @@
 import {sendColossusMessage} from '../lib/colossus-images.js';
 import {updateDatabase,readDatabase} from '../lib/database.js';
 import {COLOSSI,createColossus,awardColossus} from '../lib/colossi.js';
-import {targetPlayer,logStaff} from '../lib/admin.js';
+import {targetPlayer,logStaff,targetFromMessage} from '../lib/admin.js';
 import {phoneDigits} from '../lib/identity.js';
 import {roleOf,roleRank} from '../lib/roles.js';
 import {ensureCollection,addDragon,PARTY_LIMIT} from '../lib/collection.js';
@@ -23,7 +23,7 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
  }
  if(action==='list')return reply('✧ ═══ ◈ 𝐓𝐇𝐄 𝐒𝐄𝐕𝐄𝐍 𝐂𝐎𝐋𝐎𝐒𝐒𝐈 ◈ ═══ ✧\n\n🜂 UNIQUE EXISTENCES  /  LEVEL 100\n\n'+COLOSSI.map((b,i)=>{const eye=SEA_EYES.find(item=>item.beastId===b.id);return '〔 '+String(i+1).padStart(2,'0')+' 〕  🌌 *'+b.name+'*\n\n👁️ SEA EYE  /  '+(eye?.name||'Unassigned')+'\n💠 POWER  /  '+(eye?.power||'Unknown')}).join('\n\n◈ ─────── ◈\n\n')+'\n\n━━━━━━━━━━ ✦ ━━━━━━━━━━\n\n⚔️ Defeat and capture each Colossus to claim its linked Sea Eye.\n\n🔒 Each Eye can be earned only once per rider.\n\n⌬ Track your collection  /  '+prefix+'eyes');
  if(action==='status'){const db=await readDatabase(),w=world(db),wait=Math.max(0,COLOSSUS_INTERVAL-(Date.now()-(w.lastColossusAt||0)));return reply('🌌 Next random anomaly: '+(w.lastColossusAt?Math.ceil(wait/3600000)+' hours':'Awaiting first world cycle')+'.')}
- if(action==='gift'){const r=await updateDatabase(db=>{if(!['owner','creator'].includes(roleOf(db,phone)))return {error:'Only an Owner or the Creator may gift a Colossus.'};const target=phoneDigits(args[1]);if(target.length<8)return {error:'Usage: '+prefix+'colossus gift NUMBER lycagon'};const found=targetPlayer(db,target);if(!found)return {error:'Player not found.'};const requested=args.slice(2).join(' ').toLowerCase();if(!requested)return {error:'Specify a Colossus.'};const idx=COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested);if(idx<0)return {error:'Unknown Colossus.'};const beast=createColossus(idx),location=awardColossus(found.player,beast);logStaff(db,phone,'colossus gift',beast.species);return {name:beast.species,location}});return reply(r.error||'🌌 Gifted '+r.name+' to the player’s '+r.location+'.')}
+ if(action==='gift'){const resolved=targetFromMessage(message,args.slice(1)),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);const r=await updateDatabase(db=>{if(!['owner','creator'].includes(roleOf(db,phone)))return {error:'Only an Owner or the Creator may gift a Colossus.'};if(!target)return {error:'Usage: '+prefix+'colossus gift @player lycagon, or reply to their message.'};const found=targetPlayer(db,target);if(!found)return {error:'Player not found.'};const requested=rest.join(' ').toLowerCase();if(!requested)return {error:'Specify a Colossus.'};const idx=COLOSSI.findIndex(b=>b.name.toLowerCase().includes(requested)||b.id===requested);if(idx<0)return {error:'Unknown Colossus.'};const beast=createColossus(idx),location=awardColossus(found.player,beast);logStaff(db,phone,'colossus gift',beast.species);return {name:beast.species,location}});return reply(r.error||'🌌 Gifted '+r.name+' to the player’s '+r.location+'.')}
  if(action==='add'||action==='party'){
   const result=await updateDatabase(db=>{
    if(roleRank(roleOf(db,phone))<2)return {error:'Owner or Creator access required to add a Colossus to your party.'};
@@ -43,7 +43,7 @@ export default {name:'colossus',description:'Seven Colossi world anomalies and c
   });
   return reply(result.error||'🌌 '+result.name+' added to your party. Check '+prefix+'party.');
  }
- if(action!=='spawn')return reply('Use '+prefix+'colossus list | search <name/id> | status | spawn [name] | add <beast name/id> | gift NUMBER [name].');
+ if(action!=='spawn')return reply('Use '+prefix+'colossus list | search <name/id> | status | spawn [name] | add <beast name/id> | gift @player [name].');
  if(!await requireStarter(sender,reply,prefix))return;
  if(!group)return reply('Anomalies must spawn inside a group.');
  const r=await updateDatabase(db=>{
