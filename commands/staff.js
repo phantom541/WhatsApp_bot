@@ -5,12 +5,14 @@ import {phoneDigits} from '../lib/identity.js';
 
 export default {
  name:'staff',
+ aliases:['mods','officers','owners','creators'],
  description:'Manage bot staff roles by strict top-down authority',
- async execute({phone,reply,args,prefix,sock,message}){
+ async execute({phone,reply,args,prefix,sock,message,invokedName}){
   const clean=args.filter(x=>x!=='|'),action=(clean[0]||'').toLowerCase(),kind=(clean[1]||'').toLowerCase();
   const listKinds=['mods','officers','owners','creators'];
-  if(action==='list'||listKinds.includes(action)){
-   const filter=(listKinds.includes(action)?action:kind).toLowerCase().replace(/s$/,'');
+  const listAlias=listKinds.includes(String(invokedName||'').toLowerCase())?String(invokedName).toLowerCase():null;
+  if(listAlias||action==='list'||listKinds.includes(action)){
+   const filter=(listAlias|| (listKinds.includes(action)?action:kind)).toLowerCase().replace(/s$/,'');
    if(filter&&!['creator','owner','officer','mod'].includes(filter))return reply('Usage: '+prefix+'staff list [mods|officers|owners|creators]');
    const db=await readDatabase();
    if(!['creator','owner','officer','mod'].includes(roleOf(db,phone)))return reply('⛔ Staff list is restricted to bot staff.');
