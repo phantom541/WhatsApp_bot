@@ -7,5 +7,5 @@ export default {name:'inspectrider',description:'Bot moderator review game stats
  const db=await readDatabase();if(roleRank(roleOf(db,phone))<1)return reply('Bot staff only.');
  const found=targetPlayer(db,target);if(!found)return reply('Player not found.');
  const p=found.player;
- return reply('🧭 Rider: '+(p.whatsappName||'Unknown')+'\nID: '+(p.playerId||'Unassigned')+'\nRole: '+roleOf(db,target)+'\nCoins: '+(p.coins||0)+'\nDragons: '+(p.dragons?.length||0)+'\nLevel: '+(p.level||1)+'\nBattle: '+(p.activeEncounter?'active':'none'));
+ return reply('🧭 Rider: '+(p.whatsappName||'Unknown')+'\nID: '+(p.playerId||'Unassigned')+'\nRole: '+roleOf(db,target)+'\n🍓 Berries: '+(p.coins||0)+'\nDragons: '+(p.dragons?.length||0)+'\nLevel: '+(p.level||1)+'\nBattle: '+(p.activeEncounter?'active':'none'));
 }};
