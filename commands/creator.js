@@ -31,7 +31,7 @@ export default {
    prefix+'creator item @player <item-id> [quantity]\n\n'+
    'All changes are Creator-only and recorded in the staff audit log.'
   );
-  const resolved=targetFromMessage(message,args.slice(1)),target=resolved.fromContext?resolved.target:null,rest=resolved.args;
+  const resolved=targetFromMessage(message,args.slice(1)),target=resolved.target,rest=resolved.fromContext?resolved.args:resolved.args.slice(1);
   if(!target)return reply('Tag a registered player or reply to their message.');
   if(action==='inspect'){
    const db=await readDatabase(),found=targetPlayer(db,target);
