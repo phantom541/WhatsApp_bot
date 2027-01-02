@@ -9,7 +9,7 @@ export default {
  name:'pay',
  aliases:['sendberries','sendcoins','tip','giveberries'],
  description:'Send Berries to a tagged or replied-to registered rider',
- async execute({sender,phone,reply,args,prefix,message}){
+ async execute({sender,phone,reply,args,prefix,message,sock}){
   const resolved=targetFromMessage(message,args),targetQuery=resolved.target;
   const amountToken=resolved.args.find(token=>/^\\d+$/.test(String(token)));
   const usage='💸 *SEND BERRIES*\\nUsage: '+prefix+'pay <amount> @player\\nOr reply to a player’s message with '+prefix+'pay <amount>\\nExample: '+prefix+'pay 500 @player';
@@ -33,6 +33,6 @@ export default {
    return {amount,giverBalance:giver.coins,receiverBalance:receiver.coins,giver:cleanName(giver),receiver:cleanName(receiver),receiverJid};
   });
   if(result.error)return reply('❌ '+result.error);
-  return reply('💸 *BERRIES SENT*\\n━━━━━━━━━━━━━━━━━━\\n👤 From: *'+result.giver+'*\\n🎯 To: @'+result.receiverJid.split('@')[0]+' (*'+result.receiver+'*)\\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\\n\\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\\n━━━━━━━━━━━━━━━━━━\\n_Only pouch Berries are sent. Bank Berries are not used._');
+  const text='💸 *BERRIES SENT*\\n━━━━━━━━━━━━━━━━━━\\n👤 From: *'+result.giver+'*\\n🎯 To: @'+result.receiverJid.split('@')[0]+' (*'+result.receiver+'*)\\n🍓 Sent: *'+result.amount.toLocaleString('en-US')+' Berries*\\n\\n👛 Your pouch: '+result.giverBalance.toLocaleString('en-US')+' Berries\\n👛 Their pouch: '+result.receiverBalance.toLocaleString('en-US')+' Berries\\n━━━━━━━━━━━━━━━━━━\\n_Only pouch Berries are sent. Bank Berries are not used._';\n  if(sock?.sendMessage&&message?.key?.remoteJid)return sock.sendMessage(message.key.remoteJid,{text,mentions:[result.receiverJid]},{quoted:message});\n  return reply(text);
  }
 };
