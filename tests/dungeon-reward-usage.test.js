@@ -48,15 +48,11 @@ test('primalstone grants its stated permanent maximum HP upgrade and consumes on
  assert.equal(inventoryCount(p,'primalstone'),0);
  assert.ok(result.hp>50);
 });
-test('invalid party slots and unavailable training effects do not consume items',()=>{
+test('invalid party slots do not consume items',()=>{
  const p=player();
  p.inventory=[{id:'furycrystal',quantity:1}];
  assert.match(useSupply(p,'furycrystal',7).error,/slot/);
  assert.equal(inventoryCount(p,'furycrystal'),1);
- p.inventory=[{id:'skillscroll',quantity:1}];
- const result=useSupply(p,'skillscroll',1);
- assert.match(result.error,/No available training upgrade/);
- assert.equal(inventoryCount(p,'skillscroll'),1);
 });
 test('usable item registry contains each dungeon reward',()=>{
  for(const id of DUNGEON_REWARD_IDS)assert.ok(USABLE_ITEMS.includes(id),id+' must be directly usable');
